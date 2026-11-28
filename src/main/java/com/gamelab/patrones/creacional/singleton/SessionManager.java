@@ -30,6 +30,14 @@ public final class SessionManager {
     private static final Duration TTL = Duration.ofHours(8);
 
     private final Map<String, Session> sessions = new ConcurrentHashMap<>();
+    /** Último uso de cada sesión (inactividad) y última vez que se comprobó la cuenta en la base. */
+    private final Map<String, Long> ultimoUso = new ConcurrentHashMap<>();
+    private final Map<String, Long> ultimaRevision = new ConcurrentHashMap<>();
+
+    /** Sin uso durante este tiempo, la sesión se cierra (por defecto 2 h). */
+    private static long inactividadMs() { return Long.getLong("sesion.inactividadSeg", 2 * 3600L) * 1000; }
+    /** Cada cuánto se vuelve a mirar la cuenta en MySQL: si se borró o cambió de rol, la sesión se cierra (por defecto 60 s). */
+    private static long revisionMs() { return Long.getLong("sesion.revalidarSeg", 60L) * 1000; }
     private final SecureRandom random = new SecureRandom();
 
     private SessionManager() {
@@ -57,6 +65,9 @@ public final class SessionManager {
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         Session s = new Session(token, user, Instant.now().plus(TTL));
         sessions.put(token, s);
+        long ahora = System.currentTimeMillis();
+        ultimoUso.put(token, ahora);
+        ultimaRevision.put(token, ahora);
         return s;
     }
 
@@ -65,19 +76,41 @@ public final class SessionManager {
         if (token == null) return Optional.empty();
         Session s = sessions.get(token);
         if (s == null) return Optional.empty();
-        if (s.isExpired()) {
-            sessions.remove(token);
+        long ahora = System.currentTimeMillis();
+        if (s.isExpired() || ahora - ultimoUso.getOrDefault(token, 0L) > inactividadMs()) {
+            invalidate(token);
             return Optional.empty();
         }
+        if (ahora - ultimaRevision.getOrDefault(token, 0L) >= revisionMs()) {
+            // La cuenta pudo borrarse o cambiar de rol después del login: el rol guardado en la sesión ya no vale.
+            var cuenta = UserRepository.getInstance().findByUsername(s.user().username());
+            if (cuenta.isEmpty() || !cuenta.get().role().equals(s.user().role())) {
+                invalidate(token);
+                return Optional.empty();
+            }
+            ultimaRevision.put(token, ahora);
+        }
+        ultimoUso.put(token, ahora);
         return Optional.of(s);
     }
 
     public void invalidate(String token) {
-        if (token != null) sessions.remove(token);
+        if (token == null) return;
+        sessions.remove(token);
+        ultimoUso.remove(token);
+        ultimaRevision.remove(token);
+    }
+
+    /** Cierra todas las sesiones de la cuenta salvo {@code excepto} (p. ej. tras cambiar la contraseña). */
+    public void invalidarDe(String usuario, String excepto) {
+        for (var e : sessions.entrySet())
+            if (e.getValue().user().username().equals(usuario) && !e.getKey().equals(excepto)) invalidate(e.getKey());
     }
 
     public int activeCount() {
-        sessions.values().removeIf(Session::isExpired);
+        long ahora = System.currentTimeMillis();
+        for (var e : sessions.entrySet())
+            if (e.getValue().isExpired() || ahora - ultimoUso.getOrDefault(e.getKey(), 0L) > inactividadMs()) invalidate(e.getKey());
         return sessions.size();
     }
 }

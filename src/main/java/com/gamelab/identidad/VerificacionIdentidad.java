@@ -48,6 +48,34 @@ public final class VerificacionIdentidad {
                 + ",\"fuente\":\"" + Json.esc(fuente) + "\",\"simulada\":" + simulada
                 + ",\"aviso\":\"" + Json.esc(aviso) + "\"}";
         }
+
+        /**
+         * Para el registro (sin sesión): primer nombre completo, el resto y los apellidos solo con iniciales.
+         * Así la página pública no sirve para averiguar el nombre completo de cualquier DNI.
+         * El nombre real de la cuenta lo vuelve a calcular el servidor al registrar.
+         */
+        public String jsonPublico() {
+            if (!ok()) return Json.error(aviso);
+            return "{\"ok\":true,\"document_number\":\"" + persona.dni() + "\""
+                + ",\"nombres\":\"" + Json.esc(enmascarar(persona.nombres())) + "\""
+                + ",\"apellidos\":\"" + Json.esc(iniciales(persona.apellidos())) + "\""
+                + ",\"fuente\":\"" + Json.esc(fuente) + "\",\"simulada\":" + simulada
+                + ",\"aviso\":\"" + Json.esc(aviso) + "\"}";
+        }
+    }
+
+    /** «ANA LUCÍA» → «ANA L.» */
+    public static String enmascarar(String nombres) {
+        String[] p = nombres == null ? new String[0] : nombres.strip().split("\\s+");
+        if (p.length == 0 || p[0].isEmpty()) return "";
+        String resto = iniciales(String.join(" ", java.util.Arrays.copyOfRange(p, 1, p.length)));
+        return resto.isEmpty() ? p[0] : p[0] + " " + resto;
+    }
+
+    /** «QUISPE ROJAS» → «Q. R.» */
+    public static String iniciales(String texto) {
+        if (texto == null || texto.isBlank()) return "";
+        return java.util.Arrays.stream(texto.strip().split("\\s+")).map(w -> w.substring(0, 1) + ".").collect(java.util.stream.Collectors.joining(" "));
     }
 
     /** Texto que acompaña SIEMPRE a una verificación simulada. */

@@ -76,12 +76,35 @@ public final class TiendaRepository {
   MetodosPago.de(f.get("metodo")).resumen(f);// STRATEGY: cada método valida sus propios datos.
   try{UUID.fromString(f.getOrDefault("clave",""));}catch(Exception e){throw new IllegalArgumentException("Identificador de compra inválido");}
  }
+ static final int MAX_PENDIENTES=3;
+ /**
+  * Cancela los pedidos web que siguen PENDIENTE (sin pagar) después de {@code minutos} y libera su stock.
+  * No toca los POR_VERIFICAR (Yape enviado: lo revisa el personal) ni las ventas de mostrador. Devuelve cuántos canceló.
+  */
+ public int cancelarVencidos(int minutos)throws SQLException{
+  var vencidos=transaccion(c->filas(c,"SELECT id FROM tienda_pedidos WHERE estado='PENDIENTE' AND (vendedor IS NULL OR vendedor='') AND creado < NOW() - INTERVAL ? MINUTE",minutos));
+  int n=0;
+  for(var v:vencidos){String id=v.get("id");
+   Boolean hecho=transaccion(c->{var r=filas(c,"SELECT * FROM tienda_pedidos WHERE id=? FOR UPDATE",id);if(r.isEmpty()||!"PENDIENTE".equals(r.get(0).get("estado")))return false;
+    var ctx=contexto(r.get(0));ctx.cancelar();guardar(c,id,ctx);evento(c,id,"Cancelado automáticamente: no se pagó en "+minutos+" minutos. Las unidades volvieron al stock.");return true;});
+   if(hecho)n++;}
+  if(n>0)System.out.printf("[tienda] %d pedido(s) sin pagar cancelado(s) por tiempo%n",n);
+  return n;
+ }
+ /** Revisa cada 5 minutos los pedidos sin pagar (-Dtienda.minutosPendiente, por defecto 120). */
+ public void iniciarCaducidad(){
+  var hilo=java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r->{var t=new Thread(r,"caducidad-pedidos");t.setDaemon(true);return t;});
+  hilo.scheduleWithFixedDelay(()->{try{cancelarVencidos(Integer.getInteger("tienda.minutosPendiente",120));}catch(Exception e){System.err.println("[tienda] No se pudieron revisar los pedidos vencidos: "+e.getMessage());}},1,5,java.util.concurrent.TimeUnit.MINUTES);
+ }
  public String crear(String u,Map<String,String> f)throws SQLException{
   validar(f);var vendidos=new ArrayList<Map<String,String>>();String pedido=transaccion(c->{
    // Bloqueo del usuario serializa reintentos con la misma clave incluso entre procesos.
    filas(c,"SELECT usuario FROM usuarios WHERE usuario=? FOR UPDATE",u);
    var prev=filas(c,"SELECT id FROM tienda_pedidos WHERE usuario=? AND clave=?",u,f.get("clave"));if(!prev.isEmpty())return prev.get(0).get("id");
    ModoPagos.exigirDisponible(c,f.get("metodo"));// producción: sin pagos simulados
+   // Cada pedido sin pagar reserva stock: con un tope por cliente nadie puede vaciar el inventario con pedidos que nunca paga.
+   if(Integer.parseInt(filas(c,"SELECT COUNT(*) n FROM tienda_pedidos WHERE usuario=? AND (vendedor IS NULL OR vendedor='') AND estado='PENDIENTE'",u).get(0).get("n"))>=MAX_PENDIENTES)
+    throw new IllegalArgumentException("Tienes "+MAX_PENDIENTES+" pedidos sin pagar. Págalos o cancélalos antes de hacer otro.");
    var lineas=carrito(c,u);if(lineas.isEmpty())throw new IllegalArgumentException("Tu carrito está vacío");
    BigDecimal sub=BigDecimal.ZERO,ahorro=BigDecimal.ZERO;
    for(var l:lineas){int n=Integer.parseInt(l.get("cantidad"));if(ejecutar(c,"UPDATE tienda_stock SET unidades=unidades-? WHERE laptop_id=? AND unidades>=?",n,l.get("id"),n)!=1)throw new IllegalArgumentException("Stock insuficiente para "+l.get("modelo"));

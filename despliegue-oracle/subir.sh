@@ -27,6 +27,9 @@ cd "$PROYECTO"
 MVN=$(command -v mvn || echo "$HOME/.local/bin/mvn")
 "$MVN" -q package -DskipTests
 
+# Pase lo que pase (error, Ctrl+C), el paquete local con tokens y datos de clientes se borra al salir.
+trap 'rm -rf "$PAQUETE"' EXIT
+
 echo "==> Armando el paquete"
 # Siempre desde cero: el paquete lleva secretos y la copia de la base, nada viejo debe colarse.
 rm -rf "$PAQUETE"

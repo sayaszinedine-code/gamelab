@@ -58,7 +58,11 @@ public class App {
         System.out.println("¿Misma instancia de UserRepository? " + (users == UserRepository.getInstance()));
         System.out.println("¿Misma instancia de LaptopRepository? " + (laptops == LaptopRepository.getInstance()));
 
-        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
+        // Producción: solo escucha en 127.0.0.1 (entra por nginx con HTTPS; el 8080 no queda expuesto aunque
+        // la Security List de Oracle lo abra). En modo prueba escucha en todas las interfaces para que el celular
+        // pueda abrir el QR local por la red. GAMELAB_HOST lo fuerza.
+        String host = System.getenv().getOrDefault("GAMELAB_HOST", com.gamelab.ModoPrueba.activo() ? "0.0.0.0" : "127.0.0.1");
+        HttpServer server = HttpServer.create(new InetSocketAddress(host, port), 0);
         // DECORATOR: cada ruta se envuelve con las responsabilidades que necesita.
         //   ConBitacora  → deja constancia de la petición (todas las rutas)
         //   ConSesion    → rechaza con 401 si no hay sesión válida
@@ -96,11 +100,13 @@ public class App {
         server.createContext("/api/cuenta",   conSesion(new AuthHandler()));                                    // Mi cuenta y cambio de contraseña
         server.createContext("/api/qr-local", new ConBitacora(new com.gamelab.server.QrLocalHandler()));
         server.createContext("/",             new ConBitacora(new StaticHandler()));
-        server.setExecutor(Executors.newFixedThreadPool(8));
+        // Las llamadas a RENIEC, Mercado Pago o la IA pueden tardar segundos: con 8 hilos unas pocas bastaban para frenar la tienda.
+        server.setExecutor(Executors.newFixedThreadPool(Integer.getInteger("http.hilos", 32)));
         laptops.agregarObservador(new Notificaciones());
         Notificaciones.iniciar();
         try {
             com.gamelab.tienda.TiendaRepository.getInstance().cargarAlertas();
+            com.gamelab.tienda.TiendaRepository.getInstance().iniciarCaducidad();   // pedidos sin pagar liberan stock
         } catch (java.sql.SQLException e) {
             System.err.println("No se pudieron cargar las alertas de stock: " + e.getMessage());
         }

@@ -46,6 +46,12 @@ public class AuthHandler implements HttpHandler {
     private final ControlDeIntentos intentos = ControlDeIntentos.getInstance();
     /** Última verificación de DNI por IP: frena el uso del registro para consultar DNI en masa. */
     private static final Map<String, Long> ULTIMA_VERIFICACION = new ConcurrentHashMap<>();
+    /** Logins fallidos por IP (10 min): frena probar una contraseña en miles de DNI distintos. */
+    private static final Limitador FALLOS_POR_IP = new Limitador(Integer.getInteger("login.maxFallosIp", 20), 10 * 60_000L);
+    /** Contraseña actual incorrecta al cambiarla, por cuenta (15 min). */
+    private static final Limitador FALLOS_CAMBIO_CLAVE = new Limitador(5, 15 * 60_000L);
+    /** Hash de relleno: si la cuenta no existe se calcula igual un PBKDF2, así el tiempo de respuesta no delata qué DNI tienen cuenta. */
+    private static final String HASH_RELLENO = com.gamelab.patrones.creacional.singleton.ClaveSegura.crear("relleno-" + System.nanoTime());
     /** Último intento de registro por IP: el registro también consulta RENIEC. */
     private static final Map<String, Long> ULTIMO_REGISTRO = new ConcurrentHashMap<>();
 
@@ -120,6 +126,11 @@ public class AuthHandler implements HttpHandler {
             Http.json(ex, 400, Json.error(error));
             return;
         }
+        String ip = Http.ipCliente(ex);
+        if (!FALLOS_POR_IP.permitido(ip)) {
+            Http.json(ex, 429, Json.error("Demasiados intentos fallidos desde este equipo. Espera unos minutos e inténtalo de nuevo."));
+            return;
+        }
         Identificacion id = identificar(identificador);
         // Freno a la fuerza bruta: si la cuenta está bloqueada, ni se consulta la contraseña.
         if (intentos.estaBloqueada(id.claveBloqueo())) {
@@ -128,8 +139,10 @@ public class AuthHandler implements HttpHandler {
             return;
         }
 
+        if (id.cuenta().isEmpty()) com.gamelab.patrones.creacional.singleton.ClaveSegura.coincide(password, HASH_RELLENO);
         Optional<User> user = id.cuenta().flatMap(c -> users.authenticate(c.username(), password));
         if (user.isEmpty() || !rolDelAcceso(ex).equals(user.get().role())) {
+            FALLOS_POR_IP.registrar(ip);
             if (intentos.registrarFallo(id.claveBloqueo())) {
                 // Cuarto fallo seguido: se bloquea y se envía el primer código (si la cuenta existe).
                 CodigosDesbloqueo.enviar(id.claveBloqueo(), intentos.nuevoCodigo(id.claveBloqueo()));
@@ -234,7 +247,7 @@ public class AuthHandler implements HttpHandler {
             return;
         }
         var r = VerificacionIdentidad.verificar(dni);
-        Http.json(ex, r.codigoHttp(), r.json());
+        Http.json(ex, r.codigoHttp(), r.jsonPublico());
     }
 
     /** "QUISPE ROJAS, ANA LUCÍA" → "Ana Lucía Quispe" (máx. 40 letras, como exige AuthValidation.name). */
@@ -373,8 +386,17 @@ public class AuthHandler implements HttpHandler {
         Map<String, String> f = Http.readForm(ex);
         String nueva = f.getOrDefault("nueva", "");
         if (!nueva.equals(f.getOrDefault("nueva2", ""))) { Http.json(ex, 400, Json.error("La confirmación no coincide con la nueva contraseña.")); return; }
-        String error = users.cambiarClave(s.get().user().username(), f.getOrDefault("actual", ""), nueva);
-        if (error != null) { Http.json(ex, 400, Json.error(error)); return; }
+        String usuario = s.get().user().username();
+        if (!FALLOS_CAMBIO_CLAVE.permitido(usuario)) { Http.json(ex, 429, Json.error("Demasiados intentos con una contraseña actual incorrecta. Espera 15 minutos.")); return; }
+        String error = users.cambiarClave(usuario, f.getOrDefault("actual", ""), nueva);
+        if (error != null) {
+            if (error.startsWith("La contraseña actual")) FALLOS_CAMBIO_CLAVE.registrar(usuario);
+            Http.json(ex, 400, Json.error(error));
+            return;
+        }
+        FALLOS_CAMBIO_CLAVE.olvidar(usuario);
+        // Las demás sesiones (otro equipo, una sesión robada) se cierran; esta sigue abierta.
+        sessions.invalidarDe(usuario, s.get().token());
         Http.json(ex, 200, "{\"ok\":true,\"mensaje\":\"Contraseña actualizada. Úsala la próxima vez que inicies sesión.\"}");
     }
 }

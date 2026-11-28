@@ -120,6 +120,10 @@ EnvironmentFile=$ENV_FILE
 ExecStart=/usr/bin/java -Xmx$XMX -Dfile.encoding=UTF-8 -jar $APP/gamelab.jar 8080
 Restart=always
 RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=yes
 
 [Install]
 WantedBy=multi-user.target
@@ -143,11 +147,31 @@ if command -v ufw >/dev/null && ufw status | grep -q active; then ufw allow 80/t
 # ---------------------------------------------------------------- nginx
 paso "Configurando nginx para $DOMINIO"
 cat > /etc/nginx/sites-available/gamelab <<EOF
+# Login y registro: como mucho 10 por minuto por IP (ráfaga de 10). La app además limita por IP y por cuenta.
+limit_req_zone \$binary_remote_addr zone=gamelab_auth:10m rate=10r/m;
+
 server {
     listen 80;
     listen [::]:80;
     server_name $DOMINIO;
     client_max_body_size 10m;
+    server_tokens off;
+
+    # Cabeceras de seguridad (HSTS solo cuenta por HTTPS; certbot redirige HTTP a HTTPS).
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    location ~ ^/api/(login|register) {
+        limit_req zone=gamelab_auth burst=10 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+    }
 
     location / {
         proxy_pass http://127.0.0.1:8080;
@@ -178,14 +202,26 @@ echo "   GameLab responde en el puerto 8080"
 
 # ---------------------------------------------------------------- HTTPS
 paso "Pidiendo el certificado HTTPS gratuito (Let's Encrypt)"
-if certbot --nginx -d "$DOMINIO" --non-interactive --agree-tos --register-unsafely-without-email --redirect; then
+# Con CORREO_CERT=tu@correo Let's Encrypt avisa antes de que el certificado venza.
+if [ -n "${CORREO_CERT:-}" ]; then CORREO_OPC=(-m "$CORREO_CERT"); else CORREO_OPC=(--register-unsafely-without-email); fi
+if certbot --nginx -d "$DOMINIO" --non-interactive --agree-tos "${CORREO_OPC[@]}" --redirect; then
   URL="https://$DOMINIO"
 else
-  URL="http://$DOMINIO"
   echo
   echo "   No se pudo obtener el certificado. Lo más común: los puertos 80/443 no están"
   echo "   abiertos en la Security List de Oracle. Ábrelos y vuelve a ejecutar subir.sh."
+  if [ "${PERMITIR_HTTP:-0}" != 1 ]; then
+    # Sin HTTPS las contraseñas y la cookie de sesión viajarían sin cifrar: no se publica.
+    echo "   GameLab NO queda publicado sin HTTPS. Se detiene nginx (PERMITIR_HTTP=1 para forzarlo)."
+    systemctl stop nginx
+    exit 1
+  fi
+  URL="http://$DOMINIO"
 fi
+
+# El paquete subido (tokens y copia de la base con datos de clientes) ya está instalado: se borra.
+shred -u "$AQUI/gamelab.sql" 2>/dev/null || rm -f "$AQUI/gamelab.sql"
+find "$AQUI/config" -type f -exec shred -u {} \; 2>/dev/null || rm -rf "$AQUI/config"
 
 echo
 echo "====================================================="
