@@ -13,6 +13,8 @@ import java.io.IOException;
  */
 public final class QrLocalHandler implements HttpHandler {
     public void handle(HttpExchange ex) throws IOException {
+        // Producción: el QR local no existe (lo aprobaría el propio cliente sin pagar).
+        if (!com.gamelab.tienda.ModoPagos.simulados()) { Http.json(ex, 404, Json.error("No encontrado")); return; }
         var qr = QrLocalAdapter.getInstance();
         try {
             if (ex.getRequestMethod().equals("GET")) {

@@ -16,6 +16,7 @@ public class TiendaIntegrationDemo {
  /** Número de operación de Yape único por prueba (un voucher no puede pagar dos pedidos). */
  static String operacion(){return String.valueOf(100000000000L+(long)(Math.random()*899999999999L));}
  public static void main(String[]args)throws Exception{
+  System.setProperty("gamelab.pagosPrueba","true");// esta demo recorre los pagos simulados (exposición)
   var db=DatabaseConnection.getInstance();var c=db.getConnection();var r=TiendaRepository.getInstance();String suffix=UUID.randomUUID().toString().substring(0,8),a="test_"+suffix,b="testb_"+suffix,id="test-shop-"+suffix;
   try{
    for(String u:List.of(a,b))sql(c,"INSERT INTO usuarios(usuario,nombre,rol,password_hash) VALUES(?,?,'USER',?)",u,"Prueba temporal","0".repeat(64));

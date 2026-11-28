@@ -47,6 +47,16 @@ public final class PagosQr {
         return v.strip();
     }
 
+    /** ¿Hay Mercado Pago con un Access Token de producción? (los TEST- no cobran dinero real) */
+    public boolean pasarelaReal() {
+        try {
+            String token = valor("MP_ACCESS_TOKEN", config(), "mercadopago.accessToken", "");
+            return !token.isEmpty() && !token.startsWith("TEST-");
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
     public String crear(String pedidoId, String usuario, String host) throws SQLException, IOException {
         var pedido = TiendaRepository.getInstance().datosCobro(pedidoId, usuario);
         if (!MetodosPago.esQr(pedido.get("metodo"))) throw new IllegalArgumentException("Este pedido no se paga con QR");
@@ -70,12 +80,17 @@ public final class PagosQr {
         }
 
         String token = valor("MP_ACCESS_TOKEN", config, "mercadopago.accessToken", "");
+        // Producción: sin Mercado Pago real no hay pago con QR (el QR local lo aprobaría el propio cliente).
+        boolean simulados = ModoPagos.simulados();
+        if (!simulados && (token.isEmpty() || token.startsWith("TEST-")))
+            throw new IllegalArgumentException("El pago con tarjeta no está disponible por ahora. Elige otro método.");
         ProveedorQr proveedor = token.isEmpty() ? QrLocalAdapter.getInstance() : new MercadoPagoAdapter(token);
         String aviso = token.isEmpty() ? "Sin credenciales de Mercado Pago: se usa el QR local de prueba." : "";
         ProveedorQr.Cobro cobro;
         try {
             cobro = proveedor.crear(pedidoId, descripcion, soles, urlBase);
         } catch (IOException e) {
+            if (!simulados) throw new IllegalArgumentException("Mercado Pago no responde en este momento. Inténtalo en unos minutos.");
             proveedor = QrLocalAdapter.getInstance();
             aviso = e.getMessage() + " Se usa el QR local de prueba.";
             cobro = proveedor.crear(pedidoId, descripcion, soles, urlBase);

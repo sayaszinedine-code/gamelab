@@ -5,12 +5,24 @@
       "name": "gamelab-prueba",
       "runtimeExecutable": "java",
       "runtimeArgs": [
+        "-Dgamelab.pagosPrueba=true",
         "-cp",
         "src/main/resources:target/classes:/home/joandry/.m2/repository/com/mysql/mysql-connector-j/9.3.0/mysql-connector-j-9.3.0.jar",
         "com.gamelab.App",
         "9090"
       ],
       "port": 9090
+    },
+    {
+      "name": "gamelab-produccion",
+      "runtimeExecutable": "java",
+      "runtimeArgs": [
+        "-cp",
+        "src/main/resources:target/classes:/home/joandry/.m2/repository/com/mysql/mysql-connector-j/9.3.0/mysql-connector-j-9.3.0.jar",
+        "com.gamelab.App",
+        "9091"
+      ],
+      "port": 9091
     }
   ]
 }

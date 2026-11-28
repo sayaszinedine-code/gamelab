@@ -4,6 +4,10 @@
     <option name="MAIN_CLASS_NAME" value="com.gamelab.App" />
     <module name="comparador-laptops" />
     <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <envs>
+      <!-- Local / exposición: permite los pagos simulados. En el servidor queda apagado. -->
+      <env name="GAMELAB_PAGOS_PRUEBA" value="true" />
+    </envs>
     <method v="2">
       <option name="Make" enabled="true" />
     </method>

@@ -183,7 +183,8 @@ public final class CobroYape {
         boolean real = activo(c);
         if (operacion.isEmpty()) {
             if (real) throw new IllegalArgumentException("Escribe el número de operación de tu Yape o Plin");
-            return;   // sin QR configurado sigue la simulación con código de aprobación
+            if (!ModoPagos.simulados()) throw new IllegalArgumentException("Yape no está disponible por ahora. Elige otro método.");
+            return;   // modo prueba: sin QR configurado sigue la simulación con código de aprobación
         }
         if (!real) throw new IllegalArgumentException("El cobro con Yape no está disponible en este momento");
         registrar(c, id, metodo, operacion);

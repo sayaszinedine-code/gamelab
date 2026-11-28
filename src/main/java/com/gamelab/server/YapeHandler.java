@@ -21,7 +21,7 @@ public final class YapeHandler implements HttpHandler {
    String respuesta=null;
    if(m.equals("GET")){
     switch(path){
-     case "/api/yape"->{String mp=com.gamelab.tienda.PagosQr.getInstance().estadoPasarela();String pub=yape.publico();respuesta=pub.substring(0,pub.length()-1)+",\"tarjeta\":"+mp.substring(mp.indexOf(':')+1,mp.length()-1)+"}";}
+     case "/api/yape"->{String mp=com.gamelab.tienda.PagosQr.getInstance().estadoPasarela();String pub=yape.publico();respuesta=pub.substring(0,pub.length()-1)+",\"tarjeta\":"+mp.substring(mp.indexOf(':')+1,mp.length()-1)+",\"simulados\":"+com.gamelab.tienda.ModoPagos.simulados()+"}";}
      case "/api/yape/pendientes"->{if(!personal)throw new SecurityException("Solo el personal verifica pagos");respuesta=yape.pendientes();}
      case "/api/yape/mercadopago"->{if(!admin)throw new SecurityException("Solo administración");respuesta=com.gamelab.tienda.PagosQr.getInstance().estadoPasarela();}
      case "/api/yape/contador"->{if(!personal)throw new SecurityException("Solo el personal verifica pagos");respuesta="{\"pendientes\":"+yape.contarPendientes()+"}";}

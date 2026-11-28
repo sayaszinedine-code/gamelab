@@ -16,7 +16,7 @@ public final class TiendaHandler implements HttpHandler {
    String respuesta="{\"ok\":true}";
    if(m.equals("GET")){
     respuesta=switch(path){
-     case "/api/tienda/catalogo"->"{\"items\":"+TiendaRepository.json(repo.catalogo())+",\"modo\":\"PRUEBA\",\"envio\":10,\"moneda\":\"USD\",\"deshacer\":\""+(admin?Json.esc(GestorComandos.inventario().siguienteDeshacer()):"")+"\"}";
+     case "/api/tienda/catalogo"->"{\"items\":"+TiendaRepository.json(repo.catalogo())+",\"modo\":\""+(com.gamelab.tienda.ModoPagos.simulados()?"PRUEBA":"REAL")+"\",\"metodos\":"+com.gamelab.tienda.ModoPagos.json()+",\"envio\":10,\"moneda\":\"USD\",\"deshacer\":\""+(admin?Json.esc(GestorComandos.inventario().siguienteDeshacer()):"")+"\"}";
      case "/api/tienda/carrito"->{if(!cliente)throw new SecurityException("El carrito es solo para cuentas de cliente");yield "{\"items\":"+TiendaRepository.json(repo.carrito(u))+",\"deshacer\":\""+Json.esc(GestorComandos.carrito(u).siguienteDeshacer())+"\"}";}
      case "/api/tienda/pedidos"->"{\"items\":"+TiendaRepository.json(repo.pedidos(u,personal))+"}";
      case "/api/tienda/pedido"->repo.detalle(Http.query(ex).getOrDefault("id",""),u,personal);

@@ -149,13 +149,23 @@
    <p class="ck-yape__a">a <b>${esc(yape.titular)}</b>${yape.numero?` · <span class="ck-mono">${esc(yape.numero.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3'))}</span> <button type="button" class="ck-copiar" data-copiar="${esc(yape.numero)}">Copiar número</button>`:''}</p>
    <ol class="ck-instrucciones"><li>Abre <b>Yape</b> o <b>Plin</b> y escanea el QR${yape.numero?' (o paga al número)':''}.</li><li>Paga el monto exacto en soles.</li><li>Copia el <b>número de operación</b> de tu comprobante y escríbelo abajo.</li></ol></div></div>`;}
  const camposYape=(conCaptura=true)=>`<label>Número de operación<input name="billeteraOperacion" inputmode="numeric" required pattern="[0-9]{6,12}" maxlength="12" autocomplete="off" placeholder="Aparece en tu comprobante de Yape o Plin"></label>${conCaptura?'<label class="ck-archivo">Captura del pago <small>(opcional, ayuda a confirmarlo más rápido)</small><input id="yapeCaptura" type="file" accept="image/png,image/jpeg,image/webp"></label>':''}`;
+ // Producción: la tarjeta solo se ofrece con Mercado Pago real (sin él, el QR lo aprobaría el propio cliente).
+ const tarjetaReal=()=>!!yape&&(yape.simulados||yape.tarjeta==='PRODUCCION');
+ function pintarTarjeta(){
+  const radio=checkout.querySelector('[name=metodoElegido][value=QR]');if(!radio||tarjetaReal())return;
+  radio.disabled=true;radio.checked=false;radio.closest('.ck-metodo')?.classList.add('is-apagado');
+  const aviso=$('#mpAviso');if(aviso){aviso.hidden=false;aviso.textContent=yapeReal()?'El pago con tarjeta aún no está disponible. Por ahora paga con Yape o Plin.':'Por ahora no hay pagos en línea disponibles. Escríbenos por Soporte para coordinar tu compra.';}
+  const yapeRadio=checkout.querySelector('[name=metodoElegido][value=YAPE]');
+  if(yapeReal()&&yapeRadio){yapeRadio.checked=true;checkout.elements.metodo.value=checkout.elements.billetera?.value||'YAPE';}
+ }
  function pintarBilleteraReal(){
   const panel=$('#panel-BILLETERA');if(!panel)return;
+  pintarTarjeta();
   if(!yapeReal()){panel.innerHTML='<p class="muted">Yape no está disponible por ahora. Puedes pagar con tarjeta.</p>';$('#metodoYape')?.classList.add('is-apagado');return;}
   panel.innerHTML=`${segmentoApp('billetera',checkout.elements.metodo.value)}${yapeCaja()}<fieldset class="pago-campos ck-campos" data-metodo="YAPE PLIN" hidden disabled><legend class="sr-only">Datos del pago</legend>${camposYape()}</fieldset>`;
   checkout.elements.billeteraOperacion.addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^0-9]/g,'');});
   // Tarjeta: si Mercado Pago aún no tiene credenciales, se avisa que es un cobro de prueba.
-  const aviso=$('#mpAviso');if(aviso){aviso.hidden=yape.tarjeta==='PRODUCCION';aviso.textContent=yape.tarjeta==='PRUEBA'?'Mercado Pago está en modo de prueba: usa una tarjeta de prueba, no se cobra dinero real.':'Mercado Pago aún no está conectado: el pago con tarjeta es una simulación.';}
+  const aviso=$('#mpAviso');if(aviso&&tarjetaReal()){aviso.hidden=yape.tarjeta==='PRODUCCION';aviso.textContent=yape.tarjeta==='PRUEBA'?'Mercado Pago está en modo de prueba: usa una tarjeta de prueba, no se cobra dinero real.':'Mercado Pago aún no está conectado: el pago con tarjeta es una simulación.';}
   mostrarMetodo();totals();
  }
  async function subirCaptura(id,input){
