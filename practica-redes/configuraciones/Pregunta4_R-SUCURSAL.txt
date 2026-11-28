@@ -1,0 +1,25 @@
+enable
+configure terminal
+hostname R-SUCURSAL
+
+interface gigabitEthernet 0/0
+description LAN_B
+ip address 172.24.8.1 255.255.254.0
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+description ENLACE_CENTRAL
+ip address 172.24.10.130 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+description LAN_C
+ip address 172.24.10.1 255.255.255.128
+no shutdown
+exit
+
+ip route 172.24.0.0 255.255.248.0 172.24.10.129
+end
+write memory

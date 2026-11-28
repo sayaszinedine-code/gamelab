@@ -1,0 +1,43 @@
+# Salida de compilación (Maven la regenera; es lo que duplicaba el árbol del proyecto)
+target/
+out/
+build/
+
+# Datos locales y registros
+data/
+*.log
+
+# IntelliJ (se conservan las configuraciones de ejecución compartidas)
+.idea/*
+!.idea/runConfigurations/
+.idea/workspace.xml
+.idea/shelf/
+*.iml
+
+# Credenciales privadas del proveedor DNI
+config/reniec.properties
+
+config/notificaciones.properties
+
+# Credenciales de Mercado Pago (pago con QR)
+config/pagos.properties
+
+# Gmail para los códigos de desbloqueo de cuenta
+config/correo.properties
+
+# Paquete de despliegue: lleva tokens privados y la copia de la base
+despliegue-oracle/paquete/
+
+# API keys de la IA del chatbot (Groq / DeepSeek)
+config/ia.properties
+config/deepseek.properties
+
+# Copias locales: llevan volcados de la base con datos de clientes y configs con tokens
+backups/
+
+# Herramientas del asistente (skills descargadas), no son parte de la app
+.agents/
+.claude/skills/
+
+# Generado por maven-shade-plugin
+dependency-reduced-pom.xml

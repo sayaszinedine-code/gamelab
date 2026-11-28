@@ -1,0 +1,12 @@
+enable
+configure terminal
+hostname R-LAB
+
+interface gigabitEthernet 0/0
+description LAN_SERVIDORES
+ip address 10.0.0.1 255.0.0.0
+no shutdown
+exit
+
+end
+write memory

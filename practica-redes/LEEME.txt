@@ -1,0 +1,8 @@
+CONTENIDO Y ESTADO
+
+Desarrollo-paso-a-paso.docx: documento editable para copiar a mano.
+Desarrollo-paso-a-paso.html: versión para abrir en navegador e imprimir.
+Desarrollo-paso-a-paso.txt: versión de texto.
+configuraciones/: comandos para los routers de los cuatro ejercicios.
+
+PENDIENTE: crear las topologías en Packet Tracer, configurar terminales, ejecutar los ping y guardar los cuatro .pkt. No se incluyen archivos .pkt ni evidencias simuladas. Los comandos están preparados, pero no se han ejecutado en Packet Tracer.

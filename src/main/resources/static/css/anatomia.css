@@ -1,0 +1,122 @@
+/* =====================================================================
+   Portada · «Por dentro»: vista explotada guiada por el scroll.
+   La sección es alta (el recorrido del scroll) y el escenario queda fijo
+   (sticky) mientras las capas se separan. Movimiento solo por el scroll
+   del usuario; con «reducir movimiento» se muestra abierta y estática.
+   ===================================================================== */
+.anatomia { position:relative; height:520vh; }
+.anatomia__pin {
+  position:sticky; top:var(--topbar-h, 64px);
+  height:calc(100vh - var(--topbar-h, 64px)); min-height:560px;
+  display:grid; align-items:center; overflow:hidden;
+}
+.anatomia__inner {
+  display:grid; grid-template-columns:minmax(280px, 380px) 1fr;
+  gap:clamp(24px, 4vw, 64px); align-items:center; height:100%;
+}
+
+/* ---------- texto ---------- */
+.anatomia__texto h2 { font-size:clamp(1.9rem, 3.2vw, 3rem); line-height:1; margin:4px 0 18px; max-width:12ch; }
+.anatomia__pasos { list-style:none; margin:0 0 26px; padding:0; display:grid; gap:2px; counter-reset:paso; }
+.anatomia__pasos li { counter-increment:paso; }
+.anatomia__pasos button {
+  width:100%; display:flex; align-items:center; gap:14px; padding:5px 0; text-align:left;
+  background:none; border:0; cursor:pointer; color:var(--muted); font:600 .95rem/1.2 var(--font);
+  transition:color .25s;
+}
+.anatomia__pasos button::before {
+  content:counter(paso); width:26px; height:26px; flex:none; display:grid; place-items:center;
+  border-radius:50%; border:1px solid var(--line); font:700 .72rem/1 var(--font-display);
+  transition:background .25s, color .25s, border-color .25s;
+}
+.anatomia__pasos button::after { content:""; flex:1; height:1px; background:var(--line); transform-origin:left; transform:scaleX(0); transition:transform .4s ease; }
+.anatomia__pasos button:hover { color:var(--text); }
+.anatomia__pasos button:focus-visible { outline:2px solid var(--gold); outline-offset:3px; border-radius:4px; }
+.anatomia__pasos .is-vista button::before { border-color:var(--gold-3); color:var(--gold); }
+.anatomia__pasos .is-activa button { color:var(--text); }
+.anatomia__pasos .is-activa button::before { background:var(--gold-grad); color:#131d35; border-color:transparent; }
+.anatomia__pasos .is-activa button::after { transform:scaleX(1); background:var(--gold-3); }
+
+.anatomia__ficha { min-height:190px; border-left:2px solid var(--gold-3); padding:4px 0 4px 20px; }
+.anatomia__ficha h3 { font-size:1.65rem; margin-bottom:10px; }
+.anatomia__ficha p { color:var(--muted); line-height:1.6; margin:0 0 12px; max-width:44ch; }
+.anatomia__ficha .anatomia__dato { color:var(--gold); font-weight:700; font-size:.92rem; }
+.anatomia__ficha.is-cambio > * { animation:an-entrada .45s ease both; }
+.anatomia__ficha.is-cambio > :nth-child(2) { animation-delay:.05s; }
+.anatomia__ficha.is-cambio > :nth-child(3) { animation-delay:.1s; }
+@keyframes an-entrada { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+/* ---------- escena SVG ---------- */
+.anatomia__escena { position:relative; height:100%; max-height:calc(100vh - var(--topbar-h, 64px) - 40px); display:grid; place-items:center; }
+#anatomiaSvg { width:100%; height:100%; max-height:inherit; overflow:visible; }
+.an-capa { transition:transform .12s linear, opacity .35s ease, filter .35s ease; will-change:transform; }
+.an-capa.is-tenue { opacity:.26; filter:saturate(.3); }
+.an-capa.is-activa { filter:drop-shadow(0 0 22px rgba(242,193,78,.35)); }
+.an-sombra { opacity:.5; transition:opacity .5s; }
+#anatomiaSvg.is-abierta .an-sombra { opacity:.9; }
+.an-ventilador { transform-box:view-box; }
+.an-capa.is-activa .an-ventilador { animation:an-giro 1.1s linear infinite; }
+@keyframes an-giro { to { rotate:360deg; } }
+
+.an-etiqueta { opacity:0; transition:opacity .35s ease, transform .12s linear; }
+.an-etiqueta.is-visible { opacity:.55; }
+.an-etiqueta.is-activa { opacity:1; }
+.an-guia { stroke:var(--gold-3); stroke-width:1.5; }
+.an-punto { fill:var(--gold); }
+.an-texto { fill:var(--text); font:600 22px var(--font); }
+.an-etiqueta.is-activa .an-texto { fill:var(--gold); }
+
+.anatomia__pista {
+  position:absolute; bottom:6px; left:50%; translate:-50% 0; margin:0;
+  font:600 .8rem/1 var(--font); color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:8px;
+  transition:opacity .4s;
+}
+.anatomia__pista::after { content:""; width:1px; height:34px; background:linear-gradient(var(--gold), transparent); animation:an-pista 1.6s ease-in-out infinite; }
+.anatomia__pista.is-oculta { opacity:0; }
+@keyframes an-pista { 0%,100% { transform:scaleY(.4); transform-origin:top; } 50% { transform:scaleY(1); } }
+
+.anatomia__barra { position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--line); }
+.anatomia__barra span { display:block; height:100%; background:var(--gold-grad); transform-origin:left; transform:scaleX(0); }
+
+[data-theme="light"] .an-texto { fill:#17233f; }
+
+/* ---------- móvil: escena arriba, ficha abajo, sin lista de pasos ---------- */
+@media (max-width:860px) {
+  .anatomia { height:560vh; }
+  .anatomia__inner { grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) auto; height:100%; padding-block:14px; gap:8px; }
+  .anatomia__escena { order:-1; min-height:0; max-height:none; }
+  .anatomia__texto h2 { font-size:1.7rem; margin:0 0 10px; max-width:none; }
+  .anatomia__texto .eyebrow { display:none; }
+  .anatomia__pasos { display:none; }
+  .anatomia__ficha { min-height:170px; padding-left:14px; }
+  .anatomia__ficha h3 { font-size:1.3rem; margin-bottom:6px; }
+  .anatomia__ficha p { font-size:.9rem; line-height:1.5; margin-bottom:8px; }
+  .an-etiqueta { display:none; }
+  .anatomia__pista { display:none; }
+}
+
+/* ---------- sin animación: abierta, estática y navegable con la lista ---------- */
+@media (prefers-reduced-motion:reduce) {
+  .anatomia { height:auto; }
+  .anatomia__pin { position:relative; top:0; height:auto; min-height:0; padding-block:60px; }
+  .an-capa, .an-etiqueta { transition:none; }
+  .an-capa.is-activa .an-ventilador, .anatomia__pista::after { animation:none; }
+  .anatomia__ficha.is-cambio > * { animation:none; }
+  .anatomia__escena { height:min(80vh, 760px); }
+  .anatomia__pista { display:none; }
+}
+@media (prefers-reduced-motion:reduce) and (max-width:860px) { .anatomia__pasos { display:grid; } .anatomia__inner { height:auto; } .anatomia__escena { height:60vh; } }
+
+/* ---------- versión 3D (three.js): el SVG queda solo como respaldo sin WebGL ---------- */
+.anatomia.is-3d #anatomiaSvg { display:none; }
+.anatomia__canvas { position:absolute; inset:0; width:100% !important; height:100% !important; display:block; }
+.anatomia.is-3d .anatomia__escena { height:100%; max-height:none; align-self:stretch; }
+.anatomia__tag {
+  position:absolute; left:0; top:0; z-index:2; pointer-events:none; white-space:nowrap;
+  padding:7px 12px 7px 26px; border-radius:999px; font:700 .82rem/1 var(--font);
+  color:#131d35; background:var(--gold-grad); box-shadow:0 10px 30px rgba(12,19,34,.4);
+  opacity:0; transition:opacity .3s; margin:-16px 0 0 10px;
+}
+.anatomia__tag::before { content:""; position:absolute; left:10px; top:50%; width:8px; height:8px; margin-top:-4px; border-radius:50%; background:#131d35; }
+.anatomia__tag.is-visible { opacity:1; }
+@media (max-width:860px) { .anatomia__tag { display:none; } }

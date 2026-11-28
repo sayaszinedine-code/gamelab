@@ -1,0 +1,16 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "gamelab-prueba",
+      "runtimeExecutable": "java",
+      "runtimeArgs": [
+        "-cp",
+        "src/main/resources:target/classes:/home/joandry/.m2/repository/com/mysql/mysql-connector-j/9.3.0/mysql-connector-j-9.3.0.jar",
+        "com.gamelab.App",
+        "9090"
+      ],
+      "port": 9090
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+/* =====================================================================
+   GameLab · Capa de diseño para el catálogo ampliado (500+ modelos)
+   Se carga al final: refina tarjetas, filtros y fotos sin tocar el JS.
+   Las fotos de Icecat vienen sobre fondo blanco, así que la foto vive en
+   un "estudio" claro y se funde con multiply; las PNG transparentes
+   de los modelos originales también se ven bien encima.
+   ===================================================================== */
+:root {
+  --stage-a: #eef2f6;
+  --stage-b: #d7dfea;
+  --card-radius: 14px;
+  --chip-bg: rgba(239,198,110,.08);
+}
+[data-theme="light"] {
+  --stage-a: #ffffff;
+  --stage-b: #e4eaf1;
+  --chip-bg: rgba(160,120,40,.08);
+}
+
+/* ---------- filtros rápidos ---------- */
+.quick-filters { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
+.qf {
+  font:600 .8rem/1 var(--font, Inter, sans-serif); letter-spacing:.02em;
+  padding:10px 14px; border-radius:999px; cursor:pointer;
+  color:var(--muted); background:var(--chip-bg); border:1px solid var(--line);
+  transition:color .2s, border-color .2s, background .2s;
+}
+.qf:hover { color:var(--text); border-color:var(--gold-3); }
+.qf[aria-pressed="true"] { color:#131d35; background:var(--gold-grad); border-color:transparent; }
+.qf:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+
+/* ---------- barra de filtros ---------- */
+.filters {
+  position:relative; z-index:5;
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(165px,1fr)); align-items:end; gap:12px 14px !important;
+  padding:16px 18px !important;
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  background:color-mix(in srgb, var(--surface) 88%, transparent);
+}
+.filters .filter--range { grid-column:span 2; }
+.filters .filter--toggle {
+  display:flex !important; flex-direction:row !important; align-items:center; justify-content:flex-start; gap:10px; cursor:pointer;
+  min-height:44px; padding:6px 12px; border:1px solid var(--line-2, var(--line)); border-radius:4px; background:var(--bg-2, transparent);
+  text-align:left; margin:0;
+}
+.filters .filter--toggle input { width:18px !important; height:18px; min-height:0; padding:0; accent-color:var(--gold); margin:0; flex:none; }
+.filter--toggle span { display:grid; gap:2px; font-weight:700; font-size:.82rem; color:var(--text); text-transform:none; letter-spacing:0; }
+.filter--toggle small { font-weight:500; font-size:.72rem; color:var(--muted); }
+#fReset { align-self:end; }
+
+/* ---------- rejilla: más densa para catálogos grandes ---------- */
+.grid { grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:18px; }
+
+/* ---------- tarjeta ---------- */
+.card { border-radius:var(--card-radius); display:flex; flex-direction:column; }
+.card:hover { transform:translateY(-3px); border-color:var(--gold-3); box-shadow:0 18px 40px rgba(12,19,34,.35); }
+.card.is-selected { border-color:var(--gold); box-shadow:0 0 0 1px var(--gold), 0 18px 40px rgba(12,19,34,.35); }
+.card__media {
+  aspect-ratio:4/3; position:relative;
+  background:radial-gradient(ellipse at 50% 40%, var(--stage-a) 0%, var(--stage-b) 100%) !important;
+  border-bottom:1px solid var(--line);
+}
+.card__media .product-photo { display:grid; place-items:center; width:100%; height:100%; padding:18px; }
+.card__media img {
+  width:100%; height:100%; object-fit:contain; mix-blend-mode:multiply;
+  filter:none !important; transition:transform .35s ease;
+}
+.card:hover .card__media img { transform:scale(1.04); }
+.card__tags { position:absolute; top:10px; left:10px; z-index:2; display:flex; gap:6px; flex-wrap:wrap; }
+.card__tags .card__tag { position:static; box-shadow:none; font-size:.6rem; padding:.28rem .5rem; border-radius:4px; }
+.card__tag--gaming { background:#131d35 !important; color:#efc66e !important; border:1px solid #efc66e66; }
+.card__tag--soft { background:#ffffffd9 !important; color:#203158 !important; border:1px solid #0c13221a; }
+.card__check { background:#ffffffe6; color:#131d35; border:1px solid #0c13221f; }
+.card__check[aria-pressed="true"] { background:var(--gold-grad); border-color:transparent; }
+
+.card__body { padding:16px 16px 14px; gap:10px; flex:1; display:flex; flex-direction:column; }
+.card__brand { font-size:.66rem; letter-spacing:.14em; }
+.card__title { font-size:1rem; line-height:1.3; min-height:2.6em; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.spec-pills { gap:6px; }
+.spec-pills span { font-size:.7rem; padding:.28rem .5rem; }
+.card__specs { font-size:.8rem; gap:6px; }
+.card__specs li { display:grid; grid-template-columns:38px 1fr; gap:8px; align-items:baseline; }
+.card__specs li::before { display:none; }
+.card__specs i { font-style:normal; font-size:.6rem; font-weight:800; letter-spacing:.1em; color:var(--gold); opacity:.85; }
+.card__specs b, .card__specs span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.card__specs small { color:var(--muted); }
+.card__foot { margin-top:auto; padding-top:12px; border-top:1px solid var(--line); display:grid; gap:10px; }
+.price { font-size:1.35rem; }
+.price__label { display:block; font:600 .64rem/1.2 var(--font, Inter, sans-serif); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:2px; }
+.card__actions { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.card__actions .btn { padding:8px 6px; font-size:.72rem; justify-content:center; text-align:center; }
+.card__actions [data-add] { grid-column:1 / -1; order:-1; }
+.card__stock { display:block; font-size:.76rem; color:var(--muted); }
+
+/* ---------- detalle y comparador: la foto también sobre estudio claro ---------- */
+.detail__hero .product-photo, .slot__media, .lab-pick__photo {
+  background:radial-gradient(ellipse at 50% 40%, var(--stage-a), var(--stage-b)) !important; border-radius:10px;
+}
+.slot__media .product-photo, .lab-pick__photo .product-photo { background:transparent !important; }
+.slot__media { padding:14px; }
+.detail__hero .product-photo img, .slot .product-photo img, .lab-pick__photo img { mix-blend-mode:multiply; object-fit:contain; }
+
+/* ---------- estados ---------- */
+.fin { text-align:center; color:var(--muted); padding:28px 0 8px; }
+.cargando { justify-content:center; }
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px) { .filters { position:static; } }
+@media (max-width:700px) {
+  .filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .filters .filter--range, .filters .filter--toggle { grid-column:1/-1; }
+  .grid { grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; }
+  .card__body { padding:12px; }
+  .card__specs { display:none; }
+  .card__actions { grid-template-columns:1fr 1fr; }
+  .card__actions .btn:first-child { display:none; }
+  .card__actions [data-toggle] { grid-column:1 / -1; }
+  .quick-filters { flex-wrap:nowrap; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+  .qf { white-space:nowrap; }
+}
+@media (prefers-reduced-motion:reduce) { .card, .card__media img { transition:none; } .card:hover { transform:none; } }

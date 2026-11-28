@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090b10">
+  <title>GameLab · Diseño de Patrones</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090b10;--panel:#12171e;--panel2:#181e26;--line:#ffffff20;--text:#f4f0e8;--muted:#a9a9aa;--gold:#efc66e;--gold2:#ffe3a4;--gold3:#bb8732;--blue:#8ab8d2;--green:#9cceaa;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:Inter,"Segoe UI",system-ui,sans-serif}
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--sans)}body{overflow:hidden;background-image:radial-gradient(ellipse at 9% 30%,#b5832423,transparent 38%),radial-gradient(ellipse at 92% 82%,#9e70201c,transparent 38%),radial-gradient(circle at 20px 40px,#f3d99970 0 .8px,transparent 1.4px),radial-gradient(circle at 120px 130px,#f3d99955 0 .7px,transparent 1.4px);background-size:auto,auto,223px 197px,317px 251px}
+    button{font:inherit;color:inherit}.top{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,56px);border-bottom:1px solid var(--line);background:#090b10d9}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.05em;font-size:18px}.brandmark{width:25px;height:25px;color:var(--gold)}.brand strong{color:var(--gold)}.course{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}.controls{display:flex;align-items:center;gap:8px}.control{border:1px solid var(--line);background:var(--panel);padding:8px 12px;border-radius:8px;cursor:pointer;color:var(--muted);font-size:12px}.control:hover{border-color:#efc66e77;color:var(--gold)}.counter{min-width:58px;text-align:center;font:12px var(--mono);color:var(--muted)}
+    .stage{height:calc(100dvh - 88px);min-height:450px;display:grid;place-items:center;padding:16px clamp(10px,3vw,44px)}.slide{display:none;position:relative;width:min(1280px,100%);height:auto;max-height:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid #d7b77435;border-radius:18px;background:linear-gradient(145deg,#15191fef,#0e1117f5);box-shadow:0 28px 100px #0008,inset 0 1px #ffffff08;padding:clamp(26px,5vw,66px)}.slide.active{display:flex;flex-direction:column;animation:appear .28s ease-out}.slide::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background:linear-gradient(125deg,transparent 0 68%,#d6aa5820 68.1%,transparent 68.3%),radial-gradient(ellipse at 0 100%,#d09a3525,transparent 35%)}.slide>*{position:relative}.slide-number{position:absolute;right:clamp(22px,4vw,52px);bottom:22px;color:#85868a;font:11px var(--mono)}.kicker{color:var(--gold);font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;display:flex;align-items:center;gap:10px}.kicker:before{content:"";width:26px;height:2px;background:linear-gradient(90deg,var(--gold2),var(--gold3))}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(42px,7.2vw,88px);line-height:.99;letter-spacing:-.075em;margin:24px 0 18px;max-width:900px}h1 em{font-style:normal;color:var(--gold)}h2{font-size:clamp(30px,4vw,50px);line-height:1.05;letter-spacing:-.06em;margin:13px 0 15px}h3{font-size:17px;margin:0 0 8px;letter-spacing:-.02em}.subtitle{max-width:700px;color:#b8b8b8;font-size:clamp(15px,1.8vw,20px);line-height:1.6}.muted{color:var(--muted);line-height:1.65}.gold{color:var(--gold)}.lead{font-size:20px;color:#c7c3bc;max-width:700px;line-height:1.6}.cover{justify-content:center}.cover .hero-orbit{position:absolute;right:3%;top:12%;width:min(36vw,400px);aspect-ratio:1;border-radius:50%;border:1px solid #d7b77430;box-shadow:inset 0 0 70px #d7b7740c,0 0 90px #bd892312}.cover .hero-orbit:before,.cover .hero-orbit:after{content:"";position:absolute;border:1px solid #d7b77421;border-radius:50%;inset:13%}.cover .hero-orbit:after{inset:28%;background:radial-gradient(circle at 35% 28%,#efc66e40,transparent 64%);box-shadow:0 0 70px #d29e3530}.cover .spec-chip{position:absolute;right:10%;bottom:22%;border:1px solid #efc66e44;border-radius:999px;padding:10px 16px;background:#12171edb;color:var(--gold);font:11px var(--mono)}.cover .bottomline{margin-top:34px;color:#777;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+    .grid{display:grid;gap:14px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#ffffff08,#ffffff02);padding:18px}.card p:last-child{margin-bottom:0}.card .icon{font-size:23px;margin-bottom:12px}.card strong{color:var(--gold)}.stat{font:700 31px var(--mono);color:var(--gold)}.tag{display:inline-flex;border:1px solid #efc66e40;color:var(--gold);background:#efc66e0c;border-radius:999px;padding:5px 9px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin:3px 4px 3px 0}.quote{border-left:2px solid var(--gold);padding:8px 0 8px 18px;color:#ded9cf;font-size:18px;line-height:1.55}.code{font:clamp(11px,1.25vw,14px)/1.75 var(--mono);background:#080a0e;border:1px solid var(--line);border-radius:12px;padding:16px 19px;color:#d2d0cb;white-space:pre-wrap;overflow-wrap:anywhere}.code .kw{color:#eac371}.code .fn{color:#8ec7d9}.code .cm{color:#7c858e}.code .str{color:#a5d49b}.code .type{color:#d4a8e7}.cols{display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:center;min-height:0}.flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}.flow .node{flex:1 1 120px;min-width:100px;padding:13px 11px;border:1px solid #efc66e3a;border-radius:10px;background:#efc66e0b;text-align:center;font-size:12px;line-height:1.5}.flow .arrow{align-self:center;color:var(--gold);font-size:20px}.list{padding-left:20px;color:#b7b7b7;line-height:1.75}.list li::marker{color:var(--gold)}.pillrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.small{font-size:12px}.step{display:flex;gap:13px;align-items:flex-start;margin:9px 0;color:#bebdb9;line-height:1.5}.step b{flex:none;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#efc66e18;color:var(--gold);font:12px var(--mono)}.pattern{display:grid;grid-template-columns:1fr .92fr;gap:25px;align-items:start}.pattern .card{height:100%}.pattern .code{margin:0}.label{font-size:10px;text-transform:uppercase;letter-spacing:.15em;color:var(--gold);margin-bottom:10px}.note{margin-top:auto;padding-top:16px;border-top:1px solid var(--line);color:#85868a;font-size:11px}.note strong{color:#c6a75e}.progress{height:3px;background:#ffffff12}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--gold3),var(--gold2));width:0;transition:width .25s}.footer{height:27px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,56px);color:#777;font:10px var(--mono)}
+    @keyframes appear{from{opacity:.4;transform:translateY(5px) scale(.995)}to{opacity:1;transform:none}}
+    @media(max-width:800px){body{overflow:auto}.top{height:auto;min-height:56px;flex-wrap:wrap;gap:8px;padding-block:10px}.course{display:none}.stage{height:auto;min-height:calc(100dvh - 82px);padding:12px}.slide{height:auto;min-height:calc(100dvh - 110px);aspect-ratio:auto;padding:28px 22px 46px;overflow:auto}.cols,.pattern{grid-template-columns:1fr}.four{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:1fr}.cover .hero-orbit{opacity:.3;right:-5%;top:12%;width:65vw}.cover .spec-chip{right:5%;bottom:12%}.footer{display:none}.note{margin-top:20px}}
+    @media(max-width:480px){h1{font-size:47px}.two,.four{grid-template-columns:1fr}.controls{gap:4px}.control{padding:7px 9px}.counter{min-width:48px}.card{padding:15px}.flow .node{flex-basis:100px}}
+    @media print{html,body{height:auto;overflow:visible;background:#090b10!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.top,.footer,.progress{display:none!important}.stage{display:block;height:auto;padding:0}.slide,.slide.active{display:flex!important;width:100%;height:100vh;max-width:none;aspect-ratio:16/9;border-radius:0;box-shadow:none;page-break-after:always;break-after:page}.slide:last-child{page-break-after:auto;break-after:auto}.slide-number{bottom:14px}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><svg class="brandmark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 16 4l12 18h-6l-6-10-6 10zM9 28h14l-2-4H11z" fill="currentColor"/></svg><span>Game<strong>Lab</strong></span></div>
+    <div class="course">Exposición · Diseño de Patrones · Grupo 1</div>
+    <nav class="controls" aria-label="Controles de presentación">
+      <button class="control" id="prev" aria-label="Diapositiva anterior">←</button><span class="counter" id="counter">01 / 24</span><button class="control" id="next" aria-label="Diapositiva siguiente">→</button><button class="control" id="full" title="Pantalla completa">⛶</button><button class="control" onclick="window.print()" title="Imprimir o guardar como PDF">PDF</button>
+    </nav>
+  </header>
+  <div class="progress"><span id="bar"></span></div>
+  <main class="stage" id="stage">
+    <section class="slide cover active" aria-label="Portada">
+      <div class="hero-orbit"></div><span class="spec-chip">JAVA · MYSQL · PATRONES GOF</span>
+      <div class="kicker">Proyecto grupal · 2026</div><h1>Diseño con<br><em>patrones.</em></h1>
+      <p class="lead">GameLab · Comparador y tienda de laptops gaming</p>
+      <p class="subtitle">Una aplicación para comparar y vender equipos, gestionar clientes y generar reportes. Recorremos la arquitectura, la base de datos y los patrones aplicados al código.</p>
+      <div class="bottomline">Exposición · Curso Diseño de Patrones</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="El proyecto">
+      <div class="kicker">01 · El proyecto</div><h2>Un sistema, varias responsabilidades.</h2><p class="subtitle">GameLab ayuda al público a elegir una laptop con datos comparables y permite al administrador gestionar el catálogo y los clientes, respaldado por Java y MySQL.</p>
+      <div class="grid four" style="margin-top:20px">
+        <article class="card"><div class="icon">💻</div><h3>Catálogo</h3><p class="muted small">Ficha técnica, precios y búsqueda de laptops.</p></article>
+        <article class="card"><div class="icon">⚖️</div><h3>Comparador</h3><p class="muted small">Filtros combinables para encontrar el equipo adecuado.</p></article>
+        <article class="card"><div class="icon">🛡️</div><h3>Administración</h3><p class="muted small">Sesiones, clientes y mantenimiento del catálogo.</p></article>
+        <article class="card"><div class="icon">📊</div><h3>Reportes</h3><p class="muted small">La misma información se entrega como HTML o CSV.</p></article>
+      </div>
+      <div class="pillrow"><span class="tag">Modo Misión</span><span class="tag">Duelo de laptops</span><span class="tag">Radar de compra</span><span class="muted small">Herramientas para ayudar a clientes a elegir, con estimaciones basadas en el catálogo.</span></div>
+      <div class="note"><strong>Idea clave:</strong> cada patrón se usa donde resuelve un problema concreto; no se añade solo por nombrarlo.</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Arquitectura del sistema">
+      <div class="kicker">02 · Arquitectura</div><h2>Del navegador a MySQL.</h2><p class="subtitle">GameLab separa la interfaz, las rutas HTTP, la lógica de datos y el almacenamiento.</p>
+      <div class="flow" style="margin-top:25px"><div class="node">Navegador<br><small>HTML · CSS · JavaScript</small></div><div class="arrow">→</div><div class="node">API REST<br><small>Java HttpServer</small></div><div class="arrow">→</div><div class="node">Handlers<br><small>Auth · Laptop · Cliente · Tienda</small></div><div class="arrow">→</div><div class="node">Repositorios<br><small>JDBC · SQL</small></div><div class="arrow">→</div><div class="node">MySQL<br><small>base gamelab</small></div></div>
+      <div class="grid two" style="margin-top:22px"><article class="card"><h3>Respuesta de la API</h3><p class="muted small">Los handlers validan la solicitud, llaman al repositorio y devuelven JSON o una respuesta de archivo. JavaScript actualiza la vista sin recargar toda la aplicación.</p></article><article class="card"><h3>Responsabilidades separadas</h3><p class="muted small">La interfaz no ejecuta consultas SQL. El repositorio no conoce cómo se dibuja una tarjeta en el navegador.</p></article></div>
+      <div class="note"><strong>Ruta de ejemplo:</strong> GET /api/laptops?marca=ASUS&amp;precioMax=2500&amp;orden=precio-asc</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Conexión con MySQL">
+      <div class="kicker">03 · Persistencia</div><h2>¿Cómo se conecta la base de datos?</h2>
+      <div class="cols"><div><p class="quote">La aplicación lee la configuración, abre una conexión JDBC y la reutiliza a través de <strong class="gold">DatabaseConnection</strong>.</p><div class="step"><b>1</b><span>MySQL debe estar activo y la base gamelab creada.</span></div><div class="step"><b>2</b><span>setup.sql crea la base y el usuario de conexión una vez.</span></div><div class="step"><b>3</b><span>Al iniciar, DatabaseConnection lee /db.properties; DB_URL, DB_USER y DB_PASSWORD del entorno pueden sustituir esos valores.</span></div><div class="step"><b>4</b><span>schema.sql crea tablas y carga datos iniciales con CREATE TABLE IF NOT EXISTS e INSERT IGNORE.</span></div></div><pre class="code"><span class="cm">// Flujo JDBC simplificado</span>
+DatabaseConnection db =
+  DatabaseConnection.getInstance();
+
+Connection cn = db.getConnection();
+PreparedStatement ps = cn.prepareStatement(
+  "SELECT * FROM laptops WHERE id = ?"
+);
+ps.setString(1, id);
+ResultSet rs = ps.executeQuery();</pre></div>
+      <div class="note"><strong>Seguridad:</strong> las consultas variables usan parámetros JDBC; las credenciales reales no deben mostrarse en la exposición ni publicarse en un repositorio.</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Modelo de datos">
+      <div class="kicker">04 · Modelo de datos</div><h2>Información que permanece.</h2><p class="subtitle">MySQL conserva los registros al cerrar y volver a iniciar la aplicación.</p>
+      <div class="grid three" style="margin-top:20px;flex:1">
+        <article class="card"><span class="tag">Catálogo</span><h3>laptops</h3><p class="muted small">Marca, modelo, CPU, GPU, RAM, pantalla, precio y demás especificaciones.</p></article>
+        <article class="card"><span class="tag">Cuentas</span><h3>usuarios</h3><p class="muted small">Nombre de usuario, rol y hash de contraseña. El rol distingue administrador y público.</p></article>
+        <article class="card"><span class="tag">Clientes</span><h3>clientes</h3><p class="muted small">DNI y datos de contacto. cliente_cuentas asocia una cuenta de usuario con su ficha.</p></article>
+        <article class="card"><span class="tag">Tienda</span><h3>Stock y pedidos</h3><p class="muted small">tienda_stock, tienda_pedidos y tienda_lineas guardan unidades y detalle de compra.</p></article>
+        <article class="card"><span class="tag">Preferencias</span><h3>Avisos y ubicación</h3><p class="muted small">Preferencias de contacto, autorizaciones y coordenadas se guardan vinculadas al cliente o usuario.</p></article>
+        <article class="card"><span class="tag">Integridad</span><h3>Claves foráneas</h3><p class="muted small">Las relaciones hacen que algunos borrados asociados se propaguen con ON DELETE CASCADE.</p></article>
+      </div>
+      <div class="note">clientes es la ficha comercial; usuarios permite iniciar sesión. Son datos relacionados, con propósitos distintos.</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Recorrido de una operación">
+      <div class="kicker">05 · Ciclo de una solicitud</div><h2>Del clic al dato guardado.</h2>
+      <div class="step"><b>1</b><span>El cliente filtra el catálogo; el navegador envía parámetros a la API.</span></div><div class="step"><b>2</b><span>App.java dirige la ruta a LaptopHandler, envuelto por bitácora y sesión cuando corresponde.</span></div><div class="step"><b>3</b><span>El handler valida los parámetros y solicita la búsqueda a LaptopRepository.</span></div><div class="step"><b>4</b><span><strong class="gold">Composite</strong> arma el WHERE; un PreparedStatement envía SQL y valores por separado.</span></div><div class="step"><b>5</b><span><strong class="gold">Factory Method</strong> y <strong class="gold">Builder</strong> convierten cada fila JDBC a un objeto Laptop.</span></div><div class="step"><b>6</b><span>El handler serializa el resultado como JSON y el navegador actualiza el catálogo.</span></div>
+      <div class="card" style="margin-top:12px"><p class="muted small"><strong class="gold">Para guardar cambios:</strong> el flujo ejecuta INSERT, UPDATE o DELETE; al volver a consultar, el dato se lee desde MySQL y no depende solo de la memoria del navegador.</p></div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Mapa de patrones">
+      <div class="kicker">06 · Mapa de patrones</div><h2>¿Dónde aparecen?</h2><p class="subtitle">Se agrupan según el tipo de problema que resuelven.</p>
+      <div class="grid three" style="margin-top:20px;flex:1">
+        <article class="card"><span class="tag">Creacionales</span><h3>Cómo se crean los objetos</h3><p class="muted"><strong>Singleton</strong> · <strong>Prototype</strong> · <strong>Factory Method</strong> · <strong>Abstract Factory</strong> · <strong>Abstract Builder</strong></p></article>
+        <article class="card"><span class="tag">Estructurales</span><h3>Cómo se conectan</h3><p class="muted"><strong>Adapter</strong> · <strong>Facade</strong> · <strong>Decorator</strong> · <strong>Composite</strong></p></article>
+        <article class="card"><span class="tag">Comportamiento · extra</span><h3>Strategy + Observer</h3><p class="muted">Strategy elige el orden del catálogo; Observer avisa a varios componentes cuando cambia una laptop.</p></article>
+      </div>
+      <div class="note">Los nueve patrones pedidos están desarrollados; Strategy y Observer se presentan como patrones adicionales que también existen en el código.</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Singleton">
+      <div class="kicker">07 · Creacional</div><h2>Singleton <span class="gold">· instancia compartida</span></h2>
+      <div class="pattern"><div><p class="quote">Asegura que exista un único objeto para un recurso compartido y ofrece un punto de acceso global.</p><div class="pillrow"><span class="tag">DatabaseConnection</span><span class="tag">SessionManager</span><span class="tag">Repositorios</span></div><p class="muted">La conexión a MySQL y el administrador de sesiones se reutilizan. La conexión valida si sigue viva y se reconecta cuando hace falta.</p><div class="step"><b>1</b><span>Constructor <code>private</code>: nadie crea instancias libremente.</span></div><div class="step"><b>2</b><span><code>getInstance()</code>: crea bajo demanda y devuelve la instancia única.</span></div><div class="step"><b>3</b><span><code>getConnection()</code>: comparte y recupera la conexión.</span></div></div><pre class="code"><span class="kw">private static volatile</span> DatabaseConnection instance;
+
+<span class="kw">public static</span> DatabaseConnection <span class="fn">getInstance</span>() {
+  <span class="kw">if</span> (instance == <span class="kw">null</span>) {
+    <span class="kw">synchronized</span> (DatabaseConnection.class) {
+      <span class="kw">if</span> (instance == <span class="kw">null</span>)
+        instance = <span class="kw">new</span> DatabaseConnection();
+    }
+  }
+  <span class="kw">return</span> instance;
+}</pre></div>
+      <div class="note"><strong>Demostración:</strong> dos llamadas a <code>getInstance()</code> devuelven el mismo objeto.</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Prototype">
+      <div class="kicker">08 · Creacional</div><h2>Prototype <span class="gold">· copiar una laptop</span></h2>
+      <div class="cols"><div><p class="quote">Crea un objeto nuevo tomando como base otro ya configurado.</p><p class="muted">En administración, <strong>Duplicar</strong> crea un borrador con las especificaciones del original y un ID distinto. Se puede editar antes de guardar; copiar no persiste automáticamente.</p><ul class="list"><li><code>copiar(nuevoId)</code> valida que el ID sea diferente.</li><li>Replica CPU, GPU, RAM, pantalla, chasis, batería y conectividad.</li><li>Marca la copia como no destacada y la identifica como copia.</li><li>El guardado ocurre después, desde el formulario de administración.</li></ul></div><pre class="code"><span class="type">record</span> PrototipoLaptop(Laptop original) {
+  Laptop <span class="fn">copiar</span>(String nuevoId) {
+    <span class="kw">return</span> LaptopBuilder.<span class="fn">nueva</span>()
+      .id(nuevoId)
+      .marca(original.marca())
+      .modelo(original.modelo()+<span class="str">" (copia)"</span>)
+      .cpu(original.cpu(), ...)
+      .gpu(original.gpu(), ...)
+      .pantalla(original.pantalla(), ...)
+      .destacado(<span class="kw">false</span>)
+      .build();
+  }
+}</pre></div>
+      <div class="note"><strong>Ventaja:</strong> reutiliza una configuración completa sin modificar el objeto original.</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Factory Method">
+      <div class="kicker">09 · Creacional</div><h2>Factory Method <span class="gold">· origen intercambiable</span></h2>
+      <div class="cols"><div><p class="quote">Separa el flujo general de creación de la forma particular de leer los datos.</p><p class="muted"><code>FabricaDeLaptops&lt;F&gt;</code> define el método plantilla <strong>crear</strong> y delega <strong>construir</strong> a fábricas concretas.</p><div class="flow"><div class="node">ResultSet<br><small>MySQL</small></div><div class="arrow">→</div><div class="node">FabricaDesdeBD</div><div class="arrow">→</div><div class="node">Laptop</div></div><div class="flow" style="margin-top:8px"><div class="node">Map<br><small>formulario</small></div><div class="arrow">→</div><div class="node">FabricaDesdeFormulario</div><div class="arrow">→</div><div class="node">Laptop</div></div><p class="muted small" style="margin-top:14px">Cada concreta normaliza su fuente, pone valores predeterminados cuando corresponde y llena el <code>LaptopBuilder</code>.</p></div><pre class="code"><span class="kw">abstract class</span> FabricaDeLaptops&lt;F&gt; {
+  <span class="kw">protected abstract</span> LaptopBuilder
+    <span class="fn">construir</span>(F fuente);
+
+  <span class="kw">public final</span> Laptop <span class="fn">crear</span>(F fuente) {
+    <span class="kw">return</span> construir(fuente).build();
+  }
+}
+
+<span class="cm">// Cada subtipo implementa construir(fuente)</span></pre></div>
+      <div class="note"><strong>Resultado:</strong> el repositorio obtiene una Laptop sin acoplarse a todos los detalles de cada origen.</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Abstract Factory">
+      <div class="kicker">10 · Creacional</div><h2>Abstract Factory <span class="gold">· familias de reportes</span></h2>
+      <div class="cols"><div><p class="quote">Crea objetos relacionados que deben trabajar juntos, sin acoplar el cliente a sus clases concretas.</p><p class="muted">Una fábrica HTML y una fábrica CSV entregan dos piezas compatibles: <strong>Documento</strong> y <strong>Filas</strong>.</p><div class="grid two"><div class="card"><h3>Familia HTML</h3><p class="muted small">Inicio y cierre HTML, cabecera <code>&lt;th&gt;</code>, datos <code>&lt;td&gt;</code>, MIME y extensión.</p></div><div class="card"><h3>Familia CSV</h3><p class="muted small">Filas delimitadas, comillas escapadas, BOM UTF‑8, MIME y extensión CSV.</p></div></div></div><pre class="code"><span class="kw">interface</span> FabricaReporte {
+  Documento <span class="fn">documento</span>();
+  Filas <span class="fn">filas</span>();
+
+  <span class="kw">static</span> FabricaReporte <span class="fn">para</span>(String formato) {
+    <span class="kw">return switch</span> (formato) {
+      <span class="kw">case</span> <span class="str">"html"</span> -&gt; <span class="kw">new</span> ReporteHtml();
+      <span class="kw">case</span> <span class="str">"csv"</span>  -&gt; <span class="kw">new</span> ReporteCsv();
+      <span class="kw">default</span> -&gt; <span class="kw">throw new</span> IllegalArgumentException();
+    };
+  }
+}</pre></div>
+      <div class="note"><strong>En pantalla:</strong> Administrar → Ver reporte o Descargar CSV. La elección cambia la familia completa.</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Abstract Builder">
+      <div class="kicker">11 · Creacional</div><h2>Abstract Builder <span class="gold">· construcción por etapas</span></h2>
+      <div class="cols"><div><p class="quote">Define pasos para construir un objeto complejo y permite controlar cuándo está completo.</p><p class="muted">En reportes, el contrato abstracto separa <strong>iniciar</strong>, <strong>agregar filas</strong> y <strong>finalizar</strong>. En laptops, el builder fluido agrupa sus decenas de especificaciones.</p><div class="step"><b>1</b><span><code>iniciar(título,columnas)</code>: crea documento y cabecera.</span></div><div class="step"><b>2</b><span><code>agregarFila(valores)</code>: incorpora cada registro adaptado.</span></div><div class="step"><b>3</b><span><code>finalizar()</code>: cierra el formato y devuelve el contenido.</span></div><p class="muted small">El builder del reporte comprueba que se haya iniciado y que no se finalice dos veces.</p></div><pre class="code"><span class="kw">abstract class</span> ReporteBuilder {
+  <span class="kw">abstract void</span> <span class="fn">iniciar</span>(titulo, columnas);
+  <span class="kw">abstract void</span> <span class="fn">agregarFila</span>(valores);
+  <span class="kw">abstract String</span> <span class="fn">finalizar</span>();
+}
+
+Laptop laptop = LaptopBuilder.<span class="fn">nueva</span>()
+  .id(<span class="str">"rog-g16"</span>).marca(<span class="str">"ASUS"</span>)
+  .cpu(<span class="str">"Core Ultra 9"</span>, ...)
+  .gpu(<span class="str">"RTX 5080"</span>, ...)
+  .memoria(32, <span class="str">"DDR5"</span>, 1)
+  .pantalla(16, <span class="str">"QHD+"</span>, ...)
+  .build();</pre></div>
+      <div class="note">Builder evita constructores enormes y permite que la construcción sea legible por partes.</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Adapter">
+      <div class="kicker">12 · Estructural</div><h2>Adapter <span class="gold">· JDBC a fila de reporte</span></h2>
+      <div class="cols"><div><p class="quote">Convierte una interfaz o formato en otro que el cliente ya sabe utilizar.</p><p class="muted">JDBC entrega un <code>ResultSet</code>, con columnas tipadas. El reporte espera una lista uniforme de textos. <code>FilaCatalogoAdapter</code> hace esa traducción.</p><div class="flow"><div class="node">ResultSet<br><small>id, marca, precio…</small></div><div class="arrow">→</div><div class="node">adaptar(r)</div><div class="arrow">→</div><div class="node">List&lt;String&gt;<br><small>fila normalizada</small></div></div><ul class="list"><li>Selecciona las columnas usadas por el reporte.</li><li>Convierte RAM y precio numéricos a texto.</li><li>Oculta los detalles de JDBC al Builder.</li></ul></div><pre class="code"><span class="kw">public</span> List&lt;String&gt; <span class="fn">adaptar</span>(ResultSet r) {
+  <span class="kw">return</span> List.of(
+    r.getString(<span class="str">"id"</span>),
+    r.getString(<span class="str">"marca"</span>),
+    r.getString(<span class="str">"modelo"</span>),
+    r.getString(<span class="str">"gpu"</span>),
+    Integer.toString(r.getInt(<span class="str">"ram"</span>)),
+    Integer.toString(r.getInt(<span class="str">"precio"</span>))
+  );
+}</pre></div>
+      <div class="note"><strong>Beneficio:</strong> si cambia el origen de datos, el formato de salida no necesita conocer JDBC.</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Facade">
+      <div class="kicker">13 · Estructural</div><h2>Facade <span class="gold">· una operación sencilla</span></h2>
+      <div class="cols"><div><p class="quote">Ofrece una entrada simple a un conjunto de componentes que colaboran.</p><p class="muted"><code>ReportesFacade.catalogo(formato)</code> es la puerta de entrada. El handler solicita un reporte; la fachada resuelve la fábrica, la consulta, la adaptación y la construcción.</p><div class="flow"><div class="node">Handler</div><div class="arrow">→</div><div class="node">Facade<br><small>catalogo(formato)</small></div><div class="arrow">→</div><div class="node">Documento<br><small>HTML / CSV</small></div></div><p class="muted small" style="margin-top:16px">La fachada también dirige el Builder: inicia, recorre resultados, agrega filas y finaliza.</p></div><pre class="code">Reporte <span class="fn">catalogo</span>(formato) {
+  fabrica = FabricaReporte.<span class="fn">para</span>(formato);
+  builder = <span class="kw">new</span> ReporteTextoBuilder(fabrica);
+  builder.<span class="fn">iniciar</span>(titulo, columnas);
+
+  <span class="kw">while</span> (resultados.next())
+    builder.<span class="fn">agregarFila</span>(adapter.<span class="fn">adaptar</span>(resultados));
+
+  contenido = builder.<span class="fn">finalizar</span>();
+  <span class="kw">return new</span> Reporte(contenido, tipo, extensión);
+}</pre></div>
+      <div class="note"><strong>Idea:</strong> el cliente no necesita saber qué secuencia de objetos genera el documento.</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Decorator">
+      <div class="kicker">14 · Estructural</div><h2>Decorator <span class="gold">· seguridad sin repetir código</span></h2>
+      <div class="cols"><div><p class="quote">Envuelve un manejador para añadir responsabilidades sin editar su lógica central.</p><p class="muted">Las rutas API se componen con los decoradores que necesitan. <code>ConSesion</code> valida la cookie y comparte la sesión con el handler; <code>ConBitacora</code> registra la petición.</p><div class="flow"><div class="node">Petición HTTP</div><div class="arrow">→</div><div class="node">ConBitacora</div><div class="arrow">→</div><div class="node">ConSesion</div><div class="arrow">→</div><div class="node">Handler real</div></div><ul class="list"><li>Sin sesión: responde <code>401</code>.</li><li>Con sesión: delega la petición.</li><li>El handler de administración valida además el rol <code>ADMIN</code>.</li></ul></div><pre class="code">server.createContext(
+  <span class="str">"/api/reportes"</span>,
+  <span class="kw">new</span> ConBitacora(
+    <span class="kw">new</span> ConSesion(
+      <span class="kw">new</span> ReportesHandler()
+    )
+  )
+);
+
+<span class="cm">// Cada wrapper llama al siguiente</span>
+<span class="cm">// solo cuando su responsabilidad se cumple.</span></pre></div>
+      <div class="note">La cadena deja las verificaciones transversales en un solo lugar.</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Composite">
+      <div class="kicker">15 · Estructural</div><h2>Composite <span class="gold">· filtros como árbol</span></h2>
+      <div class="cols"><div><p class="quote">Trata por igual a una condición simple y a un grupo de condiciones.</p><p class="muted">El catálogo arma criterios que comparten la interfaz <code>Criterio</code>. Las hojas son filtros; los compuestos los agrupan con AND u OR, incluso de forma anidada.</p><div class="card"><div class="label">Ejemplo de búsqueda</div><strong>Marca = ASUS</strong><span class="muted"> AND </span><strong>precio ≤ 2500</strong><span class="muted"> AND </span><strong>texto contiene “ROG”</strong></div><ul class="list"><li><code>sql()</code>: produce condiciones con marcadores <code>?</code>.</li><li><code>parametros(lista)</code>: agrega valores en orden seguro.</li><li><code>vacio()</code>: evita añadir grupos sin condiciones.</li><li><code>where()</code>: entrega el fragmento listo para SQL.</li></ul></div><pre class="code">CriterioCompuesto filtros =
+  CriterioCompuesto.<span class="fn">y</span>()
+    .con(CriterioSimple.<span class="fn">igual</span>(<span class="str">"marca"</span>, <span class="str">"ASUS"</span>))
+    .con(CriterioSimple.<span class="fn">menorIgual</span>(<span class="str">"precio"</span>, 2500))
+    .con(CriterioTexto.<span class="fn">contiene</span>(
+      <span class="str">"ROG"</span>, <span class="str">"modelo"</span>, <span class="str">"gpu"</span>
+    ));
+
+sql += filtros.<span class="fn">where</span>();
+filtros.<span class="fn">parametros</span>(valores);</pre></div>
+      <div class="note"><strong>Seguridad:</strong> el árbol conserva los valores fuera del SQL y los entrega para PreparedStatement.</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Strategy y Observer">
+      <div class="kicker">16 · Patrones adicionales</div><h2>El sistema también reacciona y se adapta.</h2>
+      <div class="grid two" style="margin-top:18px;flex:1">
+        <article class="card"><span class="tag">Comportamiento</span><h3>Strategy · ordenar de varias maneras</h3><p class="muted">El usuario puede ordenar por precio, novedades, peso, refresco o RAM. LaptopRepository pide a Ordenes la estrategia correspondiente y toma de ella el ORDER BY permitido.</p><div class="flow"><div class="node">Opción del usuario</div><div class="arrow">→</div><div class="node">Ordenes.por(clave)</div><div class="arrow">→</div><div class="node">ORDER BY validado</div></div><p class="muted small" style="margin-top:15px">La lista registrada funciona también como lista blanca: texto arbitrario de la URL no entra en el ORDER BY.</p></article>
+        <article class="card"><span class="tag">Comportamiento</span><h3>Observer · avisar cuando cambia el catálogo</h3><p class="muted">Al crear, editar o eliminar una laptop, el repositorio notifica a sus observadores. Cada uno reacciona sin que el repositorio dependa de sus detalles.</p><div class="flow"><div class="node">LaptopRepository</div><div class="arrow">→</div><div class="node">Bitácora<br><small>registra el cambio</small></div><div class="arrow">+</div><div class="node">Invalidador<br><small>limpia filtros</small></div></div><p class="muted small" style="margin-top:15px">La aplicación también registra Notificaciones como observador para novedades del catálogo.</p></article>
+      </div><div class="note">Estos patrones son un plus del proyecto; la exposición prioriza primero los nueve de la consigna.</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Flujo integrado de reporte">
+      <div class="kicker">17 · Integración</div><h2>Los patrones trabajan juntos.</h2><p class="subtitle">Una sola solicitud de reporte recorre varias piezas con responsabilidades distintas.</p>
+      <div class="flow" style="margin-top:25px"><div class="node">Admin solicita<br><small>HTML o CSV</small></div><div class="arrow">→</div><div class="node">Decorator<br><small>sesión + bitácora</small></div><div class="arrow">→</div><div class="node">Facade<br><small>coordina el flujo</small></div><div class="arrow">→</div><div class="node">Singleton<br><small>MySQL compartido</small></div></div>
+      <div class="flow" style="margin-top:12px"><div class="node">ResultSet</div><div class="arrow">→</div><div class="node">Adapter<br><small>normaliza una fila</small></div><div class="arrow">→</div><div class="node">Builder<br><small>agrega pasos</small></div><div class="arrow">→</div><div class="node">Abstract Factory<br><small>familia HTML / CSV</small></div><div class="arrow">→</div><div class="node">Archivo listo</div></div>
+      <div class="card" style="margin-top:20px"><p class="muted"><strong class="gold">Separación de responsabilidades:</strong> cambiar el formato no altera la consulta; cambiar JDBC no altera la salida; proteger la ruta no obliga a copiar autenticación en cada handler.</p></div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Ventajas y decisiones">
+      <div class="kicker">18 · Decisiones de diseño</div><h2>¿Qué gana GameLab?</h2>
+      <div class="grid two" style="margin-top:15px;flex:1">
+        <article class="card"><div class="label">Menos acoplamiento</div><h3>Fuentes y salidas intercambiables</h3><p class="muted">Factory separa origen; Adapter separa formato; Abstract Factory alterna HTML y CSV.</p></article>
+        <article class="card"><div class="label">Menos repetición</div><h3>Servicios compartidos</h3><p class="muted">Singleton reutiliza conexión y sesiones; Decorator centraliza bitácora y autenticación.</p></article>
+        <article class="card"><div class="label">Más claridad</div><h3>Construcción explícita</h3><p class="muted">Builder organiza especificaciones y las etapas de generación del reporte.</p></article>
+        <article class="card"><div class="label">Más flexibilidad</div><h3>Composición y reutilización</h3><p class="muted">Prototype duplica configuraciones; Composite construye filtros desde piezas pequeñas.</p></article>
+      </div>
+      <div class="note">Patrón adecuado = problema claro + colaboración verificable en el código + demostración en la interfaz.</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Demostración">
+      <div class="kicker">19 · Guion de demostración</div><h2>En vivo, en cinco minutos.</h2>
+      <div class="cols"><div>
+        <div class="step"><b>1</b><span>Filtrar catálogo por marca, texto y precio. Explicar <strong class="gold">Composite</strong>.</span></div>
+        <div class="step"><b>2</b><span>Administrar → Duplicar una laptop. Explicar <strong class="gold">Prototype</strong>.</span></div>
+        <div class="step"><b>3</b><span>Ver reporte y descargar CSV. Explicar <strong class="gold">Abstract Factory + Builder + Adapter + Facade</strong>.</span></div>
+        <div class="step"><b>4</b><span>Mostrar en <code>App.java</code> el envoltorio de rutas. Explicar <strong class="gold">Decorator</strong>.</span></div>
+        <div class="step"><b>5</b><span>Mostrar <code>getInstance()</code> y la llamada del repositorio. Explicar <strong class="gold">Singleton</strong>.</span></div>
+      </div><div class="card"><div class="label">Frase para cerrar</div><p class="quote">“Los patrones nos ayudaron a organizar el sistema alrededor de responsabilidades claras. Así podemos extender una parte sin rehacer todo el flujo.”</p><p class="muted small">Presenten primero el problema, luego el patrón y finalmente su evidencia en la interfaz o el código.</p></div></div>
+      <div class="note">Para duplicación: revisar el borrador antes de guardarlo. Para reportes: mostrar que ambos formatos contienen los datos del catálogo.</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Demostrar la conexión de base de datos">
+      <div class="kicker">20 · Evidencia en terminal</div><h2>Comprueba que MySQL tiene datos.</h2>
+      <div class="cols"><div><p class="quote">Primero se demuestra el almacenamiento. Después, el cambio aparece en la página al consultar la API.</p><div class="step"><b>1</b><span>En una terminal, ve a la carpeta del proyecto.</span></div><div class="step"><b>2</b><span>Si falta crear la base, ejecutar una vez el script de configuración como administrador MySQL.</span></div><div class="step"><b>3</b><span>Conectar con el usuario de la aplicación; escribe la contraseña cuando aparezca el prompt.</span></div><div class="step"><b>4</b><span>Ejecuta los SELECT para contar laptops y ver las cuentas demo.</span></div></div><pre class="code">sudo mysql &lt; src/main/resources/db/setup.sql
+
+mysql -h localhost -u gamelab -p gamelab
+
+SELECT COUNT(*) FROM laptops;
+SELECT usuario, rol FROM usuarios;
+SELECT id, marca, modelo, precio
+FROM laptops
+ORDER BY marca, modelo
+LIMIT 5;
+
+exit</pre></div>
+      <div class="note"><strong>No escribas la contraseña al lado de -p:</strong> MySQL la solicita de forma interactiva. Para probar persistencia, modifica un registro desde el sistema y vuelve a ejecutar un SELECT.</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Arranque y acceso al sistema">
+      <div class="kicker">21 · Puesta en marcha</div><h2>¿Qué pasa cuando inicia GameLab?</h2>
+      <div class="flow" style="margin-top:18px"><div class="node">App.main()</div><div class="arrow">→</div><div class="node">Singleton DB<br><small>conecta + crea esquema</small></div><div class="arrow">→</div><div class="node">Repositorios<br><small>Singleton</small></div><div class="arrow">→</div><div class="node">HttpServer<br><small>rutas API</small></div><div class="arrow">→</div><div class="node">Navegador</div></div>
+      <div class="grid two" style="margin-top:22px"><article class="card"><h3>Accesos de demostración</h3><p class="muted small">La pantalla pública permite iniciar sesión o crear una cuenta. El acceso administrador usa una pantalla separada y verifica el rol antes de permitir el panel de gestión.</p><p class="muted small">La sesión viaja en una cookie; las rutas protegidas rechazan solicitudes sin sesión válida.</p></article><article class="card"><h3>Persistencia al reiniciar</h3><p class="muted small">Las altas y cambios hechos por los repositorios se escriben en MySQL. Al reiniciar, el catálogo y los registros guardados vuelven a leerse desde la base.</p><p class="muted small">Al arrancar, la consola muestra el puerto, la URL MySQL y los conteos iniciales.</p></article></div>
+      <div class="note">Para la exposición: iniciar MySQL, ejecutar App.java y abrir la URL local indicada por la consola.</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide" aria-label="Alcances y validaciones">
+      <div class="kicker">22 · Alcance y validación</div><h2>Qué está listo y qué debe entender el público.</h2>
+      <div class="grid two" style="margin-top:15px;flex:1"><article class="card"><span class="tag">Funciones del proyecto</span><h3>Datos y operaciones</h3><ul class="list"><li>Catálogo, búsqueda, filtros y comparación desde API y MySQL.</li><li>Login público y administrador, con permisos diferenciados.</li><li>CRUD administrativo de laptops y clientes.</li><li>Carrito, stock y pedidos guardados en tablas de tienda.</li><li>Reportes HTML y CSV con distintos constructores.</li><li>Validaciones de login, clientes, preferencias, empresa y tienda en código de validación.</li></ul></article><article class="card"><span class="tag">Transparencia</span><h3>Modo de demostración</h3><ul class="list"><li>Los precios del catálogo son referenciales.</li><li>Pagos, stock y envío son simulados: no se cobra ni se entrega un producto real.</li><li>La consulta de DNI depende del servicio externo configurado.</li><li>Singleton reutiliza una conexión JDBC compartida; para una aplicación de mayor escala convendría usar un pool de conexiones.</li></ul></article></div>
+      <div class="note">Mencionar límites demuestra criterio de diseño y evita presentar simulaciones como servicios productivos.</div><span class="slide-number"></span>
+    </section>
+
+    <section class="slide cover" aria-label="Cierre">
+      <div class="hero-orbit"></div><div class="kicker">GameLab · Diseño de Patrones</div><h1>Preguntas<br><em>y comentarios.</em></h1>
+      <p class="lead">Gracias por acompañarnos.</p><p class="subtitle">Nueve patrones de la consigna y dos adicionales, aplicados a una aplicación respaldada por MySQL.</p>
+      <div class="pillrow" style="margin-top:20px"><span class="tag">Singleton</span><span class="tag">Prototype</span><span class="tag">Factory Method</span><span class="tag">Abstract Factory</span><span class="tag">Abstract Builder</span><span class="tag">Adapter</span><span class="tag">Facade</span><span class="tag">Decorator</span><span class="tag">Composite</span><span class="tag">Strategy</span><span class="tag">Observer</span></div><span class="slide-number"></span>
+    </section>
+  </main>
+  <footer class="footer"><span>GAMELAB · NEXT LEVEL HARDWARE</span><span>← → para navegar · F pantalla completa · P PDF</span></footer>
+  <script>
+    (()=>{const slides=[...document.querySelectorAll('.slide')],counter=document.getElementById('counter'),bar=document.getElementById('bar');let at=0;function show(n){at=(n+slides.length)%slides.length;slides.forEach((s,i)=>{s.classList.toggle('active',i===at);s.setAttribute('aria-hidden',String(i!==at));s.querySelector('.slide-number').textContent=String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0')});counter.textContent=String(at+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');bar.style.width=((at+1)/slides.length*100)+'%';history.replaceState(null,'','#'+(at+1))}document.getElementById('prev').onclick=()=>show(at-1);document.getElementById('next').onclick=()=>show(at+1);document.getElementById('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(at+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(at-1)}else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);else if(e.key.toLowerCase()==='f')document.getElementById('full').click();else if(e.key.toLowerCase()==='p')window.print()});let touchX=0;document.getElementById('stage').addEventListener('touchstart',e=>touchX=e.changedTouches[0].screenX,{passive:true});document.getElementById('stage').addEventListener('touchend',e=>{const dx=e.changedTouches[0].screenX-touchX;if(Math.abs(dx)>60)show(at+(dx<0?1:-1))},{passive:true});window.addEventListener('hashchange',()=>{const n=Number(location.hash.slice(1));if(n>0&&n<=slides.length&&n-1!==at)show(n-1)});const initial=Number(location.hash.slice(1));show(initial>0&&initial<=slides.length?initial-1:0)})();
+  </script>
+</body>
+</html>

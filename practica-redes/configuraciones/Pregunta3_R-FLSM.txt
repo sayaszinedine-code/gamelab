@@ -1,0 +1,18 @@
+enable
+configure terminal
+hostname R-FLSM
+
+interface gigabitEthernet 0/0
+description LAN_OPERACIONES
+ip address 200.100.10.1 255.255.255.192
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+description LAN_MARKETING
+ip address 200.100.10.65 255.255.255.192
+no shutdown
+exit
+
+end
+write memory

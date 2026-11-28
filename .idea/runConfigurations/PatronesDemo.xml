@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="PatronesDemo (las 3 familias GoF)" type="Application"
+                 factoryName="Application" nameIsGenerated="false">
+    <option name="MAIN_CLASS_NAME" value="com.gamelab.patrones.PatronesDemo" />
+    <module name="comparador-laptops" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

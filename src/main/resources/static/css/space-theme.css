@@ -1,0 +1,76 @@
+/* Escenario espacial compartido. Capas estáticas, sin movimiento detrás de los textos. */
+:root {
+  --space-base:#111b30;
+  --space-haze:rgba(191,134,40,.16);
+  --space-haze-soft:rgba(133,90,31,.09);
+  --space-star:rgba(255,223,153,.7);
+}
+[data-theme="light"] {
+  --space-base:#dee5ee;
+  --space-haze:rgba(190,138,43,.18);
+  --space-haze-soft:rgba(152,118,65,.1);
+  --space-star:rgba(139,93,18,.48);
+}
+html { scrollbar-gutter:stable; }
+body, [data-theme="light"] body, body.shop, body.login-page {
+  background-color:var(--space-base);
+  background-image:
+    radial-gradient(ellipse at 85% 16%,var(--space-haze),transparent 45%),
+    radial-gradient(ellipse at 5% 70%,var(--space-haze-soft),transparent 46%);
+  background-attachment:fixed;
+  isolation:isolate;
+}
+body::before {
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background-image:
+    radial-gradient(circle at 25px 47px,var(--space-star) 0 1px,transparent 1.6px),
+    radial-gradient(circle at 120px 150px,var(--space-star) 0 .6px,transparent 1.2px),
+    radial-gradient(circle at 76px 25px,var(--space-star) 0 .7px,transparent 1.4px),
+    radial-gradient(ellipse at 82% 35%,transparent 0 45%,#cc9e4215 45.2%,transparent 45.6%);
+  background-size:277px 233px,193px 307px,419px 367px,100% 100%;
+  opacity:.6;
+}
+body::after {
+  content:""; position:fixed; z-index:-1; pointer-events:none;
+  width:min(65vw,900px); aspect-ratio:1; right:-28%; top:18%; border-radius:50%;
+  border:1px solid #e5b95722;
+  background:radial-gradient(circle at 32% 25%,#eac87412,transparent 58%);
+  box-shadow:-24px -18px 90px #ba883b0c,inset 12px 15px 60px #dca74508;
+}
+/* La portada conserva contraste oscuro incluso en modo claro. */
+.hero {
+  background-color:#111b30;
+  background-image:radial-gradient(ellipse at 85% 45%,#c7913530,transparent 52%),radial-gradient(circle at 23px 47px,#f2d49977 0 .7px,transparent 1.3px);
+  background-size:auto,211px 187px;
+}
+.hero::before { background:none; }
+.hero__glow { background:radial-gradient(ellipse at 80% 55%,#c6963922,transparent 55%); }
+.hero__visual .laptop-svg,.hero__orbit { animation:none; }
+.login-page { --space-base:#111b30; --space-haze:#ba8c3526; --space-star:#f7d79799; }
+.login-bg { background:transparent; }
+.login-bg__glow,.login-bg__grid { display:none; }
+/* Evita que el login se desplace fuera del viewport por el ancho mínimo de las columnas. */
+.login-page { display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; overflow-x:clip; }
+.login { box-sizing:border-box; width:min(1220px,calc(100% - 64px)); max-width:calc(100% - 64px); min-width:0; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); margin-inline:auto; }
+.login__brand,.login__panel,.login__card { min-width:0; }
+.card,.empresa__panel,.filters,.faq details,.card-info {
+  border-radius:16px;
+  box-shadow:0 12px 36px #0c132212;
+}
+.card:hover { transform:none; box-shadow:0 16px 40px #b68b2415; }
+.btn { border-radius:9px; transition:background-color .16s,border-color .16s,box-shadow .16s; }
+.btn:hover:not(:disabled) { transform:none; }
+.btn--primary::after { display:none; }
+.view { animation:none; }
+@media(max-width:640px) { body::after { right:-50%;width:90vw; } }
+@media(max-width:900px) {
+  .login { width:min(650px,calc(100% - 32px)); max-width:650px; grid-template-columns:minmax(0,1fr); }
+  .login__brand,.login__panel { padding:28px 24px; }
+}
+@media(max-width:480px) {
+  .login { width:calc(100% - 20px); max-width:calc(100% - 20px); border-radius:10px; }
+  .login__brand,.login__panel { padding:22px 18px; }
+  .login__brand h1 { font-size:clamp(32px,9vw,38px); }
+  .login__row { flex-wrap:wrap; row-gap:10px; }
+}
+@media print { body::before,body::after { display:none!important; } }

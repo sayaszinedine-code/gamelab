@@ -1,0 +1,61 @@
+/* GameLab · Panel del administrador (#/panel) */
+.dash { padding-block:32px 56px; }
+.dash__head { display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px; }
+.dash__head h1 { margin:4px 0 6px; }
+.dash__head .muted { max-width:62ch; }
+.dash__kpis { display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px; }
+.dash-kpi { display:grid;gap:4px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface); }
+.dash-kpi span { color:var(--muted);font-size:12px;font-weight:600; }
+.dash-kpi strong { font-size:28px;line-height:1.1;color:var(--text); }
+.dash-kpi small { color:var(--muted);font-size:11px; }
+.dash__grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px; }
+.dash__card { min-width:0;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface); }
+.dash__card--wide { grid-column:1/-1; }
+.dash__card h2 { margin:0;font-size:17px; }
+.dash__card > .muted { margin:4px 0 12px;font-size:12px; }
+.dash__chart svg { display:block;width:100%;height:auto; }
+.dash-grid { stroke:var(--line);stroke-width:1; }
+.dash-base { stroke:var(--line-2);stroke-width:1; }
+.dash-eje { fill:var(--muted);font-size:11px; }
+.dash-bar { fill:var(--gold); }
+.dash-hit { fill:transparent;cursor:default; }
+.dash-hit:hover { fill:color-mix(in srgb, var(--gold) 8%, transparent); }
+.dash-rank { list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:rk; }
+.dash-rank li { display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 40px;gap:12px;align-items:center;font-size:13px;counter-increment:rk; }
+.dash-rank__nombre { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.dash-rank__nombre::before { content:counter(rk) ". ";color:var(--muted); }
+.dash-rank__nombre a { color:var(--text);text-decoration:none; }
+.dash-rank__track { height:12px;border-radius:0 4px 4px 0;background:color-mix(in srgb, var(--line) 50%, transparent); }
+.dash-rank__track i { display:block;height:100%;min-width:4px;border-radius:0 4px 4px 0;background:var(--gold); }
+.dash-rank b { text-align:right;color:var(--text); }
+.dash__vacio { padding:22px;border:1px dashed var(--line-2);border-radius:12px;color:var(--muted);font-size:13px;text-align:center; }
+.dash__tabla { margin-top:16px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface); }
+.dash__tabla summary { cursor:pointer;font-weight:700;font-size:13px; }
+.dash__tabla > div { display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:12px; }
+.dash-t { width:100%;border-collapse:collapse;font-size:12px; }
+.dash-t th, .dash-t td { padding:6px 8px;border-bottom:1px solid var(--line);text-align:left; }
+.dash-t td:not(:first-child), .dash-t th:not(:first-child) { text-align:right; }
+.dash__tip { position:fixed;z-index:300;pointer-events:none;padding:7px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--bg-2);color:var(--text);font-size:12px;box-shadow:0 8px 24px #0c132244; }
+@media (max-width:800px) { .dash__grid { grid-template-columns:1fr; } .dash-rank li { grid-template-columns:minmax(0,1fr) 70px 32px; } }
+
+/* ---------- Generador de DNI de prueba (#/dni-prueba) ---------- */
+.dni-prueba { padding-top:48px; padding-bottom:72px; }
+.dni-prueba h1 { margin:8px 0 12px; }
+.dni-prueba > .muted { max-width:80ch; }
+.dni-prueba__grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:24px; margin-top:28px; align-items:start; }
+.dni-prueba__panel { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:28px; min-width:0; }
+.dni-prueba__sello { display:inline-block; padding:3px 12px; border-radius:999px; background:#f59e0b; color:#0f172a; font-size:11px; font-weight:800; letter-spacing:.1em; }
+.dni-prueba__numero { margin:18px 0 6px; font:700 clamp(40px,6vw,64px)/1 Rajdhani, Inter, sans-serif; letter-spacing:.12em; color:var(--gold); }
+.dni-prueba__acciones { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0; }
+.dni-prueba__sql { margin-top:12px; padding:14px; border-radius:12px; background:var(--bg-2); border:1px solid var(--line-2); overflow-x:auto; font-size:13px; }
+.dni-prueba__sql code { display:block; margin:6px 0 10px; color:#f4d692; font-size:12px; }
+.dni-prueba__ok { margin:0; color:#86efac; font-weight:600; }
+.dni-prueba__buscar { margin-top:18px; padding-top:18px; border-top:1px dashed var(--line-2); }
+.dni-prueba__buscar label { display:block; margin-bottom:8px; font-size:13px; color:var(--muted); }
+.dni-prueba__buscar div { display:flex; gap:10px; }
+.dni-prueba__buscar input { flex:1; min-width:0; min-height:44px; padding:8px 12px; border-radius:10px; border:1px solid var(--line-2); background:var(--bg-2); color:var(--text); font:inherit; }
+.dni-prueba__tabla { width:100%; border-collapse:collapse; font-size:13px; background:var(--marfil,#f5ecd7); color:#0f172a; border-radius:12px; overflow:hidden; }
+.dni-prueba__tabla th { text-align:left; padding:10px 12px; background:var(--marfil-2,#ebdfc2); color:#3b2f17; font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+.dni-prueba__tabla td { padding:9px 12px; border-top:1px solid #0f172a14; }
+.dni-prueba__dni { padding:0; border:0; background:none; color:#8a6114; font:700 14px Rajdhani, Inter, sans-serif; letter-spacing:.08em; text-decoration:underline; cursor:pointer; }
+@media (max-width: 860px) { .dni-prueba__grid { grid-template-columns:1fr; } }

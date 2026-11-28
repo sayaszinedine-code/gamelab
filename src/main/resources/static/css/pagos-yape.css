@@ -1,0 +1,66 @@
+/* ============================================================
+   GameLab · Cobro real con Yape y Plin (js/pagos-yape.js)
+   Lista «Pagos por verificar» (admin y vendedor) y ajustes del QR (admin).
+   ============================================================ */
+.cobros__grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,400px); gap:28px; align-items:start; margin-top:24px; }
+.cobros__grid > div > h2 { display:flex; align-items:center; gap:10px; font-size:20px; margin:0 0 14px; }
+.yv-lista { display:grid; gap:16px; }
+.yv-item { padding:20px 22px; border-radius:16px; border:1px solid var(--line-2); background:var(--surface); box-shadow:var(--sombra); }
+.yv-item__cab { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.yv-item__cab small { margin-left:auto; color:var(--muted); font-size:12px; }
+.yv-app { padding:4px 10px; border-radius:999px; font-size:12px; font-weight:800; letter-spacing:.02em; }
+.yv-app--yape { background:#7c3aed; color:#fff; }
+.yv-app--plin { background:#0891b2; color:#fff; }
+.yv-item__cuerpo { display:grid; grid-template-columns:auto minmax(0,1fr) 120px; gap:22px; align-items:start; }
+.yv-monto { display:grid; gap:2px; padding:12px 16px; border-radius:12px; background:var(--gold-soft); border:1px solid var(--line-2); }
+.yv-monto small, .yv-monto span { color:var(--muted); font-size:12px; }
+.yv-monto strong { font-size:26px; color:var(--precio,var(--gold)); letter-spacing:-.02em; white-space:nowrap; }
+.yv-datos { margin:0; display:grid; gap:8px; font-size:14px; }
+.yv-datos div { display:grid; grid-template-columns:80px minmax(0,1fr); gap:8px; }
+.yv-datos dt { color:var(--muted); font-size:12px; padding-top:2px; }
+.yv-datos dd { margin:0; overflow-wrap:anywhere; }
+.yv-mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:16px; letter-spacing:.04em; }
+.yv-copiar { margin-left:6px; padding:2px 8px; border-radius:6px; border:1px solid var(--line-2); background:transparent; color:var(--gold); font:inherit; font-size:11px; cursor:pointer; }
+.yv-captura { display:grid; place-items:center; height:120px; border-radius:12px; overflow:hidden; border:1px solid var(--line-2); background:var(--bg-2); }
+.yv-captura img { width:100%; height:100%; object-fit:cover; }
+.yv-captura--vacia { color:var(--muted); font-size:12px; border-style:dashed; }
+.yv-ayuda { margin:14px 0 12px; font-size:13px; color:var(--muted); line-height:1.5; }
+.yv-ayuda b { color:var(--text); }
+.yv-acciones { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.yv-acciones .btn { min-height:44px; }
+.yv-rechazo { margin-top:14px; padding:14px 16px; border-radius:12px; border:1px dashed #f8717188; background:#f871710f; }
+.yv-rechazo p { margin:0 0 10px; font-size:13px; }
+.yv-chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px; }
+.yv-chips button { padding:6px 12px; border-radius:999px; border:1px solid var(--line-2); background:var(--bg-2); color:var(--text); font:inherit; font-size:12.5px; cursor:pointer; }
+.yv-chips button:hover { border-color:var(--gold-3); }
+.yv-rechazo label { display:grid; gap:6px; margin:10px 0 12px; font-size:13px; }
+.yv-vacio { padding:48px 24px; text-align:center; border:1px dashed var(--line-2); border-radius:16px; background:var(--surface); }
+.yv-vacio > span { display:inline-grid; place-items:center; width:56px; height:56px; border-radius:50%; background:#34d39922; color:#34d399; font-size:28px; font-weight:800; }
+.yv-vacio h3 { margin:14px 0 6px; font-size:20px; }
+.yv-vacio p { color:var(--muted); max-width:52ch; margin:0 auto 8px; line-height:1.6; }
+.yv-aviso { color:var(--gold) !important; font-weight:600; }
+.yv-ajustes { position:sticky; top:156px; }
+.yv-ajustes__cab { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.yv-ajustes h2 { margin:0; font-size:20px; }
+.yv-estado { font-size:12px; font-weight:700; color:var(--muted); }
+.yv-estado.is-on { color:#34d399; }
+.yv-qr { display:flex !important; align-items:center; gap:16px; margin:16px 0 !important; padding:14px; border-radius:14px; border:1px dashed var(--line-2); cursor:pointer; }
+.yv-qr:hover { border-color:var(--gold-3); background:var(--gold-soft); }
+.yv-qr__img { flex:none; display:grid; place-items:center; width:120px; height:120px; border-radius:12px; background:#fff; overflow:hidden; color:#475569; font-size:12px; }
+.yv-qr__img img { width:100%; height:100%; object-fit:contain; }
+.yv-qr__txt { display:grid; gap:4px; }
+.yv-qr__txt small { color:var(--muted); font-weight:400; }
+.yv-nota { font-size:12.5px; color:var(--muted); margin:4px 0 16px; line-height:1.5; }
+.badge[data-yape-contador], .vend-nav [data-yape-contador] { display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 6px; margin-left:6px; border-radius:999px; background:#ef4444; color:#fff; font-size:11px; font-weight:800; }
+[data-yape-contador][hidden] { display:none !important; }
+@media (max-width:1100px) { .cobros__grid { grid-template-columns:1fr; } .yv-ajustes { position:static; } }
+@media (max-width:700px) { .yv-item__cuerpo { grid-template-columns:1fr; } .yv-captura { height:180px; } }
+.container.cobros { padding-top:32px; padding-bottom:56px; }
+/* Margen para que la mascota no tape el panel de ajustes en pantallas medianas. */
+@media (min-width:1101px) and (max-width:1499px) { .container.cobros { padding-right:64px; } }
+.yv-lado { display:grid; gap:18px; align-content:start; }
+.yv-lado .yv-ajustes { position:static; }
+.yv-estado.is-prueba { color:#f59e0b; }
+.yv-pasos { margin:10px 0; padding-left:20px; line-height:1.7; font-size:13.5px; color:var(--muted); }
+.yv-pasos b, .yv-pasos code { color:var(--text); }
+.yv-pasos code { font-size:12px; padding:1px 5px; border-radius:5px; background:var(--bg-2); border:1px solid var(--line); }

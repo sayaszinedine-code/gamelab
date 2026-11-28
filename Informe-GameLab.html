@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informe del proyecto GameLab</title>
+<style>
+:root{--ink:#1b2430;--muted:#586575;--gold:#b78326;--gold-light:#f7edda;--line:#d8dee7;--navy:#101827;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f5;color:var(--ink);font:10.5pt/1.62 "Segoe UI",Arial,sans-serif}
+.page{max-width:920px;margin:30px auto;background:var(--paper);box-shadow:0 15px 60px #17202d20}
+.cover{min-height:970px;padding:82px 78px 58px;background:radial-gradient(ellipse at 95% 15%,#b7832630,transparent 35%),linear-gradient(145deg,#111a29,#0b1018);color:#f7f4ed;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.cover:after{content:"";position:absolute;width:510px;height:510px;border:1px solid #d9b97035;border-radius:50%;right:-210px;top:200px;box-shadow:0 0 0 55px #d9b9700b,0 0 0 115px #d9b97008}
+.brand{position:relative;z-index:1;display:flex;align-items:center;gap:12px;font-size:19pt;font-weight:800;letter-spacing:-.04em}
+.mark{width:34px;height:34px;color:#edc66e}
+.brand strong{color:#edc66e}
+.cover-main{position:relative;z-index:1;max-width:680px;margin:auto 0}
+.eyebrow{color:#edc66e;font-size:9pt;font-weight:800;letter-spacing:.19em;text-transform:uppercase}
+h1{font-size:49pt;line-height:1.02;letter-spacing:-.06em;margin:22px 0}
+h1 em{font-style:normal;color:#edc66e}
+.cover-lead{font-size:17pt;color:#cbd2db;line-height:1.5;max-width:580px}
+.cover-rule{width:65px;height:3px;background:linear-gradient(90deg,#ffe4a0,#b78326);margin:30px 0}
+.cover-meta{position:relative;z-index:1;border-top:1px solid #ffffff2b;padding-top:20px;color:#aab2bd;font-size:9pt}
+.cover-meta b{color:#f0d28c}
+main{padding:58px 72px 74px}
+h2{font-size:24pt;line-height:1.15;letter-spacing:-.04em;margin:0 0 15px;color:#182232}
+h3{font-size:14pt;margin:25px 0 8px;color:#263244}
+h4{font-size:11pt;margin:0 0 5px}
+p{margin:0 0 12px}
+.lead{font-size:13pt;color:#3e4b5b}
+.eyebrow-dark{color:var(--gold);font-size:8pt;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:7px}
+.section{margin:0 0 32px;break-inside:avoid}
+.toc{padding:20px 24px;background:#f7f8fa;border:1px solid var(--line);border-radius:12px}
+.toc ol{columns:2;margin:10px 0 0;padding-left:20px}
+.toc li{padding:3px 0}
+.callout{border-left:4px solid var(--gold);padding:13px 17px;background:var(--gold-light);margin:16px 0;border-radius:0 8px 8px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:15px;background:#fff;break-inside:avoid}
+.card p:last-child{margin-bottom:0}
+.muted{color:var(--muted)}
+.architecture{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0}
+.architecture div{background:var(--navy);color:#f3f4f6;border-radius:8px;padding:11px 9px;text-align:center;font-size:9pt;position:relative}
+.architecture div:not(:last-child):after{content:"›";position:absolute;right:-9px;top:25%;z-index:2;color:var(--gold);font-size:19pt;font-weight:bold}
+.architecture small{display:block;color:#bdc6d2;font-size:7.5pt;margin-top:4px}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:9pt}
+th{background:#172235;color:#f6f1e6;text-align:left;padding:9px}
+td{border:1px solid var(--line);padding:8px;vertical-align:top}
+tr:nth-child(even) td{background:#f7f8fa}
+code,pre{font-family:Consolas,monospace}
+code{color:#875c12;background:#f3eee4;padding:1px 4px;border-radius:3px}
+pre{white-space:pre-wrap;background:#111a29;color:#f1eee7;padding:16px;border-radius:9px;font-size:8.5pt;line-height:1.55}
+.small{font-size:9pt}
+.checklist{padding-left:20px}
+.checklist li{margin:5px 0}
+.footer{border-top:1px solid var(--line);padding-top:14px;margin-top:35px;color:#687382;font-size:8pt;display:flex;justify-content:space-between}
+.page-break{break-before:page}
+@page{size:A4;margin:17mm 17mm 18mm}
+@media print{body{background:#fff;font-size:9.5pt}.page{max-width:none;margin:0;box-shadow:none}.cover{min-height:260mm;break-after:page}main{padding:0}.section{break-inside:avoid}.pattern-table{font-size:8pt}.footer{margin-top:25px}}
+@media(max-width:680px){.page{margin:0}.cover{min-height:90vh;padding:40px 28px}.cover h1{font-size:38pt}main{padding:35px 25px}.grid{grid-template-columns:1fr}.architecture{grid-template-columns:1fr}.architecture div:not(:last-child):after{content:"↓";right:50%;top:auto;bottom:-17px}.toc ol{columns:1}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="cover">
+  <div class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 16 4l12 18h-6l-6-10-6 10zM9 28h14l-2-4H11z" fill="currentColor"/></svg><span>Game<strong>Lab</strong></span></div>
+  <div class="cover-main"><div class="eyebrow">Informe técnico y académico · 2026</div><h1>Diseño de<br><em>patrones.</em></h1><p class="cover-lead">Sistema web para comparar laptops gaming, administrar el catálogo y registrar pedidos de prueba.</p><div class="cover-rule"></div><p class="muted">Curso: Diseño de Patrones<br>Grupo: 1<br>Integrantes: ____________________________________</p></div>
+  <div class="cover-meta"><b>TECNOLOGÍAS</b> &nbsp; Java 17 · API HTTP · JDBC · MySQL · HTML · CSS · JavaScript</div>
+</header>
+<main>
+  <section class="section">
+    <div class="eyebrow-dark">Resumen ejecutivo</div><h2>GameLab, elegir con datos.</h2>
+    <p class="lead">GameLab es una aplicación web que permite explorar y comparar laptops, y ofrece al administrador herramientas para gestionar el catálogo, clientes y reportes. El backend está desarrollado en Java; la información del sistema se persiste en MySQL mediante JDBC.</p>
+    <p>El proyecto aplica los nueve patrones solicitados en el curso —Singleton, Prototype, Factory Method, Abstract Factory, Abstract Builder, Adapter, Facade, Decorator y Composite— y cuenta además con implementaciones de Strategy y Observer. Los patrones se incorporan para resolver necesidades identificables: compartir recursos, crear objetos, transformar datos, componer filtros y coordinar procesos.</p>
+    <div class="callout"><strong>Idea central:</strong> las decisiones de diseño se demuestran en operaciones reales del sistema y en clases concretas del código, no solo en ejemplos aislados.</div>
+  </section>
+  <section class="section toc">
+    <div class="eyebrow-dark">Contenido</div><h3 style="margin-top:0">Secciones del informe</h3>
+    <ol><li>Introducción y objetivos</li><li>Alcance funcional</li><li>Arquitectura</li><li>Conexión y persistencia MySQL</li><li>Modelo de datos</li><li>Flujos principales</li><li>Patrones de diseño</li><li>Seguridad y validación</li><li>Guion de demostración</li><li>Limitaciones y mejoras</li><li>Conclusiones</li></ol>
+  </section>
+  <section class="section">
+    <div class="eyebrow-dark">01 · Introducción</div><h2>Problema y objetivos</h2>
+    <p>El mercado ofrece muchos modelos con especificaciones distintas. Comparar procesador, GPU, memoria, pantalla, peso y precio manualmente puede dificultar que una persona identifique qué equipo se ajusta a su presupuesto y uso. Al mismo tiempo, un catálogo requiere mantenimiento y una fuente persistente de información.</p>
+    <div class="grid">
+      <article class="card"><h4>Objetivo general</h4><p class="muted small">Construir un sistema web que permita consultar, comparar y comprar laptops en modo de prueba, con herramientas administrativas y almacenamiento relacional.</p></article>
+      <article class="card"><h4>Objetivos de diseño</h4><p class="muted small">Separar responsabilidades, reducir acoplamiento, reutilizar componentes y mostrar cómo distintos patrones colaboran en flujos concretos.</p></article>
+    </div>
+  </section>
+  <section class="section">
+    <div class="eyebrow-dark">02 · Alcance funcional</div><h2>Qué permite hacer GameLab.</h2>
+    <div class="grid">
+      <article class="card"><h4>Experiencia pública</h4><p class="muted small">Registro e inicio de sesión, catálogo con filtros, detalle técnico, comparador y herramientas de recomendación: Modo Misión, Duelo de laptops y Radar de compra.</p></article>
+      <article class="card"><h4>Administración</h4><p class="muted small">Acceso separado para el rol administrador, mantenimiento del catálogo, gestión CRUD de clientes, ficha de empresa y reportes.</p></article>
+      <article class="card"><h4>Tienda de prueba</h4><p class="muted small">Carrito, inventario, pedidos, información de entrega y métodos de pago simulados. Los datos del pedido se guardan en MySQL.</p></article>
+      <article class="card"><h4>Servicios auxiliares</h4><p class="muted small">Consulta de DNI, preferencias de avisos y ubicación pueden depender de servicios externos o configuración adicional.</p></article>
+    </div>
+  </section>
+  <section class="section">
+    <div class="eyebrow-dark">03 · Arquitectura</div><h2>Capas y responsabilidades.</h2>
+    <p>La interfaz y el servidor se comunican mediante solicitudes HTTP. El servidor registra rutas para autenticación, laptops, clientes, tienda, preferencias, empresa y reportes. Los handlers procesan cada ruta y delegan el acceso a datos en repositorios.</p>
+    <div class="architecture"><div>Navegador<small>HTML · CSS · JS</small></div><div>API HTTP<small>JDK HttpServer</small></div><div>Handlers<small>validación · permisos</small></div><div>Repositorios<small>JDBC · SQL</small></div><div>MySQL<small>base gamelab</small></div></div>
+    <p class="muted small">El frontend consume rutas como <code>GET /api/laptops</code> y presenta los datos recibidos en JSON. Las rutas administrativas y de clientes exigen una sesión; el handler revisa el rol cuando la operación requiere privilegios de administración.</p>
+  </section>
+  <section class="section">
+    <div class="eyebrow-dark">04 · Conexión a MySQL</div><h2>Inicio, consultas y persistencia.</h2>
+    <p>La clase <strong>DatabaseConnection</strong> implementa Singleton. Al pedir su instancia, carga la configuración de <code>/db.properties</code>; las variables de entorno <code>DB_URL</code>, <code>DB_USER</code> y <code>DB_PASSWORD</code> pueden sobrescribir los valores locales. La conexión se abre con JDBC y se comprueba antes de reutilizarla.</p>
+    <ol class="checklist"><li><code>db/setup.sql</code> crea la base <code>gamelab</code> y el usuario de conexión. Se ejecuta una vez en el equipo local.</li><li>Al arrancar, la aplicación lee <code>db/schema.sql</code>, crea las tablas que no existan e inserta los datos iniciales idempotentes.</li><li>Los repositorios ejecutan sentencias SQL parametrizadas con <code>PreparedStatement</code>.</li><li>Las altas, modificaciones y eliminaciones se escriben en MySQL; al consultar de nuevo, los datos provienen de la base persistente.</li></ol>
+    <pre>DatabaseConnection db = DatabaseConnection.getInstance();
+Connection cn = db.getConnection();
+PreparedStatement ps =
+    cn.prepareStatement("SELECT * FROM laptops WHERE id = ?");
+ps.setString(1, id);
+ResultSet resultado = ps.executeQuery();</pre>
+    <div class="callout"><strong>Configuración sensible:</strong> el informe no reproduce contraseñas. Las credenciales locales deben mantenerse fuera de material público y pueden configurarse como variables de entorno.</div>
+  </section>
+  <section class="section">
+    <div class="eyebrow-dark">05 · Modelo de datos</div><h2>Entidades persistentes.</h2>
+    <table><thead><tr><th>Tabla</th><th>Responsabilidad</th><th>Relación destacada</th></tr></thead><tbody>
+      <tr><td>usuarios</td><td>Cuentas, roles y hashes de contraseña.</td><td>Una cuenta puede enlazarse a una ficha de cliente.</td></tr>
+      <tr><td>laptops</td><td>Catálogo y especificaciones técnicas.</td><td>Identificador usado por stock, carrito y líneas de pedido.</td></tr>
+      <tr><td>clientes</td><td>Datos de identificación y contacto.</td><td>cliente_cuentas vincula cuenta y ficha; claves foráneas mantienen integridad.</td></tr>
+      <tr><td>preferencias_clientes, ubicaciones_clientes</td><td>Preferencias de avisos y coordenadas optativas.</td><td>Vinculadas al usuario o ficha del cliente.</td></tr>
+      <tr><td>tienda_stock, tienda_carrito</td><td>Unidades disponibles y selección temporal.</td><td>Referencian laptops y usuarios.</td></tr>
+      <tr><td>tienda_pedidos, tienda_lineas, tienda_eventos</td><td>Cabecera del pedido, productos comprados e historial de eventos.</td><td>Las líneas conservan el producto y precio registrado en la compra.</td></tr>
+      <tr><td>empresa, empresas_asociadas</td><td>Perfil del negocio y empresas que desean sumarse.</td><td>Empresas asociadas tienen RUC único.</td></tr>
+    </tbody></table>
+    <p class="muted small">El esquema utiliza InnoDB, claves primarias y foráneas. Algunas relaciones aplican <code>ON DELETE CASCADE</code> para eliminar datos dependientes cuando se borra la entidad principal correspondiente.</p>
+  </section>
+  <section class="section">
+    <div class="eyebrow-dark">06 · Flujos del sistema</div><h2>De la acción del usuario al resultado.</h2>
+    <h3>Consulta y filtro del catálogo</h3><p>El navegador envía filtros y orden a <code>LaptopHandler</code>. <code>LaptopRepository</code> genera una consulta parametrizada, obtiene filas JDBC, crea objetos <code>Laptop</code> y devuelve JSON paginado. La interfaz dibuja las tarjetas con esa respuesta.</p>
+    <h3>Administración del catálogo</h3><p>Un administrador autenticado registra, edita, duplica o elimina un modelo. El repositorio persiste la operación; los observadores registrados reciben el evento para actualizar bitácora, caché o notificaciones.</p>
+    <h3>Reporte HTML o CSV</h3><p><code>ReportesHandler</code> verifica la sesión y el rol. <code>ReportesFacade</code> consulta MySQL, convierte cada fila y coordina el formato elegido. El navegador muestra HTML o descarga un archivo CSV.</p>
+    <h3>Pedido de prueba</h3><p>El sistema guarda carrito, pedido y líneas en las tablas de tienda. La aprobación del pago es de simulación; no se procesa una tarjeta real ni se agenda una entrega real.</p>
+  </section>
+  <section class="section page-break">
+    <div class="eyebrow-dark">07 · Catálogo de patrones</div><h2>Patrones y aplicación concreta.</h2>
+    <table class="pattern-table"><thead><tr><th>Patrón</th><th>Problema que resuelve</th><th>Aplicación en GameLab</th></tr></thead><tbody>
+      <tr><td><strong>Singleton</strong><br>Creacional</td><td>Compartir una instancia y punto de acceso.</td><td><code>DatabaseConnection</code>, <code>SessionManager</code> y repositorios.</td></tr>
+      <tr><td><strong>Prototype</strong><br>Creacional</td><td>Crear una copia configurable de un objeto existente.</td><td><code>PrototipoLaptop</code> duplica una laptop para editarla como borrador.</td></tr>
+      <tr><td><strong>Factory Method</strong><br>Creacional</td><td>Delegar la creación según el tipo de fuente.</td><td><code>FabricaDeLaptops</code> y fábricas concretas para filas BD o formularios.</td></tr>
+      <tr><td><strong>Abstract Factory</strong><br>Creacional</td><td>Crear familias compatibles de productos.</td><td><code>FabricaReporte</code> selecciona familia de componentes HTML o CSV.</td></tr>
+      <tr><td><strong>Abstract Builder</strong><br>Creacional</td><td>Construir un producto paso a paso.</td><td><code>ReporteBuilder</code> organiza inicio, filas y cierre; <code>LaptopBuilder</code> arma fichas complejas.</td></tr>
+      <tr><td><strong>Adapter</strong><br>Estructural</td><td>Traducir una interfaz a otra que el consumidor espera.</td><td><code>FilaCatalogoAdapter</code> transforma un <code>ResultSet</code> en valores uniformes para el reporte.</td></tr>
+      <tr><td><strong>Facade</strong><br>Estructural</td><td>Ofrecer una operación simple sobre varios subsistemas.</td><td><code>ReportesFacade</code> coordina consulta, fábrica, adapter y builder.</td></tr>
+      <tr><td><strong>Decorator</strong><br>Estructural</td><td>Añadir responsabilidades envolviendo un handler.</td><td><code>ConBitacora</code> registra solicitudes y <code>ConSesion</code> protege rutas.</td></tr>
+      <tr><td><strong>Composite</strong><br>Estructural</td><td>Tratar criterios simples y grupos de forma uniforme.</td><td><code>CriterioSimple</code>, <code>CriterioTexto</code> y <code>CriterioCompuesto</code> construyen filtros SQL.</td></tr>
+      <tr><td><strong>Strategy</strong><br>Comportamiento, adicional</td><td>Intercambiar un algoritmo sin cambiar al consumidor.</td><td><code>Ordenes</code> selecciona la estrategia de ordenamiento del catálogo.</td></tr>
+      <tr><td><strong>Observer</strong><br>Comportamiento, adicional</td><td>Notificar a suscriptores cuando cambia un sujeto.</td><td><code>LaptopRepository</code> notifica a bitácora, invalidador de caché y servicio de novedades.</td></tr>
+    </tbody></table>
+    <p class="muted small">La consigna presentada por el grupo incluye los nueve patrones clásicos listados primero. Strategy y Observer se documentan como aportes adicionales existentes en el código fuente.</p>
+  </section>
+  <section class="section">
+    <div class="eyebrow-dark">08 · Seguridad y validación</div><h2>Controles relevantes.</h2>
+    <ul class="checklist"><li>El backend distingue el rol <code>ADMIN</code> del usuario público y rechaza accesos no autorizados.</li><li>La autenticación crea una sesión asociada a una cookie; las rutas protegidas verifican sesión.</li><li>Las consultas con valores externos usan parámetros SQL en lugar de concatenar esos valores directamente.</li><li>El login aplica control de intentos fallidos y respuestas que no revelan si una cuenta existe.</li><li>Hay clases de validación y demos de integración para autenticación, clientes, preferencias, empresa y tienda.</li></ul>
+    <p class="muted small">La verificación final debe hacerse en el entorno de exposición: comprobar acceso admin, una operación CRUD, una consulta en MySQL y un reporte generado. El código contiene material de validación en <code>src/test/java/com/gamelab/validation</code>.</p>
+  </section>
+  <section class="section">
+    <div class="eyebrow-dark">09 · Guion de exposición</div><h2>Demostración sugerida.</h2>
+    <ol class="checklist"><li>Explicar el problema y mostrar la arquitectura del navegador a MySQL.</li><li>Consultar en terminal el conteo de laptops y, luego, mostrar el mismo catálogo en la página.</li><li>Aplicar filtros y un ordenamiento para explicar Composite y Strategy.</li><li>En el acceso administrador, duplicar un modelo para mostrar Prototype.</li><li>Generar el reporte HTML y descargar CSV para recorrer Facade, Adapter, Abstract Factory y Builder.</li><li>Mostrar en <code>App.java</code> el registro de rutas y wrappers Decorator, y en el repositorio los Singleton y Observer.</li><li>Probar una escritura, consultar de nuevo la tabla SQL y explicar que el dato persiste.</li></ol>
+    <pre>sudo mysql &lt; src/main/resources/db/setup.sql
+mysql -h localhost -u gamelab -p gamelab
+SELECT COUNT(*) FROM laptops;
+SELECT usuario, rol FROM usuarios;
+exit</pre>
+    <p class="muted small">El script de instalación es idempotente para las tablas y los datos iniciales. El comando de terminal solicita la contraseña tras pulsar Enter; no se escribe en la línea de comandos ni se incluye en la presentación.</p>
+  </section>
+  <section class="section">
+    <div class="eyebrow-dark">10 · Alcance y mejoras</div><h2>Transparencia del prototipo.</h2>
+    <div class="grid">
+      <article class="card"><h4>Alcance actual</h4><p class="muted small">La tienda está en modo de prueba: precio de referencia, stock, envío y resultado de pago son simulados. Las herramientas de recomendación dan puntajes comparativos basados en especificaciones; no predicen FPS exactos.</p></article>
+      <article class="card"><h4>Mejoras futuras</h4><p class="muted small">Integrar un proveedor real de pagos y logística, usar un pool JDBC, centralizar secretos fuera del archivo de configuración local y añadir más pruebas automatizadas del flujo completo.</p></article>
+    </div>
+  </section>
+  <section class="section">
+    <div class="eyebrow-dark">11 · Conclusiones</div><h2>Diseño que acompaña al sistema.</h2>
+    <p>GameLab presenta un recorrido completo: el usuario solicita información, el servidor valida y coordina la operación, los repositorios consultan o modifican MySQL y la interfaz muestra el resultado. La base de datos mantiene los registros entre ejecuciones.</p>
+    <p>Los patrones aportan vocabulario y estructura a problemas concretos. Singleton comparte recursos; Factory Method y Builder organizan la creación; Abstract Factory, Adapter y Facade simplifican la generación de reportes; Decorator protege rutas; Composite forma consultas compuestas. Prototype, Strategy y Observer añaden duplicación, selección de algoritmos y notificación de cambios.</p>
+    <div class="callout"><strong>Conclusión del grupo:</strong> aplicar patrones con criterio hace que las responsabilidades sean más claras y que el sistema pueda extenderse con menor impacto entre sus componentes.</div>
+  </section>
+  <footer class="footer"><span>GAMELAB · CURSO DISEÑO DE PATRONES</span><span>Informe del proyecto · 2026</span></footer>
+</main>
+</div>
+</body>
+</html>

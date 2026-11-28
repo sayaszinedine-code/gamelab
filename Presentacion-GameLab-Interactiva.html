@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameLab · Patrones de diseño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --marino:#0f172a; --marino-2:#16213a; --marino-3:#1e2b47;
+  --oro:#c59645; --oro-claro:#e2bd73; --oro-osc:#8a6114;
+  --marfil:#f5ecd7; --marfil-2:#ebdfc2; --blanco:#fffdf7; --suave:#5b5340;
+  --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--marino);color:var(--marino);font-family:var(--sans);overflow:hidden}
+button{font:inherit;cursor:pointer}
+.cielo{position:fixed;inset:0;background:radial-gradient(1200px 600px at 80% -10%,#2a3a66 0,transparent 60%),radial-gradient(900px 500px at -10% 110%,#3b2a5a55 0,transparent 60%),var(--marino);z-index:0}
+.cielo i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.6;animation:tit 4s ease-in-out infinite}
+@keyframes tit{50%{opacity:.15}}
+.deck{position:fixed;inset:0;display:grid;place-items:center;z-index:1}
+.slide{position:absolute;width:min(1320px,96vw);aspect-ratio:16/9;max-height:92vh;background:var(--marfil);border-radius:22px;padding:clamp(18px,3vw,46px) clamp(20px,3.6vw,54px);box-shadow:0 30px 80px #0008;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateX(60px) scale(.98);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.slide.prev{transform:translateX(-60px) scale(.98)}
+.slide.activa{opacity:1;pointer-events:auto;transform:none}
+.slide.oscura{background:linear-gradient(140deg,var(--marino-2),var(--marino));color:var(--marfil)}
+.slide h1,.slide h2{font-family:var(--serif);margin:0;letter-spacing:-.02em}
+.slide h2{font-size:clamp(24px,2.8vw,40px)}
+.sub{color:var(--oro-osc);font-style:italic;margin:.3em 0 1em;font-size:clamp(12px,1.2vw,16px)}
+.oscura .sub{color:var(--oro-claro)}
+.pie{position:absolute;right:28px;bottom:14px;font-size:12px;color:var(--suave);letter-spacing:.08em}
+.oscura .pie{color:#94a3b8}
+.slide [data-a]{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.slide.activa [data-a]{opacity:1;transform:none}
+.slide.activa [data-a="2"]{transition-delay:.12s}.slide.activa [data-a="3"]{transition-delay:.24s}.slide.activa [data-a="4"]{transition-delay:.36s}.slide.activa [data-a="5"]{transition-delay:.48s}
+code{font-family:var(--mono);font-size:.92em}
+/* portada */
+.portada{justify-content:center}
+.portada .orb{position:absolute;border-radius:50%;border:1px solid #c5964533}
+.portada .orb.a{width:520px;height:520px;right:-120px;top:-160px;animation:gira 40s linear infinite}
+.portada .orb.b{width:320px;height:320px;right:120px;bottom:-140px;animation:gira 30s linear infinite reverse}
+.portada .orb::after{content:"";position:absolute;top:-6px;left:50%;width:12px;height:12px;border-radius:50%;background:var(--oro);box-shadow:0 0 18px var(--oro)}
+@keyframes gira{to{transform:rotate(360deg)}}
+.portada .eyebrow{letter-spacing:.3em;font-size:13px;color:var(--oro-claro);font-weight:700}
+.portada h1{font-size:clamp(56px,9vw,120px);color:var(--marfil);margin:.15em 0}
+.portada h1 b{color:var(--oro)}
+.portada p{font-size:clamp(15px,1.8vw,24px);max-width:640px;color:#e2e8f0;margin:0}
+.teclas{position:absolute;left:clamp(22px,4vw,60px);bottom:26px;font-size:12px;color:#94a3b8}
+.teclas kbd{font-family:var(--mono);background:#ffffff14;border:1px solid #ffffff22;border-radius:5px;padding:1px 6px;margin:0 2px;color:var(--marfil)}
+/* s2 */
+.s2{flex:1;display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:start}
+.rol{display:flex;gap:14px;margin-bottom:18px}
+.rol .n{flex:none;width:38px;height:38px;border-radius:50%;background:var(--marino);color:var(--oro-claro);display:grid;place-items:center;font-weight:700}
+.rol h3{margin:2px 0 4px;font-family:var(--serif)}
+.rol p{margin:0;font-size:clamp(11px,1.1vw,15px);color:#334155;line-height:1.45}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stat{background:var(--blanco);border-radius:16px;box-shadow:0 6px 18px #0f172a14;text-align:center;padding:24px 10px}
+.stat b{display:block;font-family:var(--serif);font-size:clamp(36px,4.4vw,62px);color:var(--oro-osc);line-height:1}
+.stat span{font-size:13px;color:var(--suave)}
+/* s3 mapa (la dinámica original) */
+.s3{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto 1fr;gap:16px}
+.familia{background:var(--blanco);border-radius:16px;padding:16px 18px;box-shadow:0 6px 18px #0f172a14;display:flex;flex-direction:column;gap:4px}
+.familia.osc{background:var(--marino);color:var(--marfil)}
+.familia h3{font-family:var(--serif);margin:0 0 6px}
+.familia.osc h3{color:var(--oro-claro)}
+.familia .pat{display:flex;justify-content:space-between;width:100%;text-align:left;border:0;background:transparent;padding:7px 10px;border-radius:9px;font-size:14px;color:inherit;transition:background .2s}
+.familia .pat:hover,.familia .pat.sel{background:#c5964526}
+.familia .pat::after{content:"›";color:var(--oro)}
+.detalle-pat{grid-column:1/-1;background:var(--marino);color:var(--marfil);border-radius:16px;padding:16px 20px;display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:center}
+.detalle-pat h3{font-family:var(--serif);color:var(--oro-claro);margin:0;font-size:24px}
+.detalle-pat p{margin:0 0 4px;font-size:14px;line-height:1.5}
+.detalle-pat code{color:var(--oro-claro)}
+/* explorador: presiono → código + para qué sirve */
+.exp{flex:1;min-height:0;display:grid;grid-template-columns:minmax(190px,24%) 1fr;gap:16px}
+.lista{display:flex;flex-direction:column;gap:8px;min-height:0}
+.item{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:var(--blanco);border-radius:13px;padding:12px 14px;box-shadow:0 4px 12px #0f172a12;transition:transform .2s,background .2s,box-shadow .2s;color:var(--marino)}
+.item:hover{transform:translateX(4px)}
+.item .num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--marino);color:var(--oro-claro);display:grid;place-items:center;font-size:12px;font-weight:700}
+.item b{display:block;font-size:14.5px}
+.item small{display:block;font-size:11.5px;color:var(--suave);font-family:var(--mono);margin-top:2px}
+.item.sel{background:var(--marino);color:var(--marfil);box-shadow:0 0 0 2px var(--oro),0 10px 24px #0f172a33}
+.item.sel .num{background:var(--oro);color:var(--marino)}
+.item.sel small{color:var(--oro-claro)}
+.oscura .item{background:#ffffff10;color:var(--marfil);box-shadow:none}
+.oscura .item small{color:#94a3b8}
+.panel{min-height:0;display:flex;flex-direction:column;background:var(--marino);color:var(--marfil);border-radius:16px;overflow:hidden;box-shadow:0 10px 30px #0f172a33}
+.panel .cab{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 20px 4px}
+.panel .cab h3{font-family:var(--serif);color:var(--oro-claro);margin:0;font-size:clamp(18px,1.9vw,26px)}
+.panel .cab span{font-family:var(--mono);font-size:11.5px;color:#94a3b8;text-align:right}
+.panel .para{margin:4px 20px 12px;padding:10px 14px;border-left:3px solid var(--oro);background:#c596451a;border-radius:0 10px 10px 0;font-size:clamp(12px,1.15vw,15.5px);line-height:1.5}
+.panel .para b{color:var(--oro-claro)}
+.panel pre{flex:1;min-height:0;margin:0;padding:14px 20px 18px;background:#0b1222;overflow:auto;font-family:var(--mono);font-size:clamp(10.5px,1vw,13px);line-height:1.6;color:#e2e8f0;tab-size:4}
+.panel .vacio{flex:1;display:grid;place-items:center;color:#94a3b8;font-size:15px;text-align:center;padding:20px}
+.panel .vacio b{display:block;font-family:var(--serif);color:var(--oro-claro);font-size:22px;margin-bottom:6px}
+.anim{animation:entra .35s ease}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}}
+.tk-c{color:#64748b;font-style:italic}.tk-s{color:#86efac}.tk-k{color:#e2bd73}.tk-n{color:#7dd3fc}.tk-t{color:#c4b5fd}
+/* demo */
+.s12{flex:1;display:grid;grid-template-columns:.9fr 1.3fr;gap:20px;align-items:start}
+.s12 .orden{grid-auto-rows:auto;align-content:start}
+.cuenta{background:var(--marfil);color:var(--marino);border-radius:14px;padding:12px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;text-decoration:none;transition:transform .2s}
+.cuenta:hover{transform:translateX(4px)}
+.cuenta small{display:block;font-weight:700;font-family:var(--serif);font-size:15px}
+.cuenta code{color:var(--oro-osc);font-size:17px;font-weight:600}
+.cuenta .ir{font-size:12px;font-weight:700;color:var(--oro-osc)}
+.orden{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:p}
+.orden li{counter-increment:p;display:flex;gap:12px;align-items:flex-start;background:#ffffff0d;border-radius:11px;padding:9px 12px;font-size:clamp(11px,1.1vw,14.5px);line-height:1.45}
+.orden li::before{content:counter(p);flex:none;width:24px;height:24px;border-radius:50%;background:var(--oro);color:var(--marino);display:grid;place-items:center;font-weight:800;font-size:12px}
+.orden b{color:var(--oro-claro)}
+/* interfaz */
+.ui{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:10px;padding:8px 16px;opacity:.15;transition:opacity .3s}
+.ui:hover,body.mostrar-ui .ui{opacity:1}
+.ui button{background:#ffffff14;border:1px solid #ffffff26;color:var(--marfil);border-radius:9px;padding:6px 11px;font-size:13px}
+.puntos{flex:1;display:flex;justify-content:center;gap:7px}
+.puntos button{width:10px;height:10px;padding:0;border-radius:50%;background:#ffffff40;border:0}
+.puntos button.on{background:var(--oro);width:26px;border-radius:9px}
+.progreso{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--oro),var(--oro-claro));z-index:6;transition:width .5s}
+.notas{position:fixed;right:16px;bottom:56px;width:min(420px,90vw);background:#0b1222f2;color:#e2e8f0;border:1px solid var(--oro);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.55;z-index:7;display:none}
+.notas.on{display:block}
+.notas b{color:var(--oro-claro);display:block;margin-bottom:4px;font-size:12px;letter-spacing:.1em}
+body.vista .deck{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:30px;overflow:auto;place-items:start;align-content:start}
+body.vista .slide{position:relative;width:100%;opacity:1;transform:none;pointer-events:auto;cursor:pointer;zoom:.24;max-height:none}
+body.vista .slide [data-a]{opacity:1;transform:none}
+body.vista .slide.activa{outline:12px solid var(--oro)}
+@media (max-width:760px){
+  .slide{aspect-ratio:auto;height:92vh;overflow:auto}
+  .s2,.s3,.exp,.s12{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="cielo" id="cielo"></div>
+<div class="progreso" id="progreso"></div>
+<main class="deck" id="deck">
+
+<!-- 1 -->
+<section class="slide oscura portada" data-notas="Presentar el proyecto: comparador y tienda de laptops gamer con tres roles. El código de patrones está en src/main/java/com/gamelab/patrones.">
+  <span class="orb a"></span><span class="orb b"></span>
+  <div class="eyebrow" data-a="1">DISEÑO DE PATRONES · UTP</div>
+  <h1 data-a="2">Game<b>Lab</b></h1>
+  <p data-a="3">Comparador y tienda de laptops gamer construido con 14 patrones de diseño</p>
+  <p data-a="4" style="font-family:var(--mono);font-size:14px;color:var(--oro-claro);margin-top:18px">Java 17 · MySQL 8.4 · servidor HTTP del JDK · HTML + JS</p>
+  <div class="teclas"><kbd>→</kbd><kbd>←</kbd> diapositivas · <kbd>↑</kbd><kbd>↓</kbd> o <kbd>1</kbd>–<kbd>6</kbd> elegir · <kbd>N</kbd> notas · <kbd>F</kbd> pantalla completa</div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-notas="Tres roles con permisos propios. 754 laptops en MySQL, 14 patrones, matriz de 98 filas.">
+  <h2 data-a="1">¿Qué resuelve GameLab?</h2>
+  <p class="sub" data-a="1">Elegir una laptop gamer, comprarla y gestionar la tienda en un solo sistema</p>
+  <div class="s2">
+    <div>
+      <div class="rol" data-a="2"><span class="n">1</span><div><h3>Cliente</h3><p>Filtra y compara laptops, compra en 3 pasos con envío a todo el Perú y paga con Yape/Plin o tarjeta.</p></div></div>
+      <div class="rol" data-a="3"><span class="n">2</span><div><h3>Vendedor</h3><p>Vende en mostrador, cotiza a 7 días, verifica pagos Yape y atiende pedidos.</p></div></div>
+      <div class="rol" data-a="4"><span class="n">3</span><div><h3>Administrador</h3><p>Gestiona laptops, stock, campañas Black Friday, cobros, clientes y reportes.</p></div></div>
+    </div>
+    <div class="stats">
+      <div class="stat" data-a="2"><b data-cuenta="754">0</b><span>laptops en el catálogo</span></div>
+      <div class="stat" data-a="3"><b data-cuenta="14">0</b><span>patrones aplicados</span></div>
+      <div class="stat" data-a="4"><b data-cuenta="3">0</b><span>roles con permisos propios</span></div>
+      <div class="stat" data-a="5"><b data-cuenta="98">0</b><span>filas en la matriz de trazabilidad</span></div>
+    </div>
+  </div>
+  <span class="pie">02 / 12</span>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-notas="Vista general: clic en cada patrón. En las siguientes diapositivas se ve el código de cada uno.">
+  <h2 data-a="1">Mapa de patrones</h2>
+  <p class="sub" data-a="1">Haz clic en un patrón: dónde vive y qué problema real resuelve</p>
+  <div class="s3">
+    <div class="familia" data-a="2"><h3>Creacionales</h3></div>
+    <div class="familia osc" data-a="3"><h3>Estructurales</h3></div>
+    <div class="familia" data-a="4"><h3>Comportamiento</h3></div>
+    <div class="detalle-pat" id="detallePat" data-a="5"><h3>—</h3><div><p>Elige un patrón de las tres columnas.</p></div></div>
+  </div>
+  <span class="pie">03 / 12</span>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-exp="creacionales" data-notas="Presionar cada patrón y leer el «para qué sirve». El código es el real del proyecto.">
+  <h2 data-a="1">Patrones creacionales</h2>
+  <p class="sub" data-a="1">Cómo nacen los objetos · presiona un patrón para ver su código</p>
+  <div class="exp" data-a="2"><div class="lista"></div><div class="panel"></div></div>
+  <span class="pie">04 / 12</span>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-exp="estructurales" data-notas="Decorator aparece dos veces: permisos HTTP y precio Black Friday.">
+  <h2 data-a="1">Patrones estructurales</h2>
+  <p class="sub" data-a="1">Cómo se combinan las piezas sin acoplarlas · presiona un patrón</p>
+  <div class="exp" data-a="2"><div class="lista"></div><div class="panel"></div></div>
+  <span class="pie">05 / 12</span>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-exp="comportamiento" data-notas="State: cada estado decide. Observer: avisa al bajar el stock. Command + Memento: botón Deshacer.">
+  <h2 data-a="1">Patrones de comportamiento</h2>
+  <p class="sub" data-a="1">Cómo se reparten las decisiones · presiona un patrón</p>
+  <div class="exp" data-a="2"><div class="lista"></div><div class="panel"></div></div>
+  <span class="pie">06 / 12</span>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-exp="strategy" data-notas="Strategy en cuatro lugares: quien lo usa nunca pregunta cuál estrategia respondió.">
+  <h2 data-a="1">Strategy: cuatro familias</h2>
+  <p class="sub" data-a="1">Se intercambia el algoritmo sin if ni switch · presiona una familia</p>
+  <div class="exp" data-a="2"><div class="lista"></div><div class="panel"></div></div>
+  <span class="pie">07 / 12</span>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-exp="seguridad" data-notas="Si preguntan por la contraseña: SHA-256 sin sal; la mejora sería BCrypt o PBKDF2.">
+  <h2 data-a="1">Login con DNI y seguridad</h2>
+  <p class="sub" data-a="1">Puntos 1, 2 y 3 de la rúbrica · presiona cada control</p>
+  <div class="exp" data-a="2"><div class="lista"></div><div class="panel"></div></div>
+  <span class="pie">08 / 12</span>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-exp="roles" data-notas="Los permisos se aplican en el servidor (App.java), no solo ocultando botones.">
+  <h2 data-a="1">Roles y permisos</h2>
+  <p class="sub" data-a="1">Punto 4 · el Decorator ConRol protege cada ruta en App.java</p>
+  <div class="exp" data-a="2"><div class="lista"></div><div class="panel"></div></div>
+  <span class="pie">09 / 12</span>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-exp="bd" data-notas="En la demo final: SELECT COUNT(*) FROM laptops; y crear/borrar una laptop.">
+  <h2 data-a="1">Base de datos: MySQL 8.4</h2>
+  <p class="sub" data-a="1">Punto 5 · esquema, ≥ 500 registros y CRUD persistente</p>
+  <div class="exp" data-a="2"><div class="lista"></div><div class="panel"></div></div>
+  <span class="pie">10 / 12</span>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-exp="matriz" data-notas="Punto 9. Abrir docs/Matriz-Trazabilidad.html al final si lo piden.">
+  <h2 data-a="1">Matriz de trazabilidad</h2>
+  <p class="sub" data-a="1">Punto 9 · pantalla → evento → patrón → clase.método → evidencia</p>
+  <div class="exp" data-a="2"><div class="lista"></div><div class="panel"></div></div>
+  <span class="pie">11 / 12</span>
+</section>
+
+<!-- 12 -->
+<section class="slide oscura" data-notas="Demo en vivo al final. La app debe estar corriendo en IntelliJ (localhost:8080). No proyectar las contraseñas.">
+  <h2 data-a="1">Demo en vivo</h2>
+  <p class="sub" data-a="1">DNI de 8 dígitos + contraseña (la clave no se proyecta)</p>
+  <div class="s12">
+    <div data-a="2">
+      <a class="cuenta" href="http://localhost:8080/admin-login.html" target="_blank"><span><small>Administrador</small><code>DNI 60XXXX47</code></span><span class="ir">Abrir ↗</span></a>
+      <a class="cuenta" href="http://localhost:8080/vendedor-login.html" target="_blank"><span><small>Vendedor</small><code>DNI 61XXXX51</code></span><span class="ir">Abrir ↗</span></a>
+      <a class="cuenta" href="http://localhost:8080/login.html" target="_blank"><span><small>Cliente nuevo</small><code>DNI sintético 9xxxxxxx</code></span><span class="ir">Abrir ↗</span></a>
+      <a class="cuenta" href="docs/Matriz-Trazabilidad.html" target="_blank" style="background:var(--oro)"><span><small>Matriz de trazabilidad</small><code style="color:var(--marino)">98 filas</code></span><span class="ir" style="color:var(--marino)">Abrir ↗</span></a>
+    </div>
+    <ol class="orden" data-a="3">
+      <li><span><b>Login:</b> letras no entran · puerta equivocada → 401 · 4 claves malas → 423 y desbloqueo.</span></li>
+      <li><span><b>Cliente:</b> registro con DNI sintético · filtros · carrito con Deshacer · pago Yape.</span></li>
+      <li><span><b>Vendedor:</b> aprueba el pago · venta en mostrador · «Editar cliente» → 403.</span></li>
+      <li><span><b>Admin:</b> stock con Deshacer · Duplicar · reporte HTML/CSV.</span></li>
+      <li><span><b>MySQL:</b> <code>SELECT COUNT(*) FROM laptops;</code> → 754.</span></li>
+    </ol>
+  </div>
+  <span class="pie">12 / 12</span>
+</section>
+</main>
+
+<nav class="ui" aria-label="Navegación">
+  <button id="ant" aria-label="Anterior">←</button>
+  <div class="puntos" id="puntos"></div>
+  <button id="sig" aria-label="Siguiente">→</button>
+  <button id="btnNotas">Notas (N)</button>
+  <button id="btnVista">Vista (O)</button>
+  <button id="btnFull">⛶ (F)</button>
+</nav>
+<aside class="notas" id="notas"><b>NOTAS DEL ORADOR</b><span id="notasTxt"></span></aside>
+
+<!-- ==================== CÓDIGO REAL (extractos del proyecto) ==================== -->
+<script type="text/plain" data-code="singleton">private static volatile DatabaseConnection instance;
+
+private DatabaseConnection() {
+    if (instance != null) throw new IllegalStateException("Use DatabaseConnection.getInstance()");
+    // … lee db.properties, conecta e inicializa el esquema
+}
+
+/** Punto de acceso global. Doble verificación: rápido cuando ya existe, seguro cuando no. */
+public static DatabaseConnection getInstance() {
+    if (instance == null) {
+        synchronized (DatabaseConnection.class) {
+            if (instance == null) {
+                instance = new DatabaseConnection();
+            }
+        }
+    }
+    return instance;
+}</script>
+<script type="text/plain" data-code="factory">public abstract class FabricaDeLaptops<F> {
+
+    /** Método fábrica: cada subclase sabe leer SU fuente y llenar el builder. */
+    protected abstract LaptopBuilder construir(F fuente) throws SQLException;
+
+    /** Operación plantilla: igual para todas las fuentes. */
+    public final Laptop crear(F fuente) throws SQLException {
+        return construir(fuente).build();
+    }
+}
+
+// Fábrica concreta: una fila de MySQL → Laptop
+public class FabricaDesdeBD extends FabricaDeLaptops<ResultSet> {
+    @Override
+    protected LaptopBuilder construir(ResultSet r) throws SQLException {
+        return LaptopBuilder.nueva()
+                .id(r.getString("id"))
+                .marca(r.getString("marca"))
+                .modelo(r.getString("modelo"))
+                .precio(r.getInt("precio"))
+                // … cpu, gpu, memoria, pantalla, chasis
+                ;
+    }
+}</script>
+<script type="text/plain" data-code="abstractfactory">public interface FabricaReporte {
+    interface Documento { String inicio(String titulo); String fin(); String tipo(); String extension(); }
+    interface Filas { String cabecera(List<String> c); String datos(List<String> c); }
+
+    Documento documento();
+    Filas filas();
+
+    static FabricaReporte para(String formato) {
+        return switch (formato) {
+            case "html" -> new ReporteHtml();
+            case "csv"  -> new ReporteCsv();
+            default -> throw new IllegalArgumentException("Formato permitido: html o csv");
+        };
+    }
+}</script>
+<script type="text/plain" data-code="builder">// El contrato: las mismas etapas para cualquier documento
+public abstract class ReporteBuilder {
+    public abstract void iniciar(String titulo, List<String> columnas);
+    public abstract void agregarFila(List<String> valores);
+    public abstract String finalizar();
+}
+
+// VentasRepository (director) arma el comprobante de compra con DocumentoVentaBuilder
+private static String construir(ReporteBuilder builder, String titulo,
+                                List<Map<String, String>> lineas, BigDecimal envio, String campana) {
+    builder.iniciar(titulo, COLUMNAS);
+    for (var l : lineas) {
+        // … equipo, cantidad, precio unitario, importe
+        builder.agregarFila(List.of(equipo, String.valueOf(n), precio.toPlainString(), /* … */));
+    }
+    return builder.finalizar();   // agrega IGV 18 % y monto en letras
+}</script>
+<script type="text/plain" data-code="prototype">public record PrototipoLaptop(Laptop original) {
+    public Laptop copiar(String nuevoId) {
+        if (nuevoId == null || nuevoId.isBlank() || nuevoId.equals(original.id()))
+            throw new IllegalArgumentException("La copia necesita un ID diferente");
+        var l = original;
+        return LaptopBuilder.nueva().id(nuevoId).marca(l.marca())
+            .modelo(l.modelo() + " (copia)").serie(l.serie()).precio(l.precio())
+            .cpu(l.cpu(), l.nucleos(), l.turbo(), l.npu()).gpu(l.gpu(), l.vram(), l.tgp())
+            // … memoria, pantalla, chasis, batería
+            .destacado(false).lanzamiento(l.lanzamiento()).build();
+    }
+}</script>
+<script type="text/plain" data-code="adapter">// Lo que espera la tienda
+public interface ProveedorQr {
+    String nombre();
+    boolean esPasarela();
+    Cobro crear(String pedidoId, String descripcion, BigDecimal montoSoles, String urlBase) throws IOException;
+    Resultado consultar(Cobro cobro) throws IOException;
+}
+
+// MercadoPagoAdapter traduce esa interfaz a la API de Mercado Pago
+@Override
+public Cobro crear(String pedidoId, String descripcion, BigDecimal montoSoles, String urlBase) throws IOException {
+    String retorno = urlBase + "/pago-retorno.html?pedido=" + URLEncoder.encode(pedidoId, StandardCharsets.UTF_8);
+    String cuerpo = "{\"items\":[{\"id\":\"" + Json.esc(pedidoId) + "\", … \"currency_id\":\"PEN\" … }";
+    var peticion = base("/checkout/preferences").header("Content-Type", "application/json")
+        .POST(HttpRequest.BodyPublishers.ofString(cuerpo)).build();
+    Map<?, ?> r = enviar(peticion);
+    // … toma el enlace de pago
+    return new Cobro(pedidoId, String.valueOf(r.get("id")), url, montoSoles, java.time.Instant.now());
+}</script>
+<script type="text/plain" data-code="facade">public final class ReportesFacade {
+    public Reporte catalogo(String formato) throws SQLException {
+        var fabrica = FabricaReporte.para(formato);                 // Abstract Factory
+        ReporteBuilder builder = new ReporteTextoBuilder(fabrica);  // Builder
+        builder.iniciar("GameLab — Reporte de catálogo", List.of("ID","Marca","Modelo","GPU","RAM (GB)","Precio referencial (USD)"));
+        var adapter = new FilaCatalogoAdapter();                    // Adapter
+        var db = DatabaseConnection.getInstance();                  // Singleton
+        synchronized (db) {
+            try (var s = db.getConnection().prepareStatement("SELECT id,marca,modelo,gpu,ram,precio FROM laptops ORDER BY marca,modelo");
+                 var r = s.executeQuery()) {
+                while (r.next()) builder.agregarFila(adapter.adaptar(r));
+            }
+        }
+        return new Reporte(builder.finalizar(), fabrica.documento().tipo(), fabrica.documento().extension());
+    }
+}</script>
+<script type="text/plain" data-code="composite">public final class CriterioCompuesto implements Criterio {
+    private final String conector;
+    private final List<Criterio> hijos = new ArrayList<>();
+
+    public static CriterioCompuesto y() { return new CriterioCompuesto("AND"); }
+    public static CriterioCompuesto o() { return new CriterioCompuesto("OR"); }
+
+    public CriterioCompuesto con(Criterio hijo) {
+        if (hijo != null && !hijo.vacio()) hijos.add(hijo);
+        return this;
+    }
+
+    @Override
+    public String sql() {   // cada hijo (simple o compuesto) responde igual
+        if (hijos.isEmpty()) return "";
+        List<String> partes = new ArrayList<>();
+        for (Criterio h : hijos) partes.add(h.sql());
+        return "(" + String.join(" " + conector + " ", partes) + ")";
+    }
+
+    public String where() { return vacio() ? "" : " WHERE " + sql(); }
+}</script>
+<script type="text/plain" data-code="decorator-rol">// App.java: se apilan bitácora → sesión → rol → manejador real
+server.createContext("/api/clientes", conSesion(new ConRol(new ClienteHandler(), "ADMIN")));
+
+// ConRol.java
+public class ConRol extends ManejadorDecorador {
+    @Override
+    public void handle(HttpExchange ex) throws IOException {
+        // …
+        String rol = sesion == null ? "" : sesion.user().role();
+        if (permitidos.contains(rol)) {
+            delegar(ex);          // pasa al handler envuelto
+            return;
+        }
+        System.out.printf("[Permisos] %s '%s' intentó %s %s → 403 (requiere %s)%n", /* … */);
+        // … responde 403 sin llegar al handler
+        ex.sendResponseHeaders(403, cuerpo.length);
+    }
+}</script>
+<script type="text/plain" data-code="decorator-precio">// Campanas.oferta: el precio Black Friday se arma apilando decoradores
+PrecioVenta precio = new RedondeoAlDolar(
+                         new DescuentoCampana(
+                             new PrecioDeLista(lista), r.porcentaje(), campana.nombre()));
+
+// DescuentoCampana.java
+@Override
+public BigDecimal monto() {
+    BigDecimal factor = BigDecimal.valueOf(100 - porcentaje).movePointLeft(2);
+    return envuelto.monto().multiply(factor).setScale(2, RoundingMode.HALF_UP);
+}
+
+// RedondeoAlDolar.java
+@Override
+public BigDecimal monto() {
+    return envuelto.monto().setScale(0, RoundingMode.FLOOR).setScale(2, RoundingMode.UNNECESSARY);
+}</script>
+<script type="text/plain" data-code="state">// El contrato: por defecto TODO se rechaza
+public interface EstadoPedido {
+    String nombre();
+    default void avanzar(PedidoTienda p, Map<String, String> datos) { p.rechazar("avanzar"); }
+    default void cancelar(PedidoTienda p) { p.rechazar("cancelar"); }
+    default void verificarPago(PedidoTienda p, boolean aprobado, String motivo) { p.rechazar("verificar el pago de"); }
+    // … aprobarPago, reportarPago, confirmarPagoPasarela
+}
+
+// Cada estado redefine solo lo que permite
+class PorVerificar implements EstadoPedido {
+    @Override public String nombre() { return "POR_VERIFICAR"; }
+
+    @Override
+    public void verificarPago(PedidoTienda p, boolean aprobado, String motivo) {
+        if (aprobado) {
+            p.registrarPago("APROBADO");
+            p.cambiarEstado(new Confirmado());
+            p.anotar("Pago verificado por GameLab. Tu pedido está confirmado.");
+        } else {
+            p.registrarPago("RECHAZADO");
+            p.cambiarEstado(new Pendiente());
+            p.anotar("No pudimos verificar tu pago: " + motivo + ". …");
+        }
+    }
+}</script>
+<script type="text/plain" data-code="observer">public interface ObservadorStock {
+    void actualizar(String idLaptop, String modelo, int stock);
+}
+
+// El sujeto
+public final class InventarioTienda {
+    private final List<ObservadorStock> observadores = new CopyOnWriteArrayList<>();
+    private volatile int minimo = 2;
+
+    public void suscribir(ObservadorStock observador) {
+        if (!observadores.contains(observador)) observadores.add(observador);
+    }
+
+    public void stockActualizado(String idLaptop, String modelo, int stock) {
+        if (stock > minimo) return;
+        for (ObservadorStock o : observadores) {
+            try {
+                o.actualizar(idLaptop, modelo, stock);   // AlertaCompras, PanelAlmacen, AuditoriaStock
+            } catch (RuntimeException e) {
+                System.err.println("[Stock] Falló un observador: " + e.getMessage());
+            }
+        }
+    }
+}</script>
+<script type="text/plain" data-code="command">public interface Comando {
+    void ejecutar() throws Exception;
+    void deshacer() throws Exception;
+    String descripcion();
+}
+
+public final class GestorComandos {
+    private static final int MAXIMO = 20;
+    private final Deque<Comando> ejecutados = new ArrayDeque<>();
+
+    public synchronized void ejecutar(Comando comando) throws Exception {
+        comando.ejecutar();              // si falla, no entra al historial
+        ejecutados.push(comando);
+        if (ejecutados.size() > MAXIMO) ejecutados.removeLast();
+    }
+
+    public synchronized String deshacer() throws Exception {
+        if (ejecutados.isEmpty()) throw new IllegalArgumentException("No hay nada que deshacer");
+        Comando ultimo = ejecutados.peek();
+        try { ultimo.deshacer(); } finally { ejecutados.pop(); }
+        return ultimo.descripcion();
+    }
+}</script>
+<script type="text/plain" data-code="memento">// CambiarCantidadCarrito (Command) toma la foto ANTES de cambiar
+@Override
+public void ejecutar() throws Exception {
+    previo = carrito.guardar();      // MEMENTO capturado antes de mutar
+    carrito.cambiar(idLaptop, cantidad);
+}
+@Override
+public void deshacer() throws Exception {
+    carrito.restaurar(previo);
+}
+
+// CarritoCliente (originador)
+public Memento guardar() throws Exception {
+    return new Memento(almacen.leer(usuario));
+}
+
+public static final class Memento {
+    private final Map<String, Integer> lineas;
+    private Memento(Map<String, Integer> lineas) {
+        this.lineas = Map.copyOf(lineas);   // copia inmutable, sin getters
+    }
+}</script>
+<script type="text/plain" data-code="st-dni">public interface VerificadorDni {
+    String fuente();
+    boolean simulada();
+    java.util.Optional<Persona> verificar(String dni) throws Exception;
+
+    record Persona(String dni, String nombres, String apellidoPaterno, String apellidoMaterno) { /* … */ }
+}
+
+// Estrategias concretas:
+//   VerificacionReniec   → consulta real a RENIEC (Decolecta, con token)
+//   VerificacionSimulada → DNI sintético 9xxxxxxx, rotulado «SIMULACIÓN»
+// VerificacionIdentidad elige cuál usar; el login solo llama verificar(dni).</script>
+<script type="text/plain" data-code="st-pago">public interface MetodoPago {
+    String clave();
+    String etiqueta();
+    String resumen(Map<String, String> datos);   // valida y resume los datos del pago
+    default boolean pagaAlRecibir() { return false; }
+}
+
+// MetodosPago: registro de estrategias, sin switch por método
+static {
+    registrar(new Tarjeta());
+    registrar(new BilleteraMovil("YAPE", "Yape"));
+    registrar(new BilleteraMovil("PLIN", "Plin"));
+    registrar(new Transferencia());
+    registrar(new Efectivo());
+    registrar(new PagoQr());
+}
+
+public static MetodoPago de(String clave) {
+    MetodoPago metodo = clave == null ? null : REGISTRO.get(clave);
+    if (metodo == null) throw new IllegalArgumentException("Método de pago no disponible");
+    return metodo;
+}</script>
+<script type="text/plain" data-code="st-envio">public interface TarifaEnvio {
+    String clave();
+    String etiqueta();
+    String transportista();
+    boolean aDomicilio();
+    boolean cubre(Destino destino);
+    BigDecimal costo(Destino destino, BigDecimal subtotal);
+    int[] dias(Destino destino);
+    String detalle(Destino destino);
+    String guiaSugerida(String numeroPedido);
+}
+
+// Estrategias: DeliveryLima · CourierDomicilio (Olva) · AgenciaProvincia (Shalom) · RecojoTienda
+// TarifasEnvio.cotizar(destino) pregunta a cada una si cubre() el destino.</script>
+<script type="text/plain" data-code="st-codigo">public interface EnvioDeCodigo {
+    String nombre();
+    void enviar(String correo, String usuario, String codigo) throws Exception;
+}
+
+// Estrategias:
+//   EnvioPorGmail   → manda el código de 6 dígitos al correo de la cuenta
+//   EnvioPorConsola → sin Gmail configurado, lo muestra en la consola</script>
+<script type="text/plain" data-code="seg-dni">// login.js — se valida en el navegador y otra vez en el servidor
+const errDni = v =>
+  !v                     ? "Escribe tu DNI." :
+  /\D/.test(v)           ? "El DNI solo lleva números (sin letras, puntos ni espacios)." :
+  v.length < 8           ? `Faltan dígitos: el DNI tiene 8 (llevas ${v.length}).` :
+  v.length > 8           ? "El DNI tiene exactamente 8 dígitos." : "";</script>
+<script type="text/plain" data-code="seg-bloqueo">// ControlDeIntentos (Singleton)
+public static final int MAX_INTENTOS = 4;
+
+public synchronized boolean registrarFallo(String usuario) {
+    String k = clave(usuario);
+    Registro previo = vigente(k);
+    int fallos = (previo == null ? 0 : previo.fallos()) + 1;
+    boolean bloquear = fallos >= MAX_INTENTOS;
+    ejecutar("INSERT INTO bloqueos_cuenta (usuario, fallos, ultimo_fallo, bloqueada) VALUES (?,?,?,?) "
+           + "ON DUPLICATE KEY UPDATE fallos=VALUES(fallos), ultimo_fallo=VALUES(ultimo_fallo), bloqueada=VALUES(bloqueada)",
+             k, fallos, Timestamp.from(Instant.now()), bloquear);
+    return bloquear;
+}
+
+// AuthHandler: 4.º fallo → 423 y se envía el código de desbloqueo
+if (intentos.registrarFallo(id.claveBloqueo())) {
+    CodigosDesbloqueo.enviar(id.claveBloqueo(), intentos.nuevoCodigo(id.claveBloqueo()));
+    Http.json(ex, 423, bloqueada("Demasiados intentos fallidos: tu cuenta quedó bloqueada. …"));
+    return;
+}</script>
+<script type="text/plain" data-code="seg-clave">// UserRepository — nunca guarda contraseñas en texto plano
+static String hash(String s) {
+    try {
+        MessageDigest md = MessageDigest.getInstance("SHA-256");
+        return HexFormat.of().formatHex(md.digest(s.getBytes(StandardCharsets.UTF_8)));
+    } catch (NoSuchAlgorithmException e) {
+        // …
+    }
+}</script>
+<script type="text/plain" data-code="seg-sesion">// Http.java — la cookie de sesión no la puede leer JavaScript (HttpOnly)
+static void setSessionCookie(HttpExchange ex, String token, long maxAgeSeconds) {
+    ex.getResponseHeaders().add("Set-Cookie",
+        SessionManager.COOKIE_NAME + "=" + token + "; Path=/; HttpOnly; SameSite=Lax; Max-Age=" + maxAgeSeconds);
+}
+// El token lo crea SessionManager (Singleton) con SecureRandom.</script>
+<script type="text/plain" data-code="seg-sintetico">// GeneradorDniSintetico (Singleton): sortea, comprueba que no exista e inserta
+public Generado generar(String creadoPor) throws SQLException {
+    synchronized (db) {
+        // … transacción
+        for (int sorteo = 1; sorteo <= MAX_SORTEOS; sorteo++) {
+            String dni = sortear();
+            if (existe(c, dni)) continue;                 // ya existe: se sortea otro
+            try (PreparedStatement ps = c.prepareStatement(
+                    "INSERT INTO dni_sinteticos (dni, creado_por) VALUES (?, ?)")) {
+                ps.setString(1, dni);
+                ps.setString(2, creadoPor);
+                ps.executeUpdate();
+            }
+            c.commit();
+            return new Generado(dni, sorteo);
+        }
+        // …
+    }
+}
+
+String sortear() {
+    return "9" + String.format("%07d", azar.nextInt(10_000_000));   // 8 dígitos, empieza en 9
+}</script>
+<script type="text/plain" data-code="rol-admin">// App.java — rutas solo del administrador
+server.createContext("/api/clientes",        conSesion(new ConRol(new ClienteHandler(), "ADMIN")));
+server.createContext("/api/laptops",         conSesion(ConRol.alEscribir(new LaptopHandler(), "ADMIN")));  // consultar todos; CRUD solo admin
+server.createContext("/api/laptops/prototipo", conSesion(new ConRol(new LaptopHandler(), "ADMIN")));
+server.createContext("/api/tienda/stock",    conSesion(new ConRol(new TiendaHandler(), "ADMIN")));
+server.createContext("/api/tienda/campanas", conSesion(new ConRol(new TiendaHandler(), "ADMIN")));
+server.createContext("/api/reportes",        conSesion(new ConRol(new ReportesHandler(), "ADMIN")));</script>
+<script type="text/plain" data-code="rol-vendedor">// App.java — personal de la tienda (admin y vendedor)
+server.createContext("/api/ventas", conSesion(new ConRol(new VentasHandler(), "ADMIN", "VENDEDOR")));
+
+// Editar o borrar un cliente: el vendedor no puede (403); se apilan dos ConRol.
+server.createContext("/api/ventas/clientes", conSesion(new ConRol(
+        ConRol.enMetodos(new VentasHandler(), Set.of("PUT", "DELETE"), "ADMIN"), "ADMIN", "VENDEDOR")));
+
+server.createContext("/api/dni-sintetico", conSesion(new ConRol(new DniSinteticoHandler(), "ADMIN", "VENDEDOR")));</script>
+<script type="text/plain" data-code="rol-cliente">// App.java — rutas solo de la cuenta de cliente (rol USER)
+server.createContext("/api/tienda/carrito",  conSesion(new ConRol(new TiendaHandler(), "USER")));
+server.createContext("/api/tienda/pago-qr",  conSesion(new ConRol(new TiendaHandler(), "USER")));
+server.createContext("/api/tienda/pedidos",  conSesion(ConRol.alEscribir(new TiendaHandler(), "USER")));  // GET todos; comprar solo cliente
+server.createContext("/api/preferencias",    conSesion(new ConRol(new PreferenciasHandler(), "USER")));</script>
+<script type="text/plain" data-code="rol-403">// ConRol.java — el mensaje depende de quién tiene permiso
+private String mensaje() {
+    if (permitidos.equals(Set.of("ADMIN"))) return "Acceso denegado: solo el administrador";
+    if (permitidos.equals(Set.of("USER")))  return "Acceso denegado: solo las cuentas de cliente";
+    if (permitidos.equals(Set.of("ADMIN", "VENDEDOR")))
+        return "Acceso denegado: solo el personal de la tienda (administrador o vendedor)";
+    return "Acceso denegado: tu rol no tiene permiso para esta acción";
+}
+
+// Consola:
+// [Permisos] VENDEDOR 'vendedor' intentó GET /api/clientes → 403 (requiere [ADMIN])</script>
+<script type="text/plain" data-code="bd-esquema">-- schema.sql (27 tablas) · tabla principal
+CREATE TABLE IF NOT EXISTS laptops (
+  id            VARCHAR(40)   NOT NULL PRIMARY KEY,
+  marca         VARCHAR(30)   NOT NULL,
+  modelo        VARCHAR(60)   NOT NULL,
+  serie         VARCHAR(30)   NOT NULL,
+  precio        INT           NOT NULL,
+  cpu           VARCHAR(60)   NOT NULL,
+  gpu           VARCHAR(60)   NOT NULL,
+  vram          INT           NOT NULL,
+  -- … ram, ssd, pantalla, hz, peso, batería
+);
+
+-- Otras: usuarios · tienda_pedidos · tienda_lineas · tienda_eventos
+--        tienda_pagos_yape · tienda_campanas · bloqueos_cuenta · dni_sinteticos …</script>
+<script type="text/plain" data-code="bd-conteo">-- Conteo ejecutado en el gestor (MySQL Workbench o consola)
+SELECT COUNT(*) FROM laptops;
+-- +----------+
+-- | COUNT(*) |
+-- +----------+
+-- |      754 |
+-- +----------+
+
+SHOW TABLES;            -- 27 rows in set</script>
+<script type="text/plain" data-code="bd-crud">// LaptopHandler — POST / PUT / DELETE /api/laptops (solo ADMIN)
+private void crear(HttpExchange ex) throws IOException {
+    Laptop l = desdeFormulario(Http.readForm(ex), null);   // Factory Method + Builder
+    String error = laptops.guardar(l, true);
+    if (error != null) { Http.json(ex, 400, Json.error(error)); return; }
+    Http.json(ex, 201, "{\"ok\":true,\"laptop\":" + l.toJson() + "}");
+}
+
+private void actualizar(HttpExchange ex, String id) throws IOException {
+    Laptop l = desdeFormulario(Http.readForm(ex), id);
+    String error = laptops.guardar(l, false);
+    // …
+}
+
+private void eliminar(HttpExchange ex, String id) throws IOException {
+    if (!laptops.eliminar(id)) { Http.json(ex, 404, Json.error("No existe la laptop «" + id + "»")); return; }
+    Http.json(ex, 200, "{\"ok\":true,\"id\":\"" + Json.esc(id) + "\"}");
+}</script>
+<script type="text/plain" data-code="bd-seguro">// Una sola conexión (DatabaseConnection, Singleton) y SIEMPRE PreparedStatement
+var db = DatabaseConnection.getInstance();
+synchronized (db) {
+    try (PreparedStatement ps = db.getConnection().prepareStatement(
+            "INSERT INTO dni_sinteticos (dni, creado_por) VALUES (?, ?)")) {
+        ps.setString(1, dni);          // los valores nunca se pegan al SQL
+        ps.setString(2, creadoPor);
+        ps.executeUpdate();
+    }
+}
+// Los filtros del catálogo (Composite) generan "WHERE … = ?" con sus parámetros
+// y el listado se pagina con LIMIT ? OFFSET ?</script>
+<script type="text/plain" data-code="mx-fila"># docs/generar_matriz.py — cada fila de la matriz
+fila(D, "Cobros Yape · Pagos Yape (vendedor)",            # pantalla
+     "Aprobar pago / Rechazar con motivo",                # control / evento
+     "POST /api/yape/verificar",                          # endpoint
+     "State (PorVerificar) · Singleton",                  # patrón
+     ["tienda/CobroYape.verificar",                       # clase.método exacto
+      "patrones/comportamiento/state/PedidoTienda.verificarPago",
+      "patrones/comportamiento/state/PorVerificar.verificarPago",
+      "notificaciones/AvisosDePago.pagoRevisado"],
+     "Aprobar: POR_VERIFICAR → CONFIRMADO. Rechazar con motivo → PENDIENTE.")   # evidencia</script>
+<script type="text/plain" data-code="mx-cobertura">Matriz de trazabilidad — 98 filas
+
+  Acceso y cuenta ............................. 13
+  Cliente (index.html) ........................ 35
+  Administrador (index.html) .................. 25
+  Vendedor (vendedor.html) .................... 21
+  Común a las tres áreas (mascota, tema) ......  4
+
+  14 patrones con al menos una fila
+  21 filas «No aplica» (con su motivo)
+
+Archivos:  docs/Matriz-Trazabilidad.html  ·  .pdf  ·  MATRIZ-TRAZABILIDAD.md</script>
+<script type="text/plain" data-code="mx-noaplica"># Una acción sin patrón se declara, no se inventa
+fila(A, "login.html · admin-login.html · vendedor-login.html",
+     "Escribir el DNI (input / blur)",
+     "login.js · listener input de #usuario + errDni + validarLogin",
+     "No aplica: validación de formato en el navegador (se repite en el servidor)",
+     ["js/login.js#errDni", "js/login.js#validarLogin"],
+     "Escribir «10a00b0»: las letras no entran, contador 5/8 …")</script>
+<script type="text/plain" data-code="mx-verifica"># generar_matriz.py busca en el código cada clase.método citado
+errores = []
+for f in F:
+    for t in f[5]:
+        archivo, nombre, js = resolver(t)
+        if not os.path.exists(archivo):
+            errores.append(f"{t}: no existe {archivo}"); continue
+        texto = open(archivo, encoding="utf-8").read()
+        patron = re.escape(nombre) if js else r"\b" + re.escape(nombre) + r"\s*\("
+        if not re.search(patron, texto):
+            errores.append(f"{t}: no se encontró «{nombre}» …")
+if errores: sys.exit(1)        # la matriz no se genera si algo no existe
+
+# Salida:  Filas: 98 · referencias verificadas: 294 · errores: 0</script>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const cielo = $('#cielo');
+  for (let i = 0; i < 90; i++) { const e = document.createElement('i'); e.style.left = Math.random()*100+'%'; e.style.top = Math.random()*100+'%'; e.style.animationDelay = (Math.random()*4)+'s'; cielo.appendChild(e); }
+
+  // ---------- contenido de cada explorador ----------
+  // [nombre, archivo, para qué sirve, id de código, etiqueta pequeña]
+  const EXP = {
+    creacionales: [
+      ['Singleton', 'singleton/DatabaseConnection.java', 'Una sola conexión a MySQL para toda la aplicación. <b>getInstance()</b> la crea una vez y siempre devuelve la misma.', 'singleton', 'DatabaseConnection'],
+      ['Factory Method', 'factory/FabricaDeLaptops.java', 'Crea una Laptop sin que el resto del sistema sepa si vino de <b>MySQL</b> o del <b>formulario del admin</b>.', 'factory', 'FabricaDeLaptops'],
+      ['Abstract Factory', 'abstractfactory/FabricaReporte.java', 'Entrega una <b>familia compatible</b> (documento + filas) en HTML o CSV según el formato pedido.', 'abstractfactory', 'FabricaReporte'],
+      ['Builder', 'builder/ReporteBuilder.java · DocumentoVentaBuilder.java', 'Arma el <b>comprobante de compra</b>, la proforma y el reporte por pasos: iniciar → agregarFila → finalizar.', 'builder', 'DocumentoVentaBuilder'],
+      ['Prototype', 'prototype/PrototipoLaptop.java', 'Botón <b>Duplicar</b> del admin: copia una laptop existente con otro ID sin reescribir la ficha.', 'prototype', 'PrototipoLaptop'],
+    ],
+    estructurales: [
+      ['Adapter', 'adapter/ProveedorQr.java · MercadoPagoAdapter.java', 'Traduce la API de <b>Mercado Pago</b> a la interfaz que espera la tienda; cambiar de pasarela no toca la tienda.', 'adapter', 'MercadoPagoAdapter'],
+      ['Facade', 'facade/ReportesFacade.java', 'Una sola llamada para el reporte del catálogo: oculta MySQL, Adapter, Abstract Factory y Builder.', 'facade', 'ReportesFacade'],
+      ['Composite', 'composite/CriterioCompuesto.java', 'Combina filtros simples (marca, precio, texto) en un <b>árbol AND/OR</b> que genera un solo WHERE.', 'composite', 'CriterioCompuesto'],
+      ['Decorator · permisos', 'decorator/ConRol.java · App.java', 'Envuelve cada ruta HTTP: si el rol no está permitido responde <b>403</b> antes de llegar al handler.', 'decorator-rol', 'ConRol'],
+      ['Decorator · precio', 'decorator/DescuentoCampana.java · RedondeoAlDolar.java', 'Apila el <b>descuento Black Friday</b> y el redondeo sobre el precio de lista, sin tocar la clase base.', 'decorator-precio', 'PrecioVenta'],
+    ],
+    comportamiento: [
+      ['State', 'state/EstadoPedido.java · PorVerificar.java', 'Cada <b>estado del pedido</b> decide qué acciones permite; lo no permitido se rechaza solo, sin switch.', 'state', 'PedidoTienda'],
+      ['Observer', 'observer/InventarioTienda.java', 'Cuando el <b>stock llega al mínimo</b>, avisa a todos los observadores suscritos (alertas, panel, auditoría).', 'observer', 'InventarioTienda'],
+      ['Command', 'command/Comando.java · GestorComandos.java', 'Cada cambio del carrito o del stock es un objeto con <b>ejecutar / deshacer</b>; se guardan los últimos 20.', 'command', 'GestorComandos'],
+      ['Memento', 'memento/CarritoCliente.java', 'Guarda una <b>foto inmutable</b> del carrito antes del cambio para poder volver atrás con «Deshacer».', 'memento', 'CarritoCliente.Memento'],
+    ],
+    strategy: [
+      ['Verificar el DNI', 'strategy/VerificadorDni.java', '<b>RENIEC</b> real o <b>simulación rotulada</b>; el login solo llama verificar(dni).', 'st-dni', 'VerificadorDni'],
+      ['Métodos de pago', 'strategy/MetodoPago.java · MetodosPago.java', 'Yape, Plin, tarjeta, transferencia, efectivo o QR: cada uno <b>valida sus datos</b>; se elige por clave.', 'st-pago', 'MetodosPago'],
+      ['Tarifa de envío', 'strategy/TarifaEnvio.java', 'Cada transportista calcula si <b>cubre el destino</b>, su costo y los días hábiles.', 'st-envio', 'TarifaEnvio'],
+      ['Envío del código', 'strategy/EnvioDeCodigo.java', 'El código de desbloqueo sale por <b>Gmail</b> o por <b>consola</b> según la configuración.', 'st-codigo', 'EnvioDeCodigo'],
+    ],
+    seguridad: [
+      ['DNI de 8 dígitos', 'static/js/login.js', 'Control de formato: solo números y exactamente <b>8 dígitos</b>; el servidor vuelve a validarlo.', 'seg-dni', 'errDni'],
+      ['Bloqueo al 4.º intento', 'singleton/ControlDeIntentos.java · AuthHandler.java', 'Al <b>cuarto fallo seguido</b> la cuenta se bloquea (423) y se envía un código de 6 dígitos.', 'seg-bloqueo', 'ControlDeIntentos'],
+      ['Contraseña con hash', 'singleton/UserRepository.java', 'Las contraseñas se guardan como <b>hash SHA-256</b>, nunca en texto plano.', 'seg-clave', 'UserRepository.hash'],
+      ['Sesión segura', 'server/Http.java', 'Cookie de sesión <b>HttpOnly + SameSite</b>: JavaScript no la lee y otro sitio no la usa.', 'seg-sesion', 'setSessionCookie'],
+      ['DNI sintético', 'singleton/GeneradorDniSintetico.java', 'Genera un DNI <b>ficticio de 8 dígitos</b>, comprueba que no se repita y lo inserta en la BD.', 'seg-sintetico', 'GeneradorDniSintetico'],
+    ],
+    roles: [
+      ['Administrador', 'App.java', 'Catálogo (CRUD), clientes, stock, campañas y reportes: <b>solo ADMIN</b>.', 'rol-admin', 'ADMIN · /admin-login'],
+      ['Vendedor', 'App.java', 'Ventas, cotizaciones y DNI sintético; <b>editar o borrar clientes → 403</b> (dos ConRol apilados).', 'rol-vendedor', 'VENDEDOR · /vendedor-login'],
+      ['Cliente', 'App.java', 'Carrito, pago y preferencias: <b>solo la cuenta de cliente</b>.', 'rol-cliente', 'USER · /login'],
+      ['Acceso denegado', 'decorator/ConRol.java', 'Cualquier intento fuera de su rol recibe <b>403 con el motivo</b> y queda en la consola.', 'rol-403', '403'],
+    ],
+    bd: [
+      ['Esquema', 'resources/db/schema.sql', '<b>27 tablas</b>; la principal es <b>laptops</b>.', 'bd-esquema', 'schema.sql'],
+      ['≥ 500 registros', 'MySQL', 'El conteo en el gestor da <b>754 laptops</b>.', 'bd-conteo', 'SELECT COUNT(*)'],
+      ['CRUD persistente', 'server/LaptopHandler.java', 'Crear, consultar, editar y borrar laptops: <b>queda guardado</b> en MySQL.', 'bd-crud', 'LaptopHandler'],
+      ['Conexión y SQL seguro', 'DatabaseConnection · PreparedStatement', 'Una sola conexión (<b>Singleton</b>) y consultas siempre <b>parametrizadas</b>.', 'bd-seguro', 'PreparedStatement'],
+    ],
+    matriz: [
+      ['Qué es una fila', 'docs/generar_matriz.py', 'Cada fila une <b>pantalla → evento → endpoint → patrón → clase.método → evidencia</b>.', 'mx-fila', 'fila(…)'],
+      ['Cobertura', 'docs/Matriz-Trazabilidad.html', 'Cubre <b>todas las pantallas</b>: acceso, cliente, admin, vendedor y lo común.', 'mx-cobertura', '98 filas'],
+      ['«No aplica»', 'docs/generar_matriz.py', 'Si una acción no usa patrón, se marca <b>«No aplica»</b> con su motivo.', 'mx-noaplica', '21 filas'],
+      ['Verificación automática', 'docs/generar_matriz.py', 'El script busca cada método en el código y <b>falla si alguno no existe</b>.', 'mx-verifica', '294 métodos'],
+    ],
+  };
+
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const KW = /\b(public|private|protected|static|final|abstract|class|interface|record|enum|extends|implements|return|new|if|else|for|while|try|catch|finally|throw|throws|synchronized|volatile|void|boolean|int|long|var|default|switch|case|this|super|null|true|false|const|import|continue|SELECT|FROM|WHERE|INSERT|INTO|VALUES|CREATE|TABLE|IF|NOT|EXISTS|PRIMARY|KEY|SHOW|TABLES|COUNT|ON|DUPLICATE|UPDATE|NULL|def|in|and|or)\b/g;
+  function resaltar(code) {
+    // tokens: comentarios, cadenas, anotaciones, resto
+    const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|--[^\n]*|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|@\w+)/g;
+    let out = '', last = 0, m;
+    while ((m = re.exec(code))) {
+      out += esc(code.slice(last, m.index)).replace(KW, '<span class="tk-k">$1</span>').replace(/\b(\d[\d_]*)\b/g, '<span class="tk-n">$1</span>');
+      const t = m[0];
+      out += t.startsWith('@') ? `<span class="tk-t">${esc(t)}</span>` : /^(\/\/|\/\*|--|#)/.test(t) ? `<span class="tk-c">${esc(t)}</span>` : `<span class="tk-s">${esc(t)}</span>`;
+      last = m.index + t.length;
+    }
+    return out + esc(code.slice(last)).replace(KW, '<span class="tk-k">$1</span>').replace(/\b(\d[\d_]*)\b/g, '<span class="tk-n">$1</span>');
+  }
+  // achica la letra del código hasta que entre entero en el panel (mínimo 9px)
+  function ajustar(pre) {
+    pre.style.fontSize = '';
+    let f = parseFloat(getComputedStyle(pre).fontSize);
+    while (f > 9 && (pre.scrollHeight > pre.clientHeight + 1 || pre.scrollWidth > pre.clientWidth + 1)) {
+      f -= 0.5; pre.style.fontSize = f + 'px';
+    }
+  }
+  addEventListener('resize', () => $$('.panel pre').forEach(ajustar));
+  const codigo = id => $(`script[data-code="${id}"]`).textContent.replace(/^\n/, '');
+
+  $$('[data-exp]').forEach(slide => {
+    const datos = EXP[slide.dataset.exp], lista = $('.lista', slide), panel = $('.panel', slide);
+    panel.innerHTML = '<div class="vacio"><div><b>Presiona un elemento</b>de la lista de la izquierda</div></div>';
+    datos.forEach(([nombre, archivo, para, id, etiqueta], i) => {
+      const b = document.createElement('button');
+      b.className = 'item';
+      b.innerHTML = `<span class="num">${i + 1}</span><span><b>${nombre}</b><small>${etiqueta}</small></span>`;
+      b.onclick = () => {
+        $$('.item', lista).forEach(x => x.classList.remove('sel')); b.classList.add('sel');
+        panel.innerHTML = `<div class="cab anim"><h3>${nombre}</h3><span>${archivo}</span></div><div class="para anim"><b>Para qué sirve:</b> ${para}</div><pre class="anim">${resaltar(codigo(id))}</pre>`;
+        ajustar($('pre', panel));
+      };
+      lista.appendChild(b);
+    });
+  });
+
+  // ---------- mapa (diapositiva 3) ----------
+  const PAT = {
+    0: [['Singleton','DatabaseConnection.getInstance() · ControlDeIntentos · GeneradorDniSintetico','Hay cosas que deben existir una sola vez: la conexión, el contador de intentos y quien reparte DNI sin repetir.'],
+        ['Factory Method','FabricaDeLaptops.crear → FabricaDesdeBD / FabricaDesdeFormulario','Una Laptop nace de una fila de MySQL o del formulario del admin; quien la pide no sabe cuál fábrica la construyó.'],
+        ['Abstract Factory','FabricaReporte.para(formato) → ReporteHtml / ReporteCsv','Crea familias que van juntas: documento y formato de fila del mismo tipo.'],
+        ['Builder','DocumentoVentaBuilder.iniciar → agregarFila → finalizar','El comprobante, la proforma y el reporte se arman por etapas con el mismo proceso.'],
+        ['Prototype','PrototipoLaptop.copiar','Duplicar una laptop parte de una copia con otro ID, sin volver a escribir la ficha.']],
+    1: [['Adapter','MercadoPagoAdapter · QrLocalAdapter → ProveedorQr','La API de Mercado Pago tiene otra interfaz; el adaptador la traduce a la que espera la tienda.'],
+        ['Facade','ReportesFacade.catalogo(formato)','Una sola llamada esconde MySQL, Adapter, Abstract Factory y Builder.'],
+        ['Composite','CriterioCompuesto.con(CriterioSimple.igual(...))','Un filtro simple y un grupo de filtros se tratan igual y forman un solo WHERE.'],
+        ['Decorator','ConRol(ConSesion(ConBitacora)) · DescuentoCampana(PrecioDeLista)','Se agregan permisos o descuentos envolviendo, sin subclases por combinación.']],
+    2: [['State','PedidoTienda + EstadoPedido (Pendiente, PorVerificar, Confirmado…)','Cada estado decide qué acciones permite: sin switch por estado.'],
+        ['Observer','InventarioTienda.stockActualizado → AlertaCompras, PanelAlmacen, AuditoriaStock','Cuando el stock llega al mínimo, se avisa a todos los suscritos.'],
+        ['Command','GestorComandos.ejecutar / deshacer · CambiarCantidadCarrito','Cada cambio es un objeto que se puede deshacer.'],
+        ['Memento','CarritoCliente.Memento · ExistenciaLaptop.Memento','La foto inmutable del estado anterior para volver atrás.'],
+        ['Strategy','VerificadorDni · MetodosPago · TarifaEnvio · EnvioDeCodigo','Se intercambia el algoritmo (verificar, cobrar, enviar) según la situación.']]};
+  const fams = $$('.s3 .familia');
+  Object.values(PAT).forEach((l, i) => l.forEach(([n, c, p]) => {
+    const b = document.createElement('button'); b.className = 'pat'; b.textContent = n;
+    b.onclick = () => { $$('.pat').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); $('#detallePat').innerHTML = `<h3 class="anim">${n}</h3><div class="anim"><p>${p}</p><p><code>${c}</code></p></div>`; };
+    fams[i].appendChild(b);
+  }));
+
+  // ---------- navegación ----------
+  const slides = $$('.slide'), puntos = $('#puntos');
+  let actual = 0;
+  slides.forEach((_, i) => { const b = document.createElement('button'); b.setAttribute('aria-label', 'Diapositiva ' + (i+1)); b.onclick = () => ir(i); puntos.appendChild(b); });
+  function contar() {
+    $$('[data-cuenta]').forEach(el => { const fin = +el.dataset.cuenta, t0 = performance.now(); const paso = t => { const p = Math.min(1, (t - t0) / 1100); el.textContent = Math.round(fin * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(paso); }; requestAnimationFrame(paso); });
+  }
+  function ir(n) {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => { s.classList.toggle('activa', i === n); s.classList.toggle('prev', i < n); });
+    $$('#puntos button').forEach((b, i) => b.classList.toggle('on', i === n));
+    $('#progreso').style.width = ((n + 1) / slides.length * 100) + '%';
+    $('#notasTxt').textContent = slides[n].dataset.notas || '—';
+    actual = n;
+    try { history.replaceState(null, '', '#' + (n + 1)); } catch {}
+    if (n === 1) contar();
+  }
+  // elegir elemento con ↑ ↓ o números dentro de la diapositiva
+  function elegir(delta, absoluto) {
+    const items = $$('.item, .pat', slides[actual]); if (!items.length) return;
+    let i = items.findIndex(x => x.classList.contains('sel'));
+    i = absoluto != null ? absoluto : (i < 0 ? 0 : Math.max(0, Math.min(items.length - 1, i + delta)));
+    if (items[i]) { items[i].click(); items[i].focus({preventScroll: true}); }
+  }
+  $('#ant').onclick = () => ir(actual - 1);
+  $('#sig').onclick = () => ir(actual + 1);
+  const notas = () => $('#notas').classList.toggle('on');
+  const vista = () => document.body.classList.toggle('vista');
+  const full = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  $('#btnNotas').onclick = notas; $('#btnVista').onclick = vista; $('#btnFull').onclick = full;
+  slides.forEach((s, i) => s.addEventListener('click', () => { if (document.body.classList.contains('vista')) { document.body.classList.remove('vista'); ir(i); } }));
+  addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (['arrowright','pagedown',' '].includes(k)) { e.preventDefault(); ir(actual + 1); }
+    else if (['arrowleft','pageup'].includes(k)) { e.preventDefault(); ir(actual - 1); }
+    else if (k === 'arrowdown') { e.preventDefault(); elegir(1); }
+    else if (k === 'arrowup') { e.preventDefault(); elegir(-1); }
+    else if (/^[1-9]$/.test(k)) elegir(0, +k - 1);
+    else if (k === 'home') ir(0); else if (k === 'end') ir(slides.length - 1);
+    else if (k === 'n') notas(); else if (k === 'o') vista(); else if (k === 'escape') document.body.classList.remove('vista');
+    else if (k === 'f') full();
+  });
+  let x0 = null;
+  addEventListener('touchstart', e => x0 = e.touches[0].clientX, {passive: true});
+  addEventListener('touchend', e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 60) ir(actual + (d < 0 ? 1 : -1)); x0 = null; });
+
+  const h = parseInt(location.hash.slice(1), 10);
+  ir(Number.isFinite(h) ? h - 1 : 0);
+  setTimeout(() => document.body.classList.add('mostrar-ui'), 50);
+  setTimeout(() => document.body.classList.remove('mostrar-ui'), 3500);
+})();
+</script>
+</body>
+</html>

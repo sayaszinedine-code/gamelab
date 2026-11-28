@@ -1,0 +1,286 @@
+/* ===== Mascota de GameLab + marca de agua (js/mascota.js) =====
+   Los estados del patrón State llegan como data-estado / data-ojos / data-boca en .gl-mascota. */
+
+/* ---------- Marca de agua: logo GameLab al 4 % en el fondo del área principal ---------- */
+.gl-marca-agua {
+  position:fixed; inset:0; z-index:-1; pointer-events:none;   /* como las estrellas de body::before: detrás del contenido */
+  background:var(--gold, #efc66e); opacity:.04;
+  -webkit-mask:var(--gl-logo) no-repeat center / min(52vw, 560px);
+          mask:var(--gl-logo) no-repeat center / min(52vw, 560px);
+  --gl-logo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 150'%3E%3Cpath d='M58 82 100 18l42 64h-21l-21-35-21 35z'/%3E%3Cpath d='M75 103h50l-7-14H82z'/%3E%3Ctext x='100' y='140' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='800' font-size='30' letter-spacing='2'%3EGAMELAB%3C/text%3E%3C/svg%3E");
+}
+[data-theme=light] .gl-marca-agua { background:#0f172a; opacity:.035; }
+/* El vendedor tiene menú lateral de 232px: el logo se centra en el área de trabajo. */
+body.vend .gl-marca-agua { left:232px; }
+
+/* ---------- Mascota ---------- */
+.gl-mascota {
+  position:fixed; right:18px; bottom:18px; z-index:60;
+  display:flex; flex-direction:column; align-items:flex-end; gap:8px;
+  font-family:Inter, system-ui, sans-serif; pointer-events:none;
+}
+.gl-mascota > * { pointer-events:auto; }
+.gl-mascota__figura {
+  position:relative; width:80px; height:80px; padding:0; border:0; background:none; cursor:pointer;
+  filter:drop-shadow(0 10px 16px #02061766); transition:width .25s, height .25s;
+}
+.gl-mascota__figura svg { width:100%; height:100%; overflow:visible; }
+.gl-mascota__figura:focus-visible, .gl-mascota button:focus-visible { outline:2px solid var(--gold, #efc66e); outline-offset:3px; border-radius:12px; }
+.gl-mascota__menu {
+  position:absolute; right:-4px; bottom:58px; width:26px; height:26px; border-radius:50%;
+  border:1px solid var(--line-2, #e9c46a52); background:var(--bg-2, #131d33); color:var(--gold, #efc66e);
+  font-size:16px; line-height:1; cursor:pointer; box-shadow:0 4px 12px #02061755;
+}
+.gl-mascota__menu:hover { background:var(--bg-3, #1e293b); }
+
+/* Globo de diálogo */
+.gl-mascota__globo {
+  position:relative; width:min(232px, calc(100vw - 40px)); margin-right:40px;
+  padding:10px 12px 8px; border-radius:14px 14px 4px 14px;
+  background:var(--bg-2, #131d33); color:var(--text, #e2e8f0);
+  border:1px solid var(--line-2, #e9c46a52); box-shadow:0 18px 40px #02061766;
+  animation:gl-globo .25s ease-out;
+}
+.gl-mascota__globo[hidden] { display:none; }
+.gl-mascota__globo::after {
+  content:""; position:absolute; right:-1px; bottom:-9px; width:16px; height:10px;
+  background:inherit; border-right:1px solid var(--line-2, #e9c46a52); clip-path:polygon(0 0, 100% 0, 100% 100%);
+}
+.gl-mascota__texto { margin:0 16px 4px 0; font-size:12.5px; line-height:1.4; }
+.gl-mascota__x { position:absolute; top:6px; right:8px; border:0; background:none; color:var(--muted, #b4c0cf); font-size:18px; line-height:1; cursor:pointer; }
+.gl-mascota__mas { border:0; background:none; padding:2px 0; color:var(--gold, #efc66e); font-size:11.5px; font-weight:600; cursor:pointer; }
+.gl-mascota[data-estado=atento] .gl-mascota__globo { border-color:#f59e0b; }
+.gl-mascota[data-estado=celebrando] .gl-mascota__globo { border-color:var(--gold, #efc66e); box-shadow:0 0 0 3px #efc66e33, 0 18px 40px #02061766; }
+
+/* Selector de personaje */
+.gl-mascota__selector {
+  position:absolute; right:0; bottom:96px; width:min(330px, calc(100vw - 36px));
+  padding:14px; border-radius:16px; background:var(--bg-2, #131d33); color:var(--text, #e2e8f0);
+  border:1px solid var(--line-2, #e9c46a52); box-shadow:0 22px 50px #020617aa;
+}
+.gl-mascota__selector[hidden] { display:none; }
+.gl-mascota__selector > p { margin:0 0 10px; font-weight:700; font-size:14px; }
+.gl-mascota__opciones { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; }
+.gl-mascota__opciones button {
+  display:grid; justify-items:center; gap:2px; padding:10px 6px; border-radius:12px; cursor:pointer;
+  border:1px solid var(--line, #e9c46a2e); background:var(--bg, #0f172a); color:inherit; font:inherit;
+}
+.gl-mascota__opciones button:hover { border-color:var(--line-2, #e9c46a52); }
+.gl-mascota__opciones button[aria-checked=true] { border-color:var(--gold, #efc66e); box-shadow:inset 0 0 0 1px var(--gold, #efc66e); }
+.gl-mascota__opciones svg { width:58px; height:58px; }
+.gl-mascota__opciones b { font-size:13px; }
+.gl-mascota__opciones small { font-size:11px; color:var(--muted, #b4c0cf); text-align:center; }
+/* En las miniaturas se ve la cara contenta. */
+.gl-mascota__opciones .m-ojos:not(.m-ojos--abiertos), .gl-mascota__opciones .m-boca:not(.m-boca--sonrisa) { display:none; }
+.gl-mascota__ocultar {
+  width:100%; margin-top:10px; padding:8px; border-radius:10px; cursor:pointer; font:inherit; font-size:13px;
+  border:1px dashed var(--line-2, #e9c46a52); background:none; color:var(--muted, #b4c0cf);
+}
+.gl-mascota__mostrar {
+  padding:6px 12px; border-radius:999px; cursor:pointer; font:inherit; font-size:12px; font-weight:600;
+  border:1px solid var(--line-2, #e9c46a52); background:var(--bg-2, #131d33); color:var(--gold, #efc66e); opacity:.75;
+}
+.gl-mascota__mostrar:hover { opacity:1; }
+.gl-mascota__mostrar[hidden] { display:none; }
+.gl-mascota.is-oculta > :not(.gl-mascota__mostrar) { display:none; }
+
+/* ---------- Cara según el estado (STATE) ---------- */
+.gl-mascota .m-ojos, .gl-mascota .m-boca { display:none; }
+.gl-mascota[data-ojos=abiertos] .gl-mascota__figura .m-ojos--abiertos,
+.gl-mascota[data-ojos=felices] .gl-mascota__figura .m-ojos--felices,
+.gl-mascota[data-ojos=dormidos] .gl-mascota__figura .m-ojos--dormidos,
+.gl-mascota[data-boca=sonrisa] .gl-mascota__figura .m-boca--sonrisa,
+.gl-mascota[data-boca=recta] .gl-mascota__figura .m-boca--recta,
+.gl-mascota[data-boca=o] .gl-mascota__figura .m-boca--o,
+.gl-mascota__opciones .m-ojos--abiertos, .gl-mascota__opciones .m-boca--sonrisa { display:inline; }
+
+.gl-mascota__zz, .gl-mascota__alerta {
+  position:absolute; display:none; font-weight:800; pointer-events:none;
+}
+.gl-mascota__zz { top:-4px; left:6px; color:var(--muted, #b4c0cf); font-size:18px; }
+.gl-mascota__alerta {
+  top:2px; left:0; width:22px; height:22px; border-radius:50%; place-items:center;
+  background:#f59e0b; color:#0f172a; font-size:14px;
+}
+.gl-mascota[data-estado=descansando] .gl-mascota__zz { display:block; animation:gl-zz 2.4s ease-in-out infinite; }
+.gl-mascota[data-estado=atento] .gl-mascota__alerta { display:grid; }
+
+/* ---------- Animaciones suaves ---------- */
+.gl-mascota .m-cuerpo { transform-origin:60px 110px; animation:gl-flotar 3.6s ease-in-out infinite; }
+.gl-mascota .m-ojos--abiertos { transform-box:fill-box; transform-origin:center; animation:gl-parpadeo 5s infinite; }
+.gl-mascota .m-luz { animation:gl-luz 2.2s ease-in-out infinite; }
+.gl-mascota .m-brazo--d { transform-box:fill-box; transform-origin:0 0; }
+.gl-mascota .m-cola { transform-box:fill-box; transform-origin:0 100%; animation:gl-cola 3s ease-in-out infinite; }
+.gl-mascota[data-estado=saludando] .m-brazo--d { animation:gl-saludo .6s ease-in-out 4 alternate; }
+.gl-mascota[data-estado=atento] .m-cuerpo { animation:gl-atento 1.2s ease-in-out 3, gl-flotar 3.6s ease-in-out 3.6s infinite; }
+.gl-mascota[data-estado=celebrando] .m-cuerpo { animation:gl-salto .55s ease-in-out infinite alternate; }
+.gl-mascota[data-estado=animando] .m-cuerpo { animation:gl-inclinar 4s ease-in-out infinite; }
+.gl-mascota[data-estado=descansando] .m-cuerpo { animation:gl-respirar 4.5s ease-in-out infinite; opacity:.85; }
+.gl-mascota[data-estado=descansando] .m-luz { animation:none; opacity:.3; }
+.gl-mascota__opciones .m-cuerpo, .gl-mascota__opciones * { animation:none !important; }
+
+@keyframes gl-flotar { 50% { transform:translateY(-4px); } }
+@keyframes gl-parpadeo { 0%, 94%, 100% { transform:scaleY(1); } 97% { transform:scaleY(.1); } }
+@keyframes gl-luz { 50% { opacity:.45; } }
+@keyframes gl-cola { 50% { transform:rotate(-10deg); } }
+@keyframes gl-saludo { to { transform:rotate(-35deg); } }
+@keyframes gl-atento { 25% { transform:rotate(-5deg); } 75% { transform:rotate(5deg); } }
+@keyframes gl-salto { to { transform:translateY(-10px) scale(1.04); } }
+@keyframes gl-inclinar { 50% { transform:rotate(-4deg) translateY(-2px); } }
+@keyframes gl-respirar { 50% { transform:scale(1.03, .97); } }
+@keyframes gl-zz { 0% { opacity:0; transform:translate(0, 4px); } 50% { opacity:1; } 100% { opacity:0; transform:translate(-8px, -14px); } }
+@keyframes gl-globo { from { opacity:0; transform:translateY(6px) scale(.97); } }
+
+/* La bandeja «Comparar» del cliente ocupa el pie: la mascota sube por encima. */
+body:has(#tray:not([hidden])) .gl-mascota { bottom:96px; }
+
+/* Fuera del Inicio la mascota se achica para no tapar el trabajo. */
+.gl-mascota.is-compacta .gl-mascota__figura { width:56px; height:56px; }
+.gl-mascota.is-compacta .gl-mascota__menu { bottom:44px; width:24px; height:24px; font-size:14px; }
+.gl-mascota.is-compacta .gl-mascota__selector { bottom:74px; }
+
+[data-theme=light] .gl-mascota__globo, [data-theme=light] .gl-mascota__selector,
+[data-theme=light] .gl-mascota__menu, [data-theme=light] .gl-mascota__mostrar { box-shadow:0 14px 34px #0f172a26; }
+
+/* ---------- Movimiento (clase Andar de mascota.js) ---------- */
+.gl-mascota { transition:none; will-change:translate; }
+/* Los ojos miran al cursor: «translate» es independiente del parpadeo (transform). */
+.gl-mascota__figura .m-ojos--abiertos { translate:var(--mx, 0) var(--my, 0); transition:translate .15s; }
+.gl-mascota.is-caminando .m-cuerpo { animation:gl-paso .32s ease-in-out infinite alternate; }
+.gl-mascota.is-hacia-izq .gl-mascota__figura svg { scale:-1 1; }
+.gl-mascota.is-izquierda { align-items:flex-start; }
+.gl-mascota.is-izquierda .gl-mascota__globo { margin:0 0 0 40px; border-radius:16px 16px 16px 4px; }
+.gl-mascota.is-izquierda .gl-mascota__globo::after { right:auto; left:-1px; border-right:0; border-left:1px solid var(--line-2, #e9c46a52); clip-path:polygon(0 0, 100% 0, 0 100%); }
+.gl-mascota.is-izquierda .gl-mascota__menu { right:auto; left:60px; }
+.gl-mascota.is-izquierda .gl-mascota__selector { right:auto; left:0; }
+/* Mientras camina, el globo se esconde para no tapar lo que miras. */
+.gl-mascota .gl-mascota__globo { transition:opacity .2s, visibility .2s; }
+.gl-mascota.is-caminando .gl-mascota__globo { opacity:0; visibility:hidden; }
+.gl-mascota__sub { margin:12px 0 6px; font-size:12px; font-weight:700; color:var(--muted, #b4c0cf); }
+.gl-mascota__mov { display:flex; gap:6px; }
+.gl-mascota__mov button {
+  flex:1; padding:7px 4px; border-radius:9px; cursor:pointer; font:inherit; font-size:12px;
+  border:1px solid var(--line, #e9c46a2e); background:var(--bg, #0f172a); color:inherit;
+}
+.gl-mascota__mov button[aria-checked=true] { border-color:var(--gold, #efc66e); color:var(--gold, #efc66e); font-weight:700; }
+@keyframes gl-paso { from { transform:translateY(0) rotate(-3deg); } to { transform:translateY(-5px) rotate(3deg); } }
+@media (min-width: 1500px) { body.vend .gl-marca-agua { left:260px; } }
+
+@media (max-width: 900px) {
+  body.vend .gl-marca-agua { left:0; }
+  .gl-mascota { right:10px; bottom:84px; }   /* encima de la barra dorada de «Venta actual» */
+  .gl-mascota__figura { width:68px; height:68px; }
+  .gl-mascota__menu { bottom:48px; }
+  .gl-mascota__selector { bottom:84px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-mascota *, .gl-mascota { animation:none !important; transition:none !important; }
+}
+@media print { .gl-mascota, .gl-marca-agua { display:none !important; } }
+
+/* =========================================================
+   Chat de la mascota (solo cliente · js/chat-mascota.js)
+   ========================================================= */
+.gl-chat {
+  position:absolute; right:0; bottom:100px; z-index:2;
+  width:min(372px, calc(100vw - 28px)); height:min(540px, calc(100vh - 150px));
+  display:flex; flex-direction:column; overflow:hidden;
+  border-radius:18px; background:var(--bg-2, #131d33); color:var(--text, #e2e8f0);
+  border:1px solid var(--line-2, #e9c46a52); box-shadow:0 26px 60px #020617b3;
+  animation:gl-globo .22s ease-out;
+}
+.gl-chat[hidden] { display:none; }
+.gl-mascota.is-compacta .gl-chat { bottom:74px; }
+.gl-mascota.is-chateando .gl-mascota__globo { display:none; }
+
+.gl-chat__cab {
+  display:flex; align-items:center; gap:10px; padding:10px 10px 10px 12px;
+  border-bottom:1px solid var(--line, #e9c46a2e); background:linear-gradient(180deg, #efc66e14, transparent);
+}
+.gl-chat__cab > div { flex:1; min-width:0; display:grid; line-height:1.25; }
+.gl-chat__cab b { font-size:14px; }
+.gl-chat__cab small { font-size:11px; color:var(--muted, #b4c0cf); }
+.gl-chat__avatar { width:36px; height:36px; flex:none; border-radius:50%; background:var(--bg, #0f172a); border:1px solid var(--line-2, #e9c46a52); display:grid; place-items:center; }
+.gl-chat__avatar svg { width:30px; height:30px; }
+.gl-chat__avatar .m-ojos:not(.m-ojos--felices), .gl-chat__avatar .m-boca:not(.m-boca--sonrisa) { display:none; }
+.gl-chat__avatar * { animation:none !important; }
+.gl-chat__x, .gl-chat__limpiar {
+  width:30px; height:30px; flex:none; border-radius:9px; border:0; cursor:pointer;
+  background:none; color:var(--muted, #b4c0cf); font-size:20px; line-height:1;
+}
+.gl-chat__limpiar { font-size:16px; }
+.gl-chat__x:hover, .gl-chat__limpiar:hover { background:var(--bg-3, #1e293b); color:var(--text, #e2e8f0); }
+
+.gl-chat__log { flex:1; overflow-y:auto; padding:14px 12px 6px; display:flex; flex-direction:column; gap:10px; scroll-behavior:smooth; overscroll-behavior:contain; }
+.gl-chat__msg { max-width:88%; padding:9px 12px; border-radius:14px; font-size:13px; line-height:1.45; overflow-wrap:anywhere; }
+.gl-chat__msg p { margin:0; }
+.gl-chat__msg--bot { align-self:flex-start; background:var(--bg, #0f172a); border:1px solid var(--line, #e9c46a2e); border-bottom-left-radius:4px; }
+.gl-chat__msg--bot.is-error { border-color:#f59e0b; }
+.gl-chat__msg--yo { align-self:flex-end; background:var(--gold, #efc66e); color:#0f172a; font-weight:500; border-bottom-right-radius:4px; }
+
+.gl-chat__laptops { display:grid; gap:6px; margin-top:8px; }
+.gl-chat__laptop {
+  display:grid; grid-template-columns:48px 1fr auto; align-items:center; gap:8px; padding:6px 8px;
+  border-radius:10px; border:1px solid var(--line, #e9c46a2e); background:var(--bg-2, #131d33);
+  color:inherit; text-decoration:none;
+}
+.gl-chat__laptop:hover { border-color:var(--gold, #efc66e); }
+.gl-chat__laptop img, .gl-chat__sinfoto { width:48px; height:34px; object-fit:contain; border-radius:6px; background:#ffffff0d; display:grid; place-items:center; color:var(--muted, #b4c0cf); }
+.gl-chat__laptop span { display:grid; min-width:0; }
+.gl-chat__laptop b { font-size:12px; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.gl-chat__laptop small { font-size:11px; color:var(--muted, #b4c0cf); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.gl-chat__laptop strong { font-size:12.5px; color:var(--gold, #efc66e); }
+.gl-chat__enlaces { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.gl-chat__ir {
+  padding:5px 10px; border-radius:999px; font-size:12px; font-weight:600; text-decoration:none;
+  border:1px solid var(--line-2, #e9c46a52); color:var(--gold, #efc66e);
+}
+.gl-chat__ir:hover { background:#efc66e1a; }
+
+.gl-chat__escribiendo { display:flex; gap:4px; padding:12px 14px; }
+.gl-chat__escribiendo span { width:6px; height:6px; border-radius:50%; background:var(--muted, #b4c0cf); animation:gl-punto 1s ease-in-out infinite; }
+.gl-chat__escribiendo span:nth-child(2) { animation-delay:.15s; }
+.gl-chat__escribiendo span:nth-child(3) { animation-delay:.3s; }
+@keyframes gl-punto { 0%, 60%, 100% { opacity:.35; transform:translateY(0); } 30% { opacity:1; transform:translateY(-3px); } }
+
+.gl-chat__chips { display:flex; gap:6px; padding:6px 12px 8px; overflow-x:auto; scrollbar-width:thin; }
+.gl-chat__chips[hidden] { display:none; }
+.gl-chat__chips button {
+  flex:none; padding:6px 10px; border-radius:999px; cursor:pointer; font:inherit; font-size:12px;
+  border:1px solid var(--line-2, #e9c46a52); background:none; color:var(--text, #e2e8f0);
+}
+.gl-chat__chips button:hover { border-color:var(--gold, #efc66e); color:var(--gold, #efc66e); }
+
+.gl-chat__form { display:flex; gap:8px; padding:10px 12px 12px; border-top:1px solid var(--line, #e9c46a2e); }
+.gl-chat__form input {
+  flex:1; min-width:0; padding:10px 12px; border-radius:12px; font:inherit; font-size:13px;
+  border:1px solid var(--line-2, #e9c46a52); background:var(--bg, #0f172a); color:var(--text, #e2e8f0);
+}
+.gl-chat__form input:focus { outline:2px solid var(--gold, #efc66e); outline-offset:0; border-color:transparent; }
+.gl-chat__form button {
+  width:42px; flex:none; border-radius:12px; border:0; cursor:pointer;
+  background:var(--gold, #efc66e); color:#0f172a; font-size:16px; font-weight:800;
+}
+.gl-chat__form button:hover { filter:brightness(1.07); }
+.gl-chat .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+/* Reacción de la mascota a cada respuesta */
+.gl-mascota.is-respondiendo .m-cuerpo { animation:gl-salto .3s ease-in-out 2 alternate; }
+.gl-mascota.is-dudando .m-cuerpo { animation:gl-atento .9s ease-in-out 1; }
+
+[data-theme=light] .gl-chat { box-shadow:0 20px 50px #0f172a33; }
+[data-theme=light] .gl-chat__msg--yo { background:#0f172a; color:#fff; }
+[data-theme=light] .gl-chat__form button { background:#0f172a; color:#fff; }
+
+@media (max-width: 600px) {
+  .gl-chat { position:fixed; inset:auto 8px 8px 8px; width:auto; height:min(78vh, 600px); }
+}
+
+/* Respuestas de DeepSeek (ConsultaIA): etiqueta «IA» para que el cliente sepa que no es una regla fija. */
+.gl-chat__ia {
+  display:inline-block; margin-bottom:4px; padding:1px 7px; border-radius:999px;
+  font-size:10px; font-weight:700; letter-spacing:.04em;
+  background:#a78bfa26; color:#c4b5fd; border:1px solid #a78bfa55;
+}
+[data-theme=light] .gl-chat__ia { background:#ede9fe; color:#5b21b6; border-color:#c4b5fd; }
+.gl-chat__msg p { white-space:pre-line; }

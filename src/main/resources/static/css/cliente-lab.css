@@ -1,0 +1,79 @@
+.client-lab[hidden], .solo-cliente[hidden] { display:none !important; }
+.client-lab { position:relative; overflow:hidden; }
+.client-lab::before { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at 12% 5%,#d9a4411a,transparent 38%),radial-gradient(ellipse at 92% 54%,#3975d21a,transparent 35%); }
+.client-lab .container { position:relative; }
+.client-lab__heading { align-items:center; }
+.client-lab__heading h2 { margin-bottom:8px; }
+.client-lab__heading .muted { margin:0; }
+.client-lab__live,.lab-pulse { display:inline-flex; align-items:center; gap:8px; border:1px solid var(--line-2); border-radius:99px; padding:8px 12px; color:var(--muted); font-size:9px; letter-spacing:.12em; white-space:nowrap; }
+.client-lab__live i { width:7px;height:7px;border-radius:50%;background:#53d89a;box-shadow:0 0 12px #53d89a; }
+.lab-module { border:1px solid var(--line); border-radius:20px; background:linear-gradient(135deg,var(--surface),color-mix(in srgb,var(--surface) 84%,#d5a43f)); box-shadow:0 20px 60px #0c132222; overflow:hidden; }
+.mission { display:grid; grid-template-columns:minmax(250px,.75fr) minmax(0,1.35fr); margin-bottom:22px; }
+.lab-module__intro { padding:28px; }
+.lab-index { display:inline-grid;place-items:center;width:36px;height:36px;margin-bottom:20px;border-radius:10px;background:var(--gold);color:#17233f;font-weight:900;font-size:13px; }
+.lab-module .eyebrow { margin:0 0 10px;color:var(--gold);font-size:9px;letter-spacing:.16em; }
+.lab-module h3 { margin:0 0 10px;font-size:clamp(1.3rem,2.5vw,1.9rem);line-height:1.1;letter-spacing:-.04em; }
+.lab-module h3 em { color:var(--gold);font-style:normal; }
+.lab-module__intro > p:not(.eyebrow) { max-width:48ch;color:var(--muted);font-size:13px;line-height:1.65; }
+.lab-field { display:grid;gap:8px;margin-top:17px;font-size:11px;font-weight:700;color:var(--text); }
+.lab-field output { color:var(--gold);font-weight:800; }
+.lab-field select { width:100%;min-width:0;padding:12px 13px;border:1px solid var(--line-2);border-radius:9px;background:var(--bg-2);color:var(--text); }
+.lab-field input[type=range] { width:100%;accent-color:var(--gold); }
+.lab-results { padding:28px;border-left:1px solid var(--line);background:linear-gradient(130deg,#080e1c38,transparent); }
+.lab-results__head { display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px; }
+.lab-results__head h4 { margin:0;font-size:18px; }
+.lab-pulse { color:#70e7ac;border-color:#70e7ac55;font-size:8px; }
+.lab-picks { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px; }
+.lab-pick { min-width:0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg-2); }
+.lab-pick__photo { height:110px;display:grid;place-items:center;margin-bottom:10px;border-radius:10px;background:#eef1f6;overflow:hidden; }
+.lab-pick__photo .product-photo { width:100%;height:100%;padding:8px; }
+.lab-pick__rank { color:var(--gold);font-size:9px;font-weight:900;letter-spacing:.12em; }
+.lab-pick h5 { margin:5px 0;font-size:12px;line-height:1.35; }
+.lab-pick__price { color:var(--gold);font-size:15px;font-weight:900; }
+.lab-pick p { color:var(--muted);font-size:10px;line-height:1.5; }
+.lab-pick .btn { width:100%;justify-content:center;margin-top:4px; }
+.lab-disclaimer { margin:14px 0 0;color:var(--muted);font-size:10px;line-height:1.5; }
+.client-lab__grid { display:grid;grid-template-columns:1fr;gap:22px; }
+.duel,.radar-buy { padding:26px; }
+.duel-controls { display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end; }
+.duel-vs { padding:10px 2px;color:var(--gold);font-size:12px;font-weight:1000; }
+.duel-scoreboard { display:grid;gap:9px;margin-top:20px; }
+.duel-row { display:grid;grid-template-columns:1fr minmax(95px,.8fr) 1fr;align-items:center;gap:8px;font-size:10px; }
+.duel-row > span:first-child { text-align:right; }
+.duel-row > span:last-child { text-align:left; }
+.duel-row__label { text-align:center!important;color:var(--muted);font-size:9px; }
+.duel-row .winner { color:var(--gold);font-weight:900; }
+.duel-bar { height:5px;display:flex;gap:3px; }
+.duel-bar i { flex:1;border-radius:4px;background:var(--line-2); }
+.duel-bar i.on { background:var(--gold); }
+.duel-verdict { margin-top:16px;padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--text);font-size:12px;line-height:1.5; }
+.duel-verdict strong { color:var(--gold); }
+.range-labels { display:flex;justify-content:space-between;color:var(--muted);font-size:10px; }
+.radar-results { display:grid;gap:8px;margin-top:18px; }
+.radar-result { display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg-2); }
+.radar-result__rank { color:var(--gold);font-weight:900;font-size:12px; }
+.radar-result b { display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px; }
+.radar-result small { display:block;margin-top:3px;color:var(--muted);font-size:9px; }
+.radar-result strong { color:var(--gold);font-size:12px;white-space:nowrap; }
+.lab-empty { grid-column:1/-1;padding:22px;border:1px dashed var(--line-2);border-radius:12px;color:var(--muted);font-size:12px;text-align:center; }
+@media(max-width:900px) { .mission,.client-lab__grid { grid-template-columns:1fr; } .lab-results { border-left:0;border-top:1px solid var(--line); } }
+@media(max-width:600px) { .lab-module__intro,.lab-results,.duel,.radar-buy { padding:20px; } .lab-picks { grid-template-columns:1fr; } .lab-pick { display:grid;grid-template-columns:84px 1fr;column-gap:12px;align-items:center; } .lab-pick__photo { grid-row:1/5;height:78px;margin:0; } .lab-pick .btn { grid-column:1/-1; } .client-lab__live { display:none; } .duel-controls { grid-template-columns:1fr; } .duel-vs { text-align:center;padding:0; } }
+@media(prefers-reduced-motion:reduce) { .client-lab *, .client-lab *::before, .client-lab *::after { scroll-behavior:auto!important;animation:none!important;transition:none!important; } }
+
+/* Cuestionario del recomendador (módulo 01) */
+.quiz { display:grid;gap:4px; }
+.quiz .lab-field > span { display:flex;flex-wrap:wrap;gap:6px;align-items:baseline; }
+.quiz__n { display:inline-grid;place-items:center;width:18px;height:18px;margin-right:2px;border-radius:50%;background:var(--gold);color:#17233f;font-size:10px;font-weight:900; }
+.quiz__q { margin:15px 0 0;padding:0;border:0;min-width:0; }
+.quiz__q legend { padding:0;margin-bottom:8px;font-size:11px;font-weight:700;color:var(--text); }
+.quiz__chips { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px; }
+.quiz__chips label { position:relative;cursor:pointer;min-width:0; }
+.quiz__chips input { position:absolute;opacity:0;inset:0;margin:0;cursor:pointer; }
+.quiz__chips span { display:grid;gap:2px;height:100%;padding:9px 10px;border:1px solid var(--line-2);border-radius:9px;background:var(--bg-2);font-size:12px;font-weight:700;color:var(--text);transition:border-color .15s, background .15s; }
+.quiz__chips small { font-size:10px;font-weight:500;color:var(--muted);line-height:1.35; }
+.quiz__chips input:checked + span { border-color:var(--gold);background:color-mix(in srgb, var(--gold) 12%, var(--bg-2)); }
+.quiz__chips input:focus-visible + span { outline:2px solid var(--gold);outline-offset:2px; }
+.lab-pick__why { margin:6px 0 4px;padding-left:15px;color:var(--text);font-size:10.5px;line-height:1.5; }
+.lab-pick__why li + li { margin-top:3px; }
+.lab-pick__warn { color:var(--muted);font-size:10px; }
+.lab-pick__fit { display:inline-block;margin-top:3px;padding:2px 7px;border-radius:99px;background:color-mix(in srgb, var(--gold) 14%, transparent);color:var(--gold);font-size:10px;font-weight:800; }

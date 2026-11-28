@@ -1,0 +1,108 @@
+/* =====================================================================
+   Black Friday: banner con cuenta regresiva, insignia y precio tachado.
+   Sin marcas ni logos de fabricantes. El banner es azul marino en los dos
+   temas (igual que la cabecera) para que el dorado tenga contraste.
+   ===================================================================== */
+.bf-banner {
+  --bf-marino:#0b1324; --bf-marino-2:#14203a; --bf-marfil:#f8f1e0; --bf-oro:#efc66e; --bf-oro-2:#ffe2a0;
+  position:relative; overflow:hidden; display:grid; grid-template-columns:auto 1fr auto auto; align-items:center; gap:28px;
+  margin:28px 0; padding:22px 28px; border-radius:16px; color:var(--bf-marfil);
+  background:
+    radial-gradient(ellipse 50% 120% at 100% 0%, #efc66e24, transparent 70%),
+    linear-gradient(115deg, var(--bf-marino) 0%, var(--bf-marino-2) 100%);
+  border:1px solid #efc66e59; box-shadow:0 18px 44px #0b13243d;
+}
+.bf-banner[hidden] { display:none; }
+/* Hilo dorado arriba, como el de la cabecera. */
+.bf-banner::before { content:""; position:absolute; inset:0 0 auto; height:2px; background:linear-gradient(90deg, transparent, var(--bf-oro) 30%, var(--bf-oro-2) 50%, var(--bf-oro) 70%, transparent); }
+.bf-banner--catalogo { margin:0 0 18px; }
+
+.bf-banner__marca { display:grid; line-height:.86; font:700 2.6rem/0.86 var(--font-display, "Rajdhani", sans-serif); letter-spacing:.04em; }
+.bf-banner__marca span:first-child { color:transparent; -webkit-text-stroke:1.4px var(--bf-oro); }
+.bf-banner__marca span:last-child { background:linear-gradient(120deg, #ffe3a4, #d4a24c); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+.bf-banner__eyebrow { margin:0 0 4px; font-size:.7rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--bf-oro); }
+.bf-banner__texto h2 { margin:0; font-size:1.55rem; color:var(--bf-marfil); }
+.bf-banner__texto h2 b { color:var(--bf-oro-2); }
+.bf-banner__sub { margin:6px 0 0; font-size:.86rem; color:#cbd5e1; }
+
+.bf-banner__reloj { text-align:center; }
+.bf-banner__reloj-titulo { display:block; margin-bottom:6px; font-size:.68rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#cbd5e1; }
+.bf-banner__cifras { display:flex; gap:8px; }
+.bf-banner__cifras span { display:grid; min-width:56px; padding:8px 6px 6px; border-radius:10px; background:#ffffff0d; border:1px solid #efc66e40; }
+.bf-banner__cifras b { font:700 1.7rem/1 var(--font-display, "Rajdhani", sans-serif); color:var(--bf-oro-2); font-variant-numeric:tabular-nums; }
+.bf-banner__cifras small { margin-top:3px; font-size:.62rem; letter-spacing:.06em; text-transform:uppercase; color:#cbd5e1; }
+.bf-banner__cta { white-space:nowrap; }
+.bf-banner:not(.is-activa) { grid-template-columns:auto 1fr auto; }
+
+/* ---------- Tarjetas ---------- */
+.card__tags .card__tag.card__tag--bf, .card__tag--bf {
+  background:linear-gradient(120deg, #ffe3a4, #d4a24c) !important; color:#0b1324 !important; border:0 !important; font-weight:800;
+}
+/* Con la insignia hay hasta 4 etiquetas: que bajen de fila sin tapar el botón «Comparar» (+). */
+.card__tags { right:58px; }
+.price--bf { color:var(--precio, #f5c86a); }
+.price--bf .price__label { color:var(--gold, #efc66e); }
+.price__antes { display:inline-block; margin-right:.4rem; font-size:.62em; font-weight:500; color:var(--muted); text-decoration-thickness:1.5px; }
+.bf-quedan { display:block; font-size:.74rem; font-weight:600; color:#f59e0b; }
+[data-theme="light"] .bf-quedan { color:#9a5b00; }
+
+/* Filtro rápido «Black Friday» */
+.qf.qf--bf { border-color:#efc66e80; color:var(--gold); font-weight:700; }
+.qf.qf--bf[aria-pressed="true"] { background:linear-gradient(120deg, #ffe3a4, #d4a24c); color:#0b1324; border-color:transparent; }
+
+/* ---------- Carrito y pedido ---------- */
+.bf-linea { display:inline-block; margin:2px 0; padding:2px 8px; border-radius:6px; font-size:.72rem; font-weight:800; letter-spacing:.04em; background:linear-gradient(120deg, #ffe3a4, #d4a24c); color:#0b1324; }
+.bf-ahorro { color:var(--gold); font-weight:700; }
+s.bf-tachado { color:var(--muted); font-weight:400; margin-right:.35rem; }
+
+@media (max-width:960px) {
+  .bf-banner, .bf-banner:not(.is-activa) { grid-template-columns:1fr; gap:14px; text-align:left; padding:20px 18px; }
+  .bf-banner__marca { display:flex; gap:.4rem; font-size:2rem; }
+  .bf-banner__reloj { text-align:left; }
+  .bf-banner__cta { justify-self:start; }
+}
+@media (max-width:420px) {
+  .bf-banner__cifras span { min-width:0; flex:1; }
+  .bf-banner__cifras b { font-size:1.4rem; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .bf-banner.is-activa::before { background-size:200% 100%; animation:bf-brillo 6s linear infinite; }
+  @keyframes bf-brillo { from { background-position:100% 0; } to { background-position:-100% 0; } }
+}
+
+/* ---------- Administración de campañas (#/campanas) ---------- */
+.camp { padding-top:32px; padding-bottom:48px; }
+.camp__form { max-width:640px; margin:0 0 20px; }
+.camp__lista { display:grid; gap:20px; }
+.camp__item { border-left:4px solid var(--line-2); }
+.camp__item--activa { border-left-color:#22c55e; }
+.camp__item--programada { border-left-color:var(--gold); }
+.camp__cabecera { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:flex-start; margin-bottom:14px; }
+.camp__cabecera h2 { margin:6px 0 2px; }
+.camp__estado { display:inline-block; padding:3px 10px; border-radius:999px; font-size:.72rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; background:var(--gold-soft); color:var(--gold); border:1px solid var(--line-2); }
+.camp__item--activa .camp__estado { background:#22c55e1f; color:#4ade80; border-color:#22c55e66; }
+[data-theme="light"] .camp__item--activa .camp__estado { color:#166534; }
+.camp__item--finalizada .camp__estado, .camp__item--pausada .camp__estado { background:transparent; color:var(--muted); border-color:var(--line); }
+.camp__reglas { width:100%; border-collapse:collapse; margin:4px 0 16px; }
+.camp__reglas th, .camp__reglas td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:middle; }
+.camp__reglas th { font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+.camp__reglas b { color:var(--gold); }
+.camp__regla { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)) auto; gap:12px; align-items:end; padding-top:12px; border-top:1px dashed var(--line-2); }
+.camp__regla h3 { grid-column:1 / -1; margin:0; font-size:1.05rem; }
+.camp__regla label { display:grid; gap:4px; font-size:.82rem; }
+.camp__ayuda { margin:12px 0 0; font-size:.8rem; }
+@media (max-width:900px) {
+  .camp__regla { grid-template-columns:1fr 1fr; }
+  .camp__reglas thead { display:none; }
+  .camp__reglas tr { display:grid; grid-template-columns:1fr auto; gap:2px 12px; padding:8px 0; border-bottom:1px solid var(--line); }
+  .camp__reglas td { border:0; padding:2px 0; }
+}
+
+/* ---------- Nueva venta del vendedor ---------- */
+.vend-prod .bf-linea, .vend-elegidos__info .bf-linea { justify-self:start; align-self:start; width:max-content; }
+.vend-prod__pie strong .bf-tachado { display:block; font-size:.72em; line-height:1.1; }
+.vend-prod__pie { flex-wrap:wrap; align-items:flex-end; }
+.camp.shop h1 { margin:6px 0 10px; }
+.camp__regla label { margin:0; }
+.camp .shop-check { display:flex; align-items:center; gap:10px; }

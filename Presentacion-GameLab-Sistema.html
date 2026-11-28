@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b10">
+  <title>GameLab · Presentación del sistema</title>
+  <style>
+    :root{--bg:#090b10;--panel:#141a22;--panel2:#1b222c;--line:#ffffff20;--text:#f4f0e8;--muted:#b8b9bb;--gold:#efc66e;--gold2:#ffe3a4;--blue:#91bfd5;--green:#a4d4ae;--sans:Inter,"Segoe UI",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+    *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--sans)}body{overflow:hidden;background-image:radial-gradient(ellipse at 8% 30%,#b5832422,transparent 37%),radial-gradient(ellipse at 95% 85%,#9e70201b,transparent 36%),radial-gradient(circle at 20px 40px,#f3d99970 0 .8px,transparent 1.5px),radial-gradient(circle at 140px 150px,#f3d99955 0 .7px,transparent 1.5px);background-size:auto,auto,223px 197px,317px 251px}
+    button{font:inherit;color:inherit}.top{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,56px);border-bottom:1px solid var(--line);background:#090b10df}.brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:18px;letter-spacing:-.05em}.brand svg{width:25px;color:var(--gold)}.brand strong{color:var(--gold)}.labeltop{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}.controls{display:flex;align-items:center;gap:7px}.btn{border:1px solid var(--line);background:var(--panel);padding:8px 11px;border-radius:8px;cursor:pointer;color:var(--muted);font-size:12px}.btn:hover{border-color:#efc66e80;color:var(--gold)}.counter{font:12px var(--mono);color:var(--muted);min-width:55px;text-align:center}.bar{height:3px;background:#ffffff10}.bar span{height:100%;display:block;width:0;background:linear-gradient(90deg,#bb8732,var(--gold2));transition:width .25s}
+    .stage{height:calc(100dvh - 88px);display:grid;place-items:center;padding:16px clamp(10px,3vw,42px)}.slide{display:none;position:relative;width:min(1280px,100%);aspect-ratio:16/9;max-height:100%;overflow:hidden;border:1px solid #d7b77445;border-radius:18px;background:linear-gradient(145deg,#171c23f2,#0e1219fa);box-shadow:0 28px 100px #0008;padding:clamp(28px,5vw,64px)}.slide.active{display:flex;flex-direction:column;animation:enter .25s ease}.slide:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;background:linear-gradient(130deg,transparent 0 69%,#d6aa5810 69.1%,transparent 69.3%),radial-gradient(ellipse at 0 100%,#d09a3520,transparent 35%)}.slide>*{position:relative}.kicker{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:var(--gold);display:flex;align-items:center;gap:10px}.kicker:before{content:"";width:25px;height:2px;background:linear-gradient(90deg,var(--gold2),#bb8732)}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(44px,7.2vw,88px);line-height:.98;letter-spacing:-.075em;margin:23px 0 18px;max-width:850px}h1 em{font-style:normal;color:var(--gold)}h2{font-size:clamp(31px,4vw,50px);line-height:1.05;letter-spacing:-.06em;margin:12px 0 15px}h3{font-size:18px;margin:0 0 8px}.lead{font-size:clamp(17px,2vw,22px);line-height:1.55;color:#d2cec6;max-width:760px}.sub{font-size:16px;line-height:1.65;color:var(--muted);max-width:800px}.gold{color:var(--gold)}.muted{color:var(--muted);line-height:1.65}.cover{justify-content:center}.orbit{position:absolute;right:7%;top:15%;width:min(34vw,390px);aspect-ratio:1;border:1px solid #d7b77435;border-radius:50%;box-shadow:inset 0 0 65px #d7b77410,0 0 90px #bd892312}.orbit:before,.orbit:after{content:"";position:absolute;inset:14%;border:1px solid #d7b77428;border-radius:50%}.orbit:after{inset:30%;background:radial-gradient(circle at 35% 30%,#efc66e42,transparent 65%)}.spec{position:absolute;right:10%;bottom:21%;padding:10px 15px;border:1px solid #efc66e55;border-radius:99px;color:var(--gold);background:#12171edb;font:11px var(--mono)}.grid{display:grid;gap:13px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#ffffff09,#ffffff03);padding:18px}.card p:last-child{margin-bottom:0}.icon{font-size:23px;margin-bottom:11px}.card strong{color:var(--gold)}.tag{display:inline-block;border:1px solid #efc66e40;border-radius:99px;padding:5px 9px;color:var(--gold);font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:9px}.flow{display:flex;align-items:stretch;gap:8px;margin:24px 0}.node{flex:1;min-width:110px;padding:17px 12px;border:1px solid #efc66e55;border-radius:12px;background:#efc66e0d;text-align:center;line-height:1.5}.node b{display:block;color:var(--gold);margin-bottom:5px}.arrow{align-self:center;color:var(--gold);font-size:22px}.steps{display:grid;gap:10px}.step{display:flex;align-items:flex-start;gap:12px;color:#d0ceca;line-height:1.55}.num{flex:none;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#efc66e20;color:var(--gold);font:12px var(--mono)}.note{margin-top:auto;padding-top:15px;border-top:1px solid var(--line);font-size:12px;color:#92949a}.foot{height:27px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,56px);color:#777;font:10px var(--mono)}.slideNo{position:absolute;right:30px;bottom:20px;color:#777;font:11px var(--mono)}
+    @keyframes enter{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:none}}@media(max-width:760px){body{overflow:auto}.top{height:auto;min-height:56px;flex-wrap:wrap;gap:8px;padding-block:10px}.labeltop{display:none}.stage{height:auto;min-height:calc(100dvh - 70px)}.slide{aspect-ratio:auto;min-height:calc(100dvh - 100px);overflow:auto;padding:28px 22px 48px}.two,.three,.four{grid-template-columns:1fr}.flow{flex-direction:column}.arrow{transform:rotate(90deg);align-self:center}.orbit{opacity:.3;width:65vw;right:-5%}.spec{right:5%;bottom:12%}.foot{display:none}}
+    @media print{html,body{height:auto;overflow:visible;background:#090b10!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.top,.bar,.foot{display:none!important}.stage{display:block;height:auto;padding:0}.slide,.slide.active{display:flex!important;width:100%;height:100vh;max-width:none;aspect-ratio:16/9;border-radius:0;box-shadow:none;page-break-after:always;break-after:page}.slide:last-child{page-break-after:auto;break-after:auto}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 16 4l12 18h-6l-6-10-6 10zM9 28h14l-2-4H11z" fill="currentColor"/></svg><span>Game<strong>Lab</strong></span></div>
+    <div class="labeltop">Presentación del sistema</div>
+    <nav class="controls" aria-label="Controles"><button class="btn" id="prev" aria-label="Anterior">←</button><span class="counter" id="counter">01 / 07</span><button class="btn" id="next" aria-label="Siguiente">→</button><button class="btn" id="full">⛶</button><button class="btn" onclick="window.print()">Imprimir / PDF</button></nav>
+  </header>
+  <div class="bar"><span id="progress"></span></div>
+  <main class="stage" id="stage">
+    <section class="slide cover active">
+      <div class="orbit"></div><span class="spec">COMPARA · ELIGE · COMPRA</span>
+      <div class="kicker">Sistema web · GameLab</div>
+      <h1>Encuentra tu<br><em>próxima laptop.</em></h1>
+      <p class="lead">Un sistema para explorar, comparar y comprar laptops gaming desde un solo lugar.</p>
+      <p class="sub">El público encuentra equipos con información clara; el administrador mantiene el catálogo y los datos de clientes.</p>
+      <div class="note">Presentación general del proyecto</div><span class="slideNo"></span>
+    </section>
+    <section class="slide">
+      <div class="kicker">01 · Propósito</div><h2>¿Qué problema resuelve?</h2>
+      <p class="sub">Elegir una laptop puede ser complicado: hay muchas marcas y especificaciones difíciles de comparar. GameLab reúne la información principal y ayuda a tomar una decisión con más claridad.</p>
+      <div class="grid three" style="margin-top:18px;flex:1">
+        <article class="card"><div class="icon">🔎</div><h3>Explorar</h3><p class="muted">Revisar modelos de distintas marcas en un catálogo organizado.</p></article>
+        <article class="card"><div class="icon">⚖️</div><h3>Comparar</h3><p class="muted">Poner equipos lado a lado y contrastar características importantes.</p></article>
+        <article class="card"><div class="icon">🛒</div><h3>Comprar</h3><p class="muted">Agregar equipos al carrito y registrar un pedido de demostración.</p></article>
+      </div><div class="note">El sistema está pensado para el público que busca una laptop y para el administrador que gestiona la tienda.</div><span class="slideNo"></span>
+    </section>
+    <section class="slide">
+      <div class="kicker">02 · Funciones para clientes</div><h2>Una experiencia para elegir mejor.</h2>
+      <div class="grid two" style="margin-top:12px;flex:1">
+        <article class="card"><span class="tag">Catálogo</span><h3>Encuentra modelos</h3><p class="muted">Busca y filtra laptops por marca, precio y características. Cada ficha resume procesador, tarjeta gráfica, memoria, pantalla y otros datos.</p></article>
+        <article class="card"><span class="tag">Comparación</span><h3>Evalúa alternativas</h3><p class="muted">Selecciona varios equipos y revisa sus especificaciones en conjunto para identificar cuál encaja mejor con tus prioridades.</p></article>
+        <article class="card"><span class="tag">Cuenta</span><h3>Guarda tus datos</h3><p class="muted">El cliente puede registrar información de contacto, preferencias de avisos y una ubicación opcional para facilitar futuras gestiones.</p></article>
+        <article class="card"><span class="tag">Tienda</span><h3>Arma un pedido</h3><p class="muted">Añade laptops al carrito, indica datos de entrega y selecciona un método de pago de prueba.</p></article>
+      </div><div class="note">Los pagos y envíos del proyecto son de demostración; no procesan cobros ni entregas reales.</div><span class="slideNo"></span>
+    </section>
+    <section class="slide">
+      <div class="kicker">03 · Administración</div><h2>Herramientas para mantener GameLab.</h2>
+      <p class="sub">El administrador accede con una cuenta de rol administrativo. La página habilita tareas de mantenimiento que no se muestran al público general.</p>
+      <div class="grid three" style="margin-top:17px;flex:1">
+        <article class="card"><div class="icon">💻</div><h3>Catálogo</h3><p class="muted">Agregar, editar y retirar laptops con sus especificaciones.</p></article>
+        <article class="card"><div class="icon">👥</div><h3>Clientes</h3><p class="muted">Registrar y administrar fichas de clientes con datos de contacto.</p></article>
+        <article class="card"><div class="icon">📊</div><h3>Gestión</h3><p class="muted">Consultar información operativa y generar reportes del sistema.</p></article>
+      </div><div class="note">El acceso se controla en el servidor según la sesión y el rol de la cuenta.</div><span class="slideNo"></span>
+    </section>
+    <section class="slide">
+      <div class="kicker">04 · Cómo funciona una consulta</div><h2>Del catálogo a la pantalla.</h2>
+      <div class="flow">
+        <div class="node"><b>1 · Navegador</b>El cliente busca o elige filtros.</div><div class="arrow">→</div>
+        <div class="node"><b>2 · Servidor Java</b>Recibe la solicitud y valida los datos.</div><div class="arrow">→</div>
+        <div class="node"><b>3 · MySQL</b>Consulta las laptops guardadas.</div><div class="arrow">→</div>
+        <div class="node"><b>4 · Página</b>Recibe resultados y actualiza la vista.</div>
+      </div>
+      <p class="sub">La página y el servidor se comunican mediante una API. El servidor obtiene la información de MySQL y devuelve resultados para que el navegador los muestre.</p>
+      <div class="note">Tecnologías principales: HTML, CSS y JavaScript en la interfaz; Java en el servidor; MySQL para persistir la información.</div><span class="slideNo"></span>
+    </section>
+    <section class="slide">
+      <div class="kicker">05 · Cómo se guardan los datos</div><h2>Los cambios quedan en MySQL.</h2>
+      <div class="steps" style="margin-top:15px;max-width:850px">
+        <div class="step"><span class="num">1</span><span>El usuario completa un formulario o realiza una acción, como guardar un cliente o crear un pedido.</span></div>
+        <div class="step"><span class="num">2</span><span>La interfaz envía los datos al servidor por una ruta de la API.</span></div>
+        <div class="step"><span class="num">3</span><span>Java valida la solicitud y ejecuta la operación SQL correspondiente en MySQL.</span></div>
+        <div class="step"><span class="num">4</span><span>Al volver a consultar, el servidor lee el registro guardado y lo entrega a la página.</span></div>
+      </div>
+      <div class="grid three" style="margin-top:20px">
+        <article class="card"><span class="tag">Catálogo</span><p class="muted">Tabla <strong>laptops</strong></p></article>
+        <article class="card"><span class="tag">Personas</span><p class="muted">Tablas <strong>usuarios</strong> y <strong>clientes</strong></p></article>
+        <article class="card"><span class="tag">Compras</span><p class="muted">Tablas <strong>tienda_pedidos</strong> y <strong>tienda_lineas</strong></p></article>
+      </div><div class="note">Al cerrar y volver a abrir la página, la aplicación puede consultar nuevamente los datos persistidos en la base.</div><span class="slideNo"></span>
+    </section>
+    <section class="slide cover">
+      <div class="orbit"></div><div class="kicker">GameLab</div><h1>Decide con datos.<br><em>Compra con confianza.</em></h1>
+      <p class="lead">Explora el catálogo, compara equipos y encuentra la laptop que se ajusta a ti.</p>
+      <div class="grid three" style="max-width:800px;margin-top:16px">
+        <article class="card"><h3>Explora</h3><p class="muted">Descubre modelos y marcas.</p></article>
+        <article class="card"><h3>Compara</h3><p class="muted">Revisa diferencias clave.</p></article>
+        <article class="card"><h3>Elige</h3><p class="muted">Avanza hacia tu compra.</p></article>
+      </div><div class="note">Gracias</div><span class="slideNo"></span>
+    </section>
+  </main>
+  <footer class="foot"><span>GameLab · Sistema de comparación y tienda</span><span>← → para navegar · Imprimir / PDF para guardar</span></footer>
+  <script>
+    const slides=[...document.querySelectorAll('.slide')],counter=document.getElementById('counter'),progress=document.getElementById('progress');let index=0;
+    function show(n){index=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,i)=>s.classList.toggle('active',i===index));counter.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');progress.style.width=((index+1)/slides.length*100)+'%';slides[index].querySelector('.slideNo').textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');history.replaceState(null,'','#'+(index+1))}
+    document.getElementById('prev').onclick=()=>show(index-1);document.getElementById('next').onclick=()=>show(index+1);document.getElementById('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();document.addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();show(index+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(index-1)}});if(location.hash)show((parseInt(location.hash.slice(1),10)||1)-1);else show(0);
+  </script>
+</body>
+</html>

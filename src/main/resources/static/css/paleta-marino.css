@@ -1,0 +1,400 @@
+/* ============================================================
+   GameLab · Dorado sobre azul marino, con fondo espacial (2026-11-07)
+   Se carga la ÚLTIMA en todas las páginas y manda sobre las anteriores.
+   - Fondo azul marino #0f172a con estrellas y una nebulosa suave.
+   - Tarjetas #1e293b / #334155 con borde dorado tenue.
+   - Dorado como acento principal: botones, bordes, pestaña activa, precios.
+   - Cian (#22d3ee) solo como detalle: foco del teclado y puntos de "en vivo".
+   - Texto #e2e8f0; texto secundario más claro que el gris original.
+   ============================================================ */
+:root,
+.topbar, .subnav, .brand-bar, .footer, .login-page {
+  --bg:#0f172a; --bg-2:#131d33; --bg-3:#1e293b; --surface:#1e293b; --surface-2:#334155;
+  --line:#e9c46a2e; --line-2:#e9c46a52; --text:#e2e8f0; --muted:#b4c0cf;
+  --gold:#efc66e; --gold-2:#ffe2a0; --gold-3:#c59645; --gold-soft:#efc66e16;
+  --gold-grad:linear-gradient(120deg,#ffe3a4,#d4a24c);
+  --cian:#22d3ee; --precio:#f5c86a; --precio-2:#d9a441;
+  --glow-gold:0 0 0 1px #f5c86a55, 0 14px 40px #f5c86a1f;
+  --space-base:#0f172a;
+  --space-haze:rgba(233,186,92,.13); --space-haze-soft:rgba(56,104,214,.16);
+  --space-star:rgba(255,236,196,.85);
+}
+[data-theme="light"] {
+  --bg:#f1f5f9; --bg-2:#ffffff; --bg-3:#e2e8f0; --surface:#ffffff; --surface-2:#eef2f7;
+  --line:#d9c79a; --line-2:#c2a564; --text:#0f172a; --muted:#475569;
+  --gold:#8a6114; --gold-2:#6f4d0f; --gold-3:#a87a24; --gold-soft:#b8862b14;
+  --gold-grad:linear-gradient(120deg,#f3d58f,#c8973f);
+  --precio:#8a6114; --precio-2:#6f4d0f;
+  --space-base:#f1f5f9; --space-haze:rgba(200,151,63,.14); --space-haze-soft:rgba(56,104,214,.08); --space-star:rgba(138,97,20,.35);
+}
+/* La barra superior y la portada siguen oscuras también en modo claro (también la cabecera de tienda y vendedor). */
+[data-theme="light"] .topbar, [data-theme="light"] .subnav, [data-theme="light"] .brand-bar, [data-theme="light"] .footer, [data-theme="light"] .shop-header {
+  --bg:#0f172a; --surface:#1e293b; --surface-2:#334155; --text:#e2e8f0; --muted:#b4c0cf;
+  --line:#e9c46a2e; --line-2:#e9c46a52; --gold:#efc66e; --gold-2:#ffe2a0; --gold-3:#c59645;
+}
+
+/* ---------- Fondo espacial: nebulosa dorada y azul + dos capas de estrellas ---------- */
+body, [data-theme="light"] body, body.shop, body.login-page {
+  background-color:var(--space-base);
+  background-image:
+    radial-gradient(ellipse 60% 45% at 88% 8%, var(--space-haze), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 6% 78%, var(--space-haze-soft), transparent 72%),
+    radial-gradient(ellipse 40% 30% at 55% 45%, rgba(99,102,241,.06), transparent 70%);
+  background-attachment:fixed;
+}
+body::before {
+  background-image:
+    radial-gradient(circle at 25px 47px, var(--space-star) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 120px 150px, var(--space-star) 0 .7px, transparent 1.3px),
+    radial-gradient(circle at 76px 25px, rgba(165,243,252,.6) 0 .7px, transparent 1.4px),
+    radial-gradient(circle at 200px 90px, var(--space-star) 0 1.3px, transparent 2.2px);
+  background-size:277px 233px, 193px 307px, 419px 367px, 613px 541px;
+  opacity:.75;
+}
+body::after { border-color:#efc66e1f; background:radial-gradient(circle at 32% 25%, #efc66e10, transparent 58%); }
+[data-theme="light"] body::before { opacity:.45; }
+.hero {
+  background-color:#0b1224;
+  background-image:
+    radial-gradient(ellipse at 82% 42%, #d4a24c2e, transparent 52%),
+    radial-gradient(ellipse at 10% 90%, #3868d622, transparent 55%),
+    radial-gradient(circle at 23px 47px, #ffeccc88 0 .8px, transparent 1.4px);
+  background-size:auto, auto, 211px 187px;
+}
+
+/* ---------- Recuadros: superficie azul pizarra con borde dorado ---------- */
+.card, .filters, .empresa__panel, .dash__card, .dash-kpi, .dash__tabla, .shop-panel, .shop-product, .shop-row,
+.lab-module, .score, .slot, .cmp, .modal__panel, .avisos-dialog, .faq details, .card-info, .lab-pick, .login {
+  border-color:var(--line-2);
+}
+.card { background:linear-gradient(160deg, #efc66e0d, transparent 45%), var(--surface); }
+.card:hover, .lab-pick:hover { border-color:#efc66e99; box-shadow:0 16px 40px #00000040, 0 0 0 1px #efc66e33; }
+[data-theme="light"] .card { background:var(--surface); }
+.card__media, .lab-pick__photo { background:linear-gradient(160deg, #e9eef6, #d5dde8); }
+
+/* Botón principal dorado con texto oscuro. */
+.btn--primary { background:var(--gold-grad); color:#1d1606; }
+.btn--primary:hover { box-shadow:0 8px 28px #efc66e33; }
+/* Un <a> con aspecto de botón dorado heredaba el color de enlace: dorado sobre dorado (2026-11-11). */
+a.btn--primary, a.btn--primary:hover, a.btn--primary:visited { color:#1d1606; }
+/* El enlace «Saltar al contenido» usa el dorado claro fijo: en tema claro --gold es oscuro y no se leía. */
+.skip-link, .shop .skip-link { background:#efc66e; color:#0f172a; }
+.btn--ghost, .btn--outline { border-color:var(--line-2); }
+.btn--ghost:hover, .btn--outline:hover { border-color:var(--gold); color:var(--gold-2); }
+[data-theme="light"] .btn--ghost:hover { color:var(--gold); }
+
+/* Cian solo como detalle. */
+.btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline-color:var(--cian); }
+.client-lab__live i, .lab-pulse::before { background:var(--cian); box-shadow:0 0 10px var(--cian); }
+
+/* Precios y "mejor opción" en el dorado más luminoso. */
+.price, .lab-pick__price, .shop-price, .shop-total, .hero__product-caption > span, .cmp td.best, .lab-pick__rank { color:var(--precio); }
+.price small, .lab-pick__price small { color:var(--muted); }
+.score.is-best { border-color:var(--precio); box-shadow:var(--glow-gold); }
+
+/* Texto secundario legible. */
+.muted, .lead { color:var(--muted); }
+.cmp td:not(:first-child) { color:var(--text); }
+
+/* ============================================================
+   Ritmo de secciones: cada franja tiene su propio tono para que
+   no todo se vea igual que el banner principal.
+   Barra superior (la más oscura) → menú (pizarra) → banner (nebulosa)
+   → marcas (franja dorada cálida) → secciones alternas.
+   ============================================================ */
+/* 1. Barra superior: casi negra azulada, translúcida, con hilo dorado abajo. */
+.topbar, [data-theme=light] .topbar {
+  background:#070c18e8; backdrop-filter:blur(18px) saturate(1.2);
+  border-bottom:0; box-shadow:0 1px 0 #00000066;
+  position:sticky;
+}
+.topbar::before {
+  content:""; position:absolute; left:0; right:0; bottom:-1px; height:1px; pointer-events:none;
+  background:linear-gradient(90deg, transparent, #efc66e99 25%, #ffe2a0 50%, #efc66e99 75%, transparent);
+}
+.topbar .search { background:#ffffff08; border-color:#efc66e33; }
+.topbar .search:focus-within { border-color:#efc66e99; background:#ffffff0d; }
+
+/* 2. Menú de secciones: pizarra más clara que la barra, pestaña activa dorada. */
+.subnav, [data-theme=light] .subnav {
+  background:linear-gradient(180deg, #1c2945, #16213a); border-bottom:1px solid #efc66e26;
+  box-shadow:0 10px 30px #04081455;
+}
+.subnav__title { color:#efc66e; }
+.subnav__links a { color:#c3cddb; }
+.subnav__links a:hover { color:#ffe2a0; background:#efc66e0d; }
+.subnav__links a.active { color:#ffe2a0; background:linear-gradient(0deg, #efc66e26, transparent 80%); box-shadow:inset 0 -2px #efc66e; }
+
+/* 3. Franja de marcas: cálida (dorado muy tenue sobre azul) para separar el banner del resto. */
+.brand-bar {
+  position:relative;
+  background:
+    linear-gradient(90deg, #efc66e14, #efc66e05 40%, #3868d614 100%),
+    linear-gradient(180deg, #1b2743, #141f37);
+  border-block:1px solid #efc66e33;
+  box-shadow:inset 0 1px 0 #ffffff0a, 0 -18px 40px #0000004d;
+}
+.brand-bar p { color:#efc66e; font-weight:800; }
+.brand-link { color:#d5dde8; border-radius:10px; }
+.brand-link span { margin-left:6px; padding:2px 7px; border-radius:99px; background:#ffffff0d; color:#b4c0cf; font-size:11px; letter-spacing:0; vertical-align:middle; }
+.brand-link:hover, .brand-link:focus-visible {
+  color:#ffe2a0; background:#efc66e14; border-color:#efc66e59;
+}
+.brand-link:hover span, .brand-link:focus-visible span { background:#efc66e2e; color:#ffe2a0; }
+
+/* 4. Secciones del Inicio en tonos alternos (sin tapar las estrellas). */
+[data-view=inicio] > div.section {
+  background:linear-gradient(180deg, transparent, #1a2641a6 12%, #1a2641a6 88%, transparent);
+  border-block:1px solid #efc66e12;
+}
+[data-view=inicio] > .client-lab {
+  background:radial-gradient(ellipse 70% 60% at 50% 0%, #3868d61f, transparent 70%);
+}
+[data-theme=light] [data-view=inicio] > div.section { background:linear-gradient(180deg, transparent, #e2e8f0 12%, #e2e8f0 88%, transparent); }
+[data-theme=light] [data-view=inicio] > .client-lab { background:none; }
+
+/* 5. Pie de página: el tono más profundo, con hilo dorado arriba. */
+.footer, [data-theme=light] .footer { background:#070c18; border-top:1px solid #efc66e33; }
+
+/* 6. Barra de comparación inferior: vidrio oscuro para no competir con las tarjetas. */
+.tray { background:#0b1224eb; backdrop-filter:blur(14px); border-top:1px solid #efc66e66; }
+.brand-strip { scrollbar-width:thin; scrollbar-color:#efc66e55 transparent; }
+.brand-link { padding:12px 11px; }
+@media (min-width:769px) { .brand-strip { flex-wrap:wrap; overflow:visible; row-gap:4px; } }
+
+/* ============================================================
+   Cielo espacial arriba + tono claro marfil (2026-11-07, 3.ª vuelta)
+   - La barra superior y el menú comparten el mismo cielo: nebulosa dorada
+     a la derecha, azul/violeta a la izquierda y estrellas. Con
+     background-attachment:fixed las dos franjas se ven como un solo cielo.
+   - Marfil (#f5ecd7) como color claro: franja de marcas y banda de Destacados,
+     con texto azul marino y detalles dorados oscuros.
+   ============================================================ */
+:root { --marfil:#f5ecd7; --marfil-2:#ebdfc2; --marino:#0f172a; --oro-oscuro:#8a6114; }
+.topbar, .subnav, [data-theme=light] .topbar, [data-theme=light] .subnav {
+  background-color:#0a1122;
+  background-image:
+    radial-gradient(circle at 18px 22px, #fff6dccc 0 .9px, transparent 1.5px),
+    radial-gradient(circle at 90px 60px, #ffffffaa 0 .6px, transparent 1.2px),
+    radial-gradient(circle at 150px 14px, #a5f3fc99 0 .7px, transparent 1.3px),
+    radial-gradient(circle at 240px 70px, #ffe8b0dd 0 1.2px, transparent 2px),
+    radial-gradient(ellipse 38% 140% at 82% 0%, #e0a94a4d, transparent 70%),
+    radial-gradient(ellipse 30% 160% at 55% 100%, #8b5cf633, transparent 70%),
+    radial-gradient(ellipse 40% 160% at 8% 30%, #2f5fd447, transparent 70%),
+    linear-gradient(180deg, #0a1122, #121c36);
+  background-size:173px 97px, 211px 113px, 307px 89px, 389px 131px, 100% 100vh, 100% 100vh, 100% 100vh, 100% 100vh;
+  background-attachment:fixed;
+}
+.subnav { border-bottom:1px solid #efc66e40; }
+.topbar::before { opacity:.55; }
+
+/* Franja de marcas en marfil */
+.brand-bar {
+  background:linear-gradient(100deg, var(--marfil), #fbf5e6 50%, var(--marfil-2));
+  border-block:1px solid #d9b46a;
+  box-shadow:0 -18px 40px #0000004d, 0 18px 40px #00000040;
+}
+.brand-bar p { color:var(--oro-oscuro); }
+.brand-link { color:var(--marino); }
+.brand-link span { background:#0f172a12; color:#475569; }
+.brand-link:hover, .brand-link:focus-visible { color:#ffe2a0; background:var(--marino); border-color:var(--marino); }
+.brand-link:hover span, .brand-link:focus-visible span { background:#efc66e33; color:#ffe2a0; }
+.brand-strip { scrollbar-color:#8a611466 transparent; }
+
+/* Banda de Destacados en marfil: las tarjetas oscuras resaltan encima */
+[data-view=inicio] > div.section, [data-theme=light] [data-view=inicio] > div.section {
+  background:linear-gradient(180deg, var(--marfil-2), var(--marfil) 18%, var(--marfil) 82%, var(--marfil-2));
+  border-block:1px solid #d9b46a;
+}
+[data-view=inicio] > div.section .section__head h2 { color:var(--marino); }
+[data-view=inicio] > div.section .eyebrow { color:var(--oro-oscuro); }
+[data-view=inicio] > div.section .eyebrow::before { background:var(--oro-oscuro); }
+[data-view=inicio] > div.section .section__head .btn--ghost { color:var(--marino); border-color:#0f172a40; }
+[data-view=inicio] > div.section .section__head .btn--ghost:hover { background:var(--marino); color:#ffe2a0; border-color:var(--marino); }
+[data-view=inicio] > div.section .card { border-color:#0f172a33; box-shadow:0 18px 40px #0f172a2e; }
+/* Nebulosa más visible: cada franja lleva la suya a su propio tamaño; las estrellas siguen fijas. */
+.topbar, .subnav, [data-theme=light] .topbar, [data-theme=light] .subnav {
+  background-image:
+    radial-gradient(circle at 18px 22px, #fff6dccc 0 .9px, transparent 1.5px),
+    radial-gradient(circle at 90px 60px, #ffffffaa 0 .6px, transparent 1.2px),
+    radial-gradient(circle at 150px 14px, #a5f3fc99 0 .7px, transparent 1.3px),
+    radial-gradient(circle at 240px 70px, #ffe8b0dd 0 1.2px, transparent 2px),
+    radial-gradient(ellipse 30% 120% at 86% 40%, #e0a94a59, transparent 70%),
+    radial-gradient(ellipse 22% 140% at 58% 90%, #8b5cf640, transparent 70%),
+    radial-gradient(ellipse 34% 130% at 12% 30%, #2f5fd466, transparent 72%),
+    linear-gradient(180deg, #0a1122, #121c36);
+  background-size:173px 97px, 211px 113px, 307px 89px, 389px 131px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-attachment:fixed, fixed, fixed, fixed, scroll, scroll, scroll, scroll;
+}
+
+/* ============================================================
+   Pulido final (2026-11-07): que todo hable el mismo idioma.
+   1. Marfil como PANELES flotantes sobre el espacio, no franjas de borde a borde
+      (las franjas cortaban el cielo de golpe).
+   2. Un solo tono claro para todas las fotos: la familia marfil.
+   3. Un sistema de radios, bordes y sombras para todo.
+   ============================================================ */
+:root {
+  --r-panel:16px; --r-media:12px; --r-btn:10px; --r-tag:6px;
+  --borde:1px solid var(--line-2);
+  --sombra:0 18px 44px #02061766, 0 1px 0 #ffffff08 inset;
+  --foto:linear-gradient(160deg, #faf6ec, #ece3cf);
+}
+
+/* 1a. Marcas: panel marfil dentro del contenedor, el cielo sigue detrás. */
+.brand-bar { background:transparent; border:0; box-shadow:none; padding:26px 0; }
+.brand-bar .container {
+  background:linear-gradient(100deg, var(--marfil), #fbf6ea 55%, var(--marfil-2));
+  border:1px solid #d9b46a; border-radius:var(--r-panel); padding:14px 26px;
+  box-shadow:0 18px 44px #02061773, 0 0 0 6px #efc66e0d;
+}
+/* 1b. Destacados: el mismo panel marfil, con aire alrededor. */
+[data-view=inicio] > div.section, [data-theme=light] [data-view=inicio] > div.section { background:transparent; border:0; padding-block:48px; }
+[data-view=inicio] > div.section > .container {
+  background:linear-gradient(180deg, #fbf6ea, var(--marfil));
+  border:1px solid #d9b46a; border-radius:24px; padding:40px 36px 44px;
+  box-shadow:0 30px 70px #02061780, 0 0 0 8px #efc66e0a;
+}
+/* Suaviza el borde inferior del banner para que se funda con el cielo. */
+.hero { box-shadow:inset 0 -80px 80px -40px var(--space-base); }
+
+/* 2. Fotos: todas sobre marfil, con la misma esquina. */
+.card__media, .lab-pick__photo, .slot__media, .detail__hero .product-photo,
+.shop-product__media, .dash .product-photo { background:var(--foto) !important; border-radius:var(--r-media); }
+.card__media { border-radius:0; border-bottom:1px solid #d9b46a55; }
+
+/* 3. Radios, bordes y sombras unificados. */
+.card, .filters, .empresa__panel, .lab-module, .slot, .score, .card-info, .dash__card, .dash-kpi, .dash__tabla,
+.shop-panel, .shop-product, .shop-row, .modal__panel, .avisos-dialog, .cmp, .faq details, .lab-pick {
+  border-radius:var(--r-panel); border:var(--borde);
+}
+.card, .filters, .empresa__panel, .lab-module, .modal__panel, .shop-panel, .shop-product, .dash__card, .cmp { box-shadow:var(--sombra); }
+.lab-pick { border-radius:var(--r-media); }
+.btn, .btn--sm, .card__actions .btn, .slot select, .lab-field select, .filters select, .filters input,
+.search, .topbar .search, .quiz__chips span { border-radius:var(--r-btn); }
+.card__tag, .card__tags .card__tag { border-radius:var(--r-tag); }
+.chip, .lab-pick__fit, .lab-pulse, .client-lab__live { border-radius:999px; }
+.btn:hover:not(:disabled) { transform:translateY(-1px); }
+
+/* Botones secundarios coherentes en las tarjetas: contorno fino, sin ruido. */
+.card__actions .btn:not(.btn--primary) { background:transparent; border:1px solid var(--line-2); color:var(--text); }
+.card__actions .btn:not(.btn--primary):hover { border-color:var(--gold); color:var(--gold-2); }
+
+/* Jerarquía: títulos de sección con el mismo peso y aire. */
+.section__head { margin-bottom:28px; align-items:flex-end; }
+.section__head h2, .dash__head h1, .empresa h1 { letter-spacing:-.04em; }
+.eyebrow { letter-spacing:.2em; }
+
+@media (max-width:768px) {
+  .brand-bar .container { padding:10px 14px; width:calc(100% - 24px); }
+  [data-view=inicio] > div.section > .container { padding:24px 16px 28px; border-radius:18px; width:calc(100% - 24px); }
+}
+
+/* ============================================================
+   Contraste en tema claro (2026-11-11)
+   En tema claro --gold es el dorado oscuro #8a6114: las insignias y botones que lo usan
+   de fondo llevan texto blanco, y los títulos dorados pequeños bajan al tono más oscuro.
+   ============================================================ */
+[data-theme="light"] .lab-index, [data-theme="light"] .quiz__n,
+[data-theme="light"] .card.is-selected .card__check { color:#fff; }
+[data-theme="light"] .cmp tr.group td { color:var(--gold-2); }
+
+/* ============================================================
+   Cielo espacial unificado + Inicio con detalles cuidados (2026-11-11, 4.ª vuelta)
+   - Barra superior y menú de secciones comparten UN cielo: las capas van con
+     background-attachment:fixed y medidas en píxeles desde arriba de la ventana,
+     así la nebulosa y las estrellas siguen de una fila a la otra sin repetirse.
+     Entre ambas, solo un hilo dorado tenue.
+   - Pestaña activa: texto dorado con subrayado dorado.
+   - Inicio: el mismo cielo, la línea dorada ahora vive en la columna de la laptop
+     (no cruza el título ni las cifras) y las letras «NEXT LEVEL» son un contorno muy
+     tenue arriba a la derecha. El banner se funde con el fondo al final.
+   ============================================================ */
+.topbar, .subnav, [data-theme=light] .topbar, [data-theme=light] .subnav {
+  background-color:#0a1122 !important;
+  background-image:
+    radial-gradient(circle at 18px 22px, #fff6dccc 0 .9px, transparent 1.5px),
+    radial-gradient(circle at 90px 60px, #ffffffaa 0 .6px, transparent 1.2px),
+    radial-gradient(circle at 150px 14px, #a5f3fc88 0 .7px, transparent 1.3px),
+    radial-gradient(circle at 240px 70px, #ffe8b0dd 0 1.2px, transparent 2px),
+    radial-gradient(ellipse 26% 150px at 84% 30px, #e0a94a52, transparent 72%),
+    radial-gradient(ellipse 20% 120px at 56% 130px, #8b5cf633, transparent 72%),
+    radial-gradient(ellipse 30% 160px at 10% 60px, #2f5fd455, transparent 72%),
+    linear-gradient(180deg, #0a1122, #101a33 140px) !important;
+  background-size:173px 97px, 211px 113px, 307px 89px, 389px 131px, 100% 100%, 100% 100%, 100% 100%, 100% 100% !important;
+  background-attachment:fixed !important;
+  backdrop-filter:none; -webkit-backdrop-filter:none;
+}
+.topbar { box-shadow:none; }
+.topbar::before { opacity:1; height:1px; background:linear-gradient(90deg, transparent, #efc66e40 20%, #efc66e70 50%, #efc66e40 80%, transparent); }
+.subnav, [data-theme=light] .subnav { border:0; border-bottom:1px solid #efc66e33; box-shadow:0 12px 30px #02061733; }
+.subnav .subnav__title { color:#efc66e; font-weight:800; letter-spacing:.14em; }
+.subnav .subnav__links a, [data-theme=light] .subnav .subnav__links a {
+  border:0; border-radius:0; background:none; box-shadow:inset 0 -2px transparent; color:#c3cddb;
+}
+.subnav .subnav__links a:hover { color:#ffe2a0; background:linear-gradient(0deg, #efc66e12, transparent 70%); box-shadow:inset 0 -2px #efc66e55; }
+.subnav .subnav__links a.active, .subnav .subnav__links a.active:hover { color:#ffe2a0; background:linear-gradient(0deg, #efc66e1f, transparent 75%); box-shadow:inset 0 -2px #efc66e; }
+.subnav .subnav__links a:focus-visible { outline:2px solid #efc66e; outline-offset:-4px; }
+.subnav .subnav__links .badge { margin-left:7px; min-width:18px; height:18px; font-size:10px; letter-spacing:0; background:#efc66e26; color:#ffe2a0; }
+.subnav .subnav__links a.active .badge { background:#efc66e; color:#0f172a; }
+
+/* ---------- Banner del Inicio ---------- */
+.hero, [data-theme=light] .hero {
+  background-color:#0b1324;
+  background-image:
+    radial-gradient(circle at 25px 47px, #ffeccc99 0 .9px, transparent 1.5px),
+    radial-gradient(circle at 120px 150px, #ffffff88 0 .6px, transparent 1.2px),
+    radial-gradient(circle at 76px 25px, #a5f3fc77 0 .7px, transparent 1.3px),
+    radial-gradient(circle at 200px 90px, #ffe8b0bb 0 1.2px, transparent 2px),
+    radial-gradient(ellipse 50% 55% at 76% 42%, #d4a24c2e, transparent 70%),
+    radial-gradient(ellipse 35% 40% at 52% 88%, #8b5cf622, transparent 70%),
+    radial-gradient(ellipse 45% 55% at 6% 70%, #3868d626, transparent 70%),
+    linear-gradient(180deg, #0b1324 0%, #0f172a calc(100% - 110px), var(--space-base) 100%);
+  background-size:277px 233px, 193px 307px, 419px 367px, 613px 541px, auto, auto, auto, auto;
+  box-shadow:none;
+  padding-bottom:120px; /* espacio para el fundido: las cifras quedan sobre fondo oscuro */
+}
+/* Las estrellas se apagan en el fundido para no quedar sueltas sobre el fondo claro. */
+.hero::before { content:""; display:block; position:absolute; inset:auto 0 0; height:130px; z-index:-1; opacity:1;
+  background:linear-gradient(180deg, transparent, var(--space-base)); mask-image:none; pointer-events:none; }
+.hero__glow { inset:0; width:auto; height:auto; max-width:none; max-height:none; animation:none; background:radial-gradient(ellipse at 76% 50%, #c6963918, transparent 55%); }
+/* Línea dorada: un destello que nace detrás de la laptop y se desvanece en los dos extremos. */
+.hero__glow::after {
+  display:block; left:52%; right:auto; bottom:auto; top:66%; width:46%; height:1.5px;
+  background:linear-gradient(90deg, transparent, #f4d39699 30%, #ffe8b8 60%, transparent);
+  transform:rotate(-22deg); transform-origin:center; filter:none;
+  box-shadow:0 0 16px 2px #d9a74440, 0 0 60px 18px #b67a2314;
+}
+/* «NEXT LEVEL»: contorno muy tenue abajo a la derecha, en la zona del fundido, lejos del título. */
+.hero__wordmark {
+  display:block; top:auto; bottom:6px; left:auto; right:2%;
+  font-size:clamp(70px,9.5vw,170px); letter-spacing:-.05em;
+  -webkit-text-stroke:1px #efc66e1c;
+  -webkit-mask-image:linear-gradient(90deg, transparent, #000 35%); mask-image:linear-gradient(90deg, transparent, #000 35%);
+}
+@media (max-width:768px) {
+  .hero, [data-theme=light] .hero { padding-bottom:90px; }
+  .hero__wordmark { top:auto; bottom:90px; right:auto; left:50%; transform:translateX(-50%); font-size:clamp(56px,16vw,96px); }
+  .hero__glow::after { display:none; }
+}
+
+/* ---------- Portada sin marca (2026-11-14): ilustración genérica en lugar de la foto de un fabricante ---------- */
+#heroVisual .product-photo--generica { display:flex; align-items:center; justify-content:center; height:100%; }
+/* El flotado de design-refresh escala la imagen 1,25: se reduce el ancho para que no tape las etiquetas. */
+#heroVisual .product-photo--generica img { width:68%; height:auto; max-height:100%; object-fit:contain; margin-top:28px; }
+
+/* ===== Pantallas anchas (2026-11-19) =====
+   En monitores de 1500 px o más el contenido ocupaba 1360–1440 px centrados y dejaba
+   franjas vacías a los lados. Ahora se estira hasta 2000 px con un margen fijo. (El puesto del vendedor, en vendedor.css.) */
+@media (min-width:1500px) {
+  .container, .hero .container { width:min(2000px, calc(100% - 96px)); }
+  .shop-header__inner { width:calc(100% - 64px); }
+  .shop-main { width:min(2000px, 100%); padding-inline:48px; }
+  /* Las grillas usan columnas que dividen las 24 fichas por página: nunca queda una fila a medias. */
+  .grid { grid-template-columns:repeat(4, minmax(0,1fr)); }
+  /* Paneles marfil del Inicio: anchos, pero sin tocar los bordes de la pantalla. */
+  [data-view=inicio] > div.section > .container, .brand-bar .container { width:min(1680px, calc(100% - 96px)); }
+}
+@media (min-width:1800px) { .grid { grid-template-columns:repeat(6, minmax(0,1fr)); } }
+/* Destacados son 8: siempre 4 por fila (2 filas completas) en pantallas grandes. */
+@media (min-width:1100px) { #gridDestacados { grid-template-columns:repeat(4, minmax(0,1fr)); } }

@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script src="js/theme-init.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GameLab — Comparador de laptops</title>
+  <meta name="description" content="Compara más de 500 laptops lado a lado: procesador, GPU, pantalla, memoria, peso y precio.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=20261107d">
+  <link rel="stylesheet" href="css/catalog-refresh.css?v=20261107d">
+  <link rel="stylesheet" href="css/cliente-lab.css?v=20261107d">
+  <link rel="stylesheet" href="css/empresa.css?v=20261107d">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/design-refresh.css?v=20261107d">
+  <link rel="stylesheet" href="css/tienda.css?v=20261114a">
+  <link rel="stylesheet" href="css/space-theme.css?v=20261107d">
+  <link rel="stylesheet" href="css/catalogo-500.css?v=20261107d">
+  <link rel="stylesheet" href="css/anatomia.css?v=20261107d">
+  <link rel="stylesheet" href="css/panel-admin.css?v=20261110d">
+  <link rel="stylesheet" href="css/paleta-marino.css?v=20261119b">
+  <link rel="stylesheet" href="css/black-friday.css?v=20261114d">
+  <link rel="stylesheet" href="css/mascota.css?v=20261128a">
+  <link rel="stylesheet" href="css/checkout.css?v=20261119d">
+  <link rel="stylesheet" href="css/pagos-yape.css?v=20261119a">
+</head>
+<body>
+  <a class="skip-link" href="#app">Saltar al contenido</a>
+
+  <!-- Barra de progreso de las peticiones a la API -->
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <!-- ===== Barra superior ===== -->
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a href="#/inicio" class="logo" id="logoInicio" aria-label="GameLab inicio">
+        <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+          <path d="M4 22 16 4l12 18h-6l-6-10-6 10z" fill="currentColor"/>
+          <path d="M9 28h14l-2-4H11z" fill="currentColor" opacity=".7"/>
+        </svg>
+        <span>Game<strong>Lab</strong></span>
+      </a>
+      <nav class="topnav" aria-label="Principal">
+        <a href="#/catalogo" data-nav="catalogo" class="no-admin">Laptops</a>
+        <a href="#/comparar" data-nav="comparar" class="no-admin">Comparar</a>
+        <a href="#/guia" data-nav="guia" class="no-admin">Guía de compra</a>
+        <a href="#/soporte" data-nav="soporte" class="no-admin">Soporte</a>
+        <a href="#/panel" data-nav="panel" class="solo-admin" hidden>Panel</a>
+        <a href="#/clientes" data-nav="clientes" class="solo-admin" hidden>Clientes</a>
+        <a href="#/empresa" data-nav="empresa" class="solo-admin" hidden>Empresas</a>
+        <a href="#/admin" data-nav="admin" class="solo-admin" hidden>Catálogo</a>
+        <a href="#/inventario" data-nav="inventario" class="solo-admin" hidden>Inventario</a>
+        <a href="#/pedidos" data-nav="pedidos" class="solo-admin" hidden>Pedidos</a>
+        <a href="#/alertas" data-nav="alertas" class="solo-admin" hidden>Alertas de stock</a>
+        <a href="#/campanas" data-nav="campanas" class="solo-admin" hidden>Black Friday</a>
+        <a href="#/cobros" data-nav="cobros" class="solo-admin" hidden>Cobros <span class="badge" data-yape-contador hidden>0</span></a>
+      </nav>
+      <div class="topbar__actions">
+        <label class="search no-admin">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="buscar" aria-label="Buscar laptops por modelo, GPU o marca" type="search" placeholder="Buscar modelo, GPU, marca…" autocomplete="off">
+          <span class="search__spin" id="buscarSpin" hidden></span>
+        </label>
+        <div class="user" id="userBox">
+          <span class="user__avatar" id="userAvatar">?</span>
+          <span class="user__name" id="userName">…</span>
+          <button class="btn btn--ghost btn--sm" id="abrirAvisos" hidden>Mis avisos</button>
+          <button class="btn btn--ghost btn--sm" id="btnSalir" title="Cerrar sesión">Salir</button>
+        </div>
+        <button class="btn btn--ghost btn--icon" id="btnTema" title="Cambiar tema" aria-label="Cambiar tema">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== Sub-navegación (router) ===== -->
+  <div class="subnav">
+    <div class="container subnav__inner">
+      <span class="subnav__title">Comparador de laptops</span>
+      <nav class="subnav__links" aria-label="Secciones">
+        <a href="#/inicio"   data-nav="inicio" class="no-admin">Inicio</a>
+        <a href="#/catalogo" data-nav="catalogo" class="no-admin">Catálogo</a>
+        <a href="#/carrito" data-nav="carrito" class="no-admin">Carrito <span class="badge" id="badgeCarrito">0</span></a>
+        <a href="#/pedidos" data-nav="pedidos" class="no-admin">Pedidos</a>
+        <a href="#/comparar" data-nav="comparar" class="no-admin">Comparar <span class="badge" id="badgeCompara">0</span></a>
+        <a href="#/guia"     data-nav="guia" class="no-admin">Guía</a>
+        <a href="#/soporte"  data-nav="soporte" class="no-admin">Soporte</a>
+        <a href="#/panel" data-nav="panel" class="solo-admin" hidden>Panel</a>
+        <a href="#/clientes" data-nav="clientes" class="solo-admin" hidden>Clientes</a>
+        <a href="#/empresa" data-nav="empresa" class="solo-admin" hidden>Empresas</a>
+        <a href="#/admin"    data-nav="admin" class="solo-admin" hidden>Catálogo</a>
+        <a href="#/inventario" data-nav="inventario" class="solo-admin" hidden>Inventario</a>
+        <a href="#/pedidos" data-nav="pedidos" class="solo-admin" hidden>Pedidos</a>
+        <a href="#/alertas" data-nav="alertas" class="solo-admin" hidden>Alertas de stock</a>
+        <a href="#/campanas" data-nav="campanas" class="solo-admin" hidden>Black Friday</a>
+        <a href="#/cobros" data-nav="cobros" class="solo-admin" hidden>Cobros <span class="badge" data-yape-contador hidden>0</span></a>
+      </nav>
+    </div>
+  </div>
+
+  <main id="app">
+    <section class="view" data-view="panel" hidden>
+      <div class="container dash">
+        <div class="dash__head">
+          <div><p class="eyebrow">PANEL DEL ADMINISTRADOR</p><h1>Resumen del negocio</h1>
+          <p class="muted">Ventas, interés por los modelos y clientes nuevos en los últimos 12 meses. Los pedidos cancelados no cuentan como venta.</p></div>
+          <button class="btn btn--ghost btn--sm" id="dashRecargar" type="button">Actualizar</button>
+        </div>
+        <div class="dash__kpis" id="dashKpis" aria-live="polite"></div>
+        <div class="dash__grid">
+          <section class="dash__card"><h2>Ventas por mes</h2><p class="muted">Ingresos en USD de pedidos no cancelados.</p><div class="dash__chart" id="dashVentas"></div></section>
+          <section class="dash__card"><h2>Clientes nuevos por mes</h2><p class="muted">Clientes registrados cada mes, en la web o en tienda.</p><div class="dash__chart" id="dashClientes"></div></section>
+          <section class="dash__card dash__card--wide"><h2>Laptops más comparadas</h2><p class="muted">Veces que un cliente añadió el modelo al comparador.</p><div class="dash__chart" id="dashComparadas"></div></section>
+        </div>
+        <details class="dash__tabla"><summary>Ver los datos en tabla</summary><div id="dashTabla"></div></details>
+        <div class="dash__tip" id="dashTip" role="tooltip" hidden></div>
+      </div>
+    </section>
+
+    <!-- ================= CAMPAÑAS (Black Friday) · js/campanas-admin.js ================= -->
+    <section class="view" data-view="cobros" hidden>
+      <div class="container shop cobros">
+        <div class="dash__head"><div><p class="eyebrow">COBROS REALES</p><h1>Cobros de la tienda</h1>
+          <p class="muted">Los pagos con tarjeta se confirman solos por Mercado Pago. Los de Yape y Plin esperan aquí: revisa tu app y pulsa «Sí llegó».</p></div></div>
+        <p id="yapeEstado" class="yv-estado-msg" role="status" aria-live="polite"></p>
+        <div class="cobros__grid"><div><h2>Yape y Plin por verificar <span class="badge" data-yape-contador hidden>0</span></h2><div id="yapeLista"></div></div><aside id="yapeAjustes" class="yv-lado"></aside></div>
+      </div>
+    </section>
+    <section class="view" data-view="campanas" hidden>
+      <div class="container camp shop">
+        <div class="dash__head">
+          <div><p class="eyebrow">CAMPAÑAS DE DESCUENTO</p><h1>Black Friday</h1>
+          <p class="muted">Programa las fechas y los descuentos. La campaña se activa y termina sola en hora de Lima; mientras dure, el catálogo, el carrito, el checkout, la venta de mostrador y la boleta o factura usan el precio de oferta.</p></div>
+          <button class="btn btn--ghost btn--sm" id="campNueva" type="button">Nueva campaña</button>
+        </div>
+        <form id="campForm" class="shop-panel camp__form" hidden>
+          <h2 id="campFormTitulo">Nueva campaña</h2>
+          <input type="hidden" name="id">
+          <label>Nombre<input name="nombre" required minlength="3" maxlength="60" placeholder="Black Friday 2026"></label>
+          <div class="pago-fila"><label>Empieza<input name="inicio" type="datetime-local" required></label><label>Termina<input name="fin" type="datetime-local" required></label></div>
+          <label class="shop-check"><input type="checkbox" name="habilitada" checked> Habilitada (si la desmarcas, queda en pausa)</label>
+          <div class="shop-actions"><button class="btn btn--primary" type="submit">Guardar campaña</button><button class="btn btn--ghost" type="button" id="campCancelar">Cancelar</button></div>
+        </form>
+        <p id="campEstado" class="muted" role="status" aria-live="polite"></p>
+        <div id="campLista" class="camp__lista" aria-live="polite"></div>
+        <datalist id="campLaptops"></datalist>
+      </div>
+    </section>
+
+    <section class="view" data-view="clientes" hidden>
+      <div class="container empresa">
+        <p class="eyebrow">PANEL DEL ADMINISTRADOR</p><h1>Clientes</h1>
+        <p class="muted">Registra y administra los datos de contacto de tus clientes.</p>
+        <div class="empresa__layout">
+          <div class="empresa__panel">
+            <label for="clienteBuscar">Buscar por DNI, nombres o apellidos</label>
+            <input id="clienteBuscar" type="search" maxlength="100" placeholder="Escribe para buscar…">
+            <p id="clienteListaEstado" role="status"></p>
+            <details><summary>Estado de notificaciones</summary><p id="enviosEstado" role="status">Cargando…</p><button type="button" id="enviosActualizar" class="btn btn--ghost btn--sm">Actualizar estado</button></details>
+            <button type="button" class="btn btn--ghost" id="clienteRecargar">Actualizar lista</button>
+            <div style="overflow-x:auto"><table style="width:100%;margin-top:20px"><thead><tr><th>Cliente</th><th>Contacto</th><th>Acciones</th></tr></thead><tbody id="clienteFilas"></tbody></table></div>
+          </div>
+          <form id="clienteForm" class="empresa__panel" novalidate>
+            <h2 id="clienteTitulo">Nuevo cliente</h2><p class="muted">Todos los campos salvo la dirección son obligatorios.</p>
+            <label>DNI<input name="dni" required pattern="[0-9]{8}" maxlength="8" inputmode="numeric" placeholder="8 dígitos" aria-describedby="clienteHint-dni clienteError-dni"><small class="muted" id="clienteHint-dni">Exactamente 8 dígitos, sin letras ni espacios.</small><small class="cliente-error" id="clienteError-dni" aria-live="polite"></small></label>
+            <button type="button" class="btn btn--ghost" id="clienteDniConsultar">Consultar DNI</button>
+            <p class="muted">Consulta el DNI para completar los nombres y apellidos.</p>
+            <label>Nombres<input name="nombres" required minlength="2" maxlength="80" autocomplete="given-name" aria-describedby="clienteHint-nombres clienteError-nombres"><small class="muted" id="clienteHint-nombres">De 2 a 80 caracteres. Letras con tildes y separadores de nombres; sin números.</small><small class="cliente-error" id="clienteError-nombres" aria-live="polite"></small></label>
+            <label>Apellidos<input name="apellidos" required minlength="2" maxlength="100" autocomplete="family-name" aria-describedby="clienteHint-apellidos clienteError-apellidos"><small class="muted" id="clienteHint-apellidos">De 2 a 100 caracteres. Letras con tildes y separadores de nombres; sin números.</small><small class="cliente-error" id="clienteError-apellidos" aria-live="polite"></small></label>
+            <label>Correo<input name="correo" required type="email" maxlength="150" autocomplete="email" aria-describedby="clienteHint-correo clienteError-correo"><small class="muted" id="clienteHint-correo">Ej.: nombre@dominio.com. Sin espacios; debe incluir @ y un dominio válido.</small><small class="cliente-error" id="clienteError-correo" aria-live="polite"></small></label>
+            <label>Teléfono<input name="telefono" required type="tel" pattern="[0-9]{9}" minlength="9" maxlength="9" inputmode="numeric" placeholder="Ej.: 987654321" autocomplete="tel" aria-describedby="clienteHint-telefono clienteError-telefono"><small class="muted" id="clienteHint-telefono">Exactamente 9 dígitos. Sin espacios, guiones ni +51.</small><small class="cliente-error" id="clienteError-telefono" aria-live="polite"></small></label>
+            <label>Dirección<input name="direccion" maxlength="200" autocomplete="street-address" aria-describedby="clienteHint-direccion clienteError-direccion"><small class="muted" id="clienteHint-direccion">Opcional. Máximo 200 caracteres; admite letras, números y espacios.</small><small class="cliente-error" id="clienteError-direccion" aria-live="polite"></small></label>
+            <p id="clienteEstado" role="status"></p>
+            <div class="empresa__actions"><button type="submit" class="btn btn--primary">Guardar cliente</button><button type="button" class="btn btn--ghost" id="clienteNuevo">Nuevo / cancelar</button></div>
+          </form>
+        </div>
+      </div>
+    </section>
+    <section class="view" data-view="empresa" hidden>
+      <div class="container empresa">
+        <p class="eyebrow">RED DE EMPRESAS GAMELAB</p>
+        <h1>Empresas asociadas</h1>
+        <p class="muted">Registra las empresas que quieren sumarse a GameLab. Cada una conserva su propia ficha y RUC.</p>
+        <section class="empresa__panel" aria-label="Empresas registradas">
+          <div class="empresa__actions"><button type="button" id="empresaNueva" class="btn btn--primary">+ Registrar empresa</button><button type="button" id="empresaRecargar" class="btn btn--ghost">Actualizar lista</button><button type="button" id="empresaAnterior" class="btn btn--ghost" hidden>Recuperar ficha anterior</button></div>
+          <label>Buscar por nombre o RUC<input type="search" id="empresaBuscar" placeholder="Nombre comercial, razón social o RUC"></label>
+          <p id="empresaListaEstado" role="status"></p><div class="table-wrap"><table class="cmp"><thead><tr><th>Empresa</th><th>RUC</th><th>Ciudad</th><th>Acciones</th></tr></thead><tbody id="empresaFilas"></tbody></table></div>
+        </section>
+        <div class="empresa__layout">
+          <form id="empresaForm" class="empresa__panel">
+            <h2 id="empresaFormTitulo">Registrar empresa</h2>
+            <p class="muted">Registra los datos de la empresa asociada. Los campos con * son obligatorios.</p>
+            <fieldset><legend>01 · Identidad del negocio</legend>
+              <div class="empresa__grid">
+                <label>Nombre comercial *<input name="nombre" required minlength="2" maxlength="100" placeholder="Ej.: GameLab" autocomplete="organization"></label>
+                <label>Razón social *<input required minlength="2" name="razon" maxlength="150" placeholder="Nombre legal de la empresa"></label>
+                <label>RUC *<input required name="ruc" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" placeholder="11 dígitos" title="Escribe los 11 dígitos del RUC" aria-describedby="empresaRucEstado"></label>
+                <div><button type="button" id="empresaConsultarRuc" class="btn btn--ghost">Consultar RUC</button><p id="empresaRucEstado" class="muted" role="status">Consulta razón social y domicilio fiscal con Decolecta / SUNAT.</p></div>
+                <label>Actividad principal *<select name="actividad" required><option value="">Selecciona una actividad</option><option>Venta y comparación de laptops</option><option>Venta de laptops y accesorios</option><option>Asesoría y soporte técnico</option></select></label>
+              </div>
+              <label>Descripción de la empresa *<textarea name="descripcion" required minlength="20" maxlength="800" rows="4" placeholder="Explica qué ofrece la empresa y qué la diferencia."></textarea><small class="muted">Entre 20 y 800 caracteres.</small></label>
+            </fieldset>
+            <fieldset><legend>02 · Características y propuesta</legend>
+              <div class="empresa__grid">
+                <label>Público objetivo *<select name="publico" required><option value="">Selecciona tu público</option><option>Gamers y creadores de contenido</option><option>Estudiantes y profesionales</option><option>Empresas y emprendedores</option><option>Público general</option></select></label>
+                <label>Modalidad de atención *<select name="modalidad" required><option value="">Selecciona una modalidad</option><option>Tienda virtual</option><option>Tienda física</option><option>Tienda física y virtual</option></select></label>
+                <label>Misión<textarea name="mision" maxlength="500" rows="3" placeholder="¿Qué necesidad resuelve la empresa?"></textarea></label>
+                <label>Visión<textarea name="vision" maxlength="500" rows="3" placeholder="¿Qué quiere lograr en el futuro?"></textarea></label>
+              </div>
+              <p>Servicios que ofrece</p>
+              <div class="empresa__checks">
+                <label><input type="checkbox" name="servicios" value="Comparación de laptops"> Comparación de laptops</label>
+                <label><input type="checkbox" name="servicios" value="Venta de laptops"> Venta de laptops</label>
+                <label><input type="checkbox" name="servicios" value="Asesoría de compra"> Asesoría de compra</label>
+                <label><input type="checkbox" name="servicios" value="Soporte técnico"> Soporte técnico</label>
+              </div>
+            </fieldset>
+            <fieldset><legend>03 · Información de contacto</legend>
+              <div class="empresa__grid">
+                <label>Correo de contacto *<input name="correo" type="email" required maxlength="150" autocomplete="email" placeholder="contacto@tuempresa.com"></label>
+                <label>Teléfono *<input name="telefono" type="tel" required pattern="[+0-9 ()-]{7,20}" maxlength="20" autocomplete="tel" placeholder="Ej.: +51 987 654 321" title="Usa entre 7 y 20 caracteres: números, espacios, +, guiones o paréntesis"></label>
+                <label>Ciudad *<input name="ciudad" required minlength="2" maxlength="100" placeholder="Ej.: Lima" autocomplete="address-level2"></label>
+                <label>Dirección<input name="direccion" maxlength="200" autocomplete="street-address" placeholder="Dirección de atención (opcional)"></label>
+              </div>
+            </fieldset>
+            <p id="empresaEstado" role="status" aria-live="polite"></p>
+            <div class="empresa__actions"><button class="btn btn--primary" type="submit">Guardar empresa</button><button class="btn btn--ghost" type="button" id="empresaEjemplo">Cargar ejemplo</button></div>
+            <small class="muted">«Cargar ejemplo» completa una empresa ficticia para practicar la presentación.</small>
+          </form>
+          <aside class="empresa__panel empresa__preview" aria-label="Vista previa de la empresa">
+            <p class="eyebrow">VISTA PREVIA</p><span class="empresa__icon" aria-hidden="true">GL</span>
+            <h2 id="empresaNombre">Tu empresa</h2><p id="empresaActividad" class="empresa__tag">Actividad comercial</p>
+            <p id="empresaDescripcion">Completa el formulario para ver aquí la presentación de tu negocio.</p>
+            <dl id="empresaResumen"></dl>
+            <h3>Servicios</h3><ul id="empresaServicios"><li>Selecciona los servicios de tu empresa.</li></ul>
+            <p class="muted empresa__note">Revisa los datos y pulsa «Guardar empresa» para conservarlos al volver.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= INICIO ================= -->
+    <section class="view" data-view="inicio">
+      <div class="hero">
+        <div class="hero__glow" aria-hidden="true"></div><div class="hero__wordmark" aria-hidden="true">NEXT LEVEL</div>
+        <div class="container hero__inner">
+          <div class="hero__text">
+            <p class="eyebrow">GAMELAB / NEXT LEVEL HARDWARE</p>
+            <h1>NO SIGAS<br>EL JUEGO.<br><span class="grad">DOMÍNALO.</span></h1>
+            <p class="lead">Elige la potencia que va contigo. Explora cientos de laptops para jugar, crear y trabajar, y compara cada detalle antes de dar el siguiente salto.</p>
+            <div class="hero__cta">
+              <a href="#/catalogo" class="btn btn--primary">Ver catálogo</a>
+              <a href="#/comparar" class="btn btn--blue">Comparar modelos</a>
+            </div>
+            <div class="hero__stats">
+              <div><strong id="statModelos">0</strong><span>modelos</span></div>
+              <div><strong id="statMarcas">0</strong><span>marcas</span></div>
+              <div><strong id="statSpecs">30</strong><span>especificaciones</span></div>
+            </div>
+          </div>
+          <div class="hero__visual">
+            <div class="hero__product-label"><span>HARDWARE EN PRIMER PLANO</span><span>EXPLORA CADA DETALLE</span></div>
+            <div id="heroVisual"></div>
+            <a id="heroModelLink" href="#/catalogo" class="hero__product-caption">
+              <div><strong id="heroModel">Todas las marcas, sin preferencias</strong><small id="heroModelPrice">Explora el catálogo completo</small></div><span aria-hidden="true">↗</span>
+            </a>
+            <span id="orbitGpu" hidden></span><span id="orbitHz" hidden></span><span id="orbitPeso" hidden></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="container solo-cliente" hidden><div class="bf-banner" data-bf-banner hidden aria-live="polite"></div></div>
+      <div class="brand-bar"><div class="container"><p>EXPLORA POR MARCA</p><div id="brandStrip" class="brand-strip" aria-label="Filtrar catálogo por marca"></div></div></div>
+      <section class="anatomia" id="anatomia" aria-labelledby="anatomiaTitulo">
+        <div class="anatomia__pin">
+          <div class="container anatomia__inner">
+            <div class="anatomia__texto">
+              <p class="eyebrow">Por dentro</p>
+              <h2 id="anatomiaTitulo">Desliza y abre la laptop.</h2>
+              <ol class="anatomia__pasos" id="anatomiaPasos">
+                <li data-parte="pantalla"><button type="button"><span>Pantalla</span></button></li>
+                <li data-parte="teclado"><button type="button"><span>Teclado</span></button></li>
+                <li data-parte="refrigeracion"><button type="button"><span>Refrigeración</span></button></li>
+                <li data-parte="placa"><button type="button"><span>Procesador y gráficos</span></button></li>
+                <li data-parte="bateria"><button type="button"><span>Batería</span></button></li>
+                <li data-parte="chasis"><button type="button"><span>Chasis</span></button></li>
+              </ol>
+              <div class="anatomia__ficha" aria-live="polite">
+                <h3 id="anatomiaNombre">Seis capas, una decisión.</h3>
+                <p id="anatomiaDesc">Sigue bajando: la laptop se separa en sus piezas y te contamos qué mirar en cada una antes de comparar.</p>
+                <p class="anatomia__dato" id="anatomiaDato" hidden></p>
+                <a class="text-link" id="anatomiaLink" href="#/catalogo" hidden>Ver en el catálogo <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+            <div class="anatomia__escena">
+              <svg id="anatomiaSvg" viewBox="0 0 1000 900" role="img" aria-label="Vista explotada de una laptop: pantalla, teclado, refrigeración, placa base, batería y chasis">
+                <defs>
+                  <linearGradient id="anPantalla" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#2b1d05"/><stop offset=".45" stop-color="#c8922c"/><stop offset=".7" stop-color="#5a2f6b"/><stop offset="1" stop-color="#0c0f1a"/>
+                  </linearGradient>
+                  <linearGradient id="anCobre" x1="0" x2="1"><stop offset="0" stop-color="#8a4f22"/><stop offset=".5" stop-color="#e0995a"/><stop offset="1" stop-color="#8a4f22"/></linearGradient>
+                  <radialGradient id="anBrillo"><stop offset="0" stop-color="#f2c14e" stop-opacity=".55"/><stop offset="1" stop-color="#f2c14e" stop-opacity="0"/></radialGradient>
+                  <rect id="anPlaca" x="-200" y="-130" width="400" height="260" rx="14"/>
+                </defs>
+                <ellipse class="an-sombra" cx="420" cy="560" rx="300" ry="90" fill="url(#anBrillo)"/>
+                <g id="anCapas"></g>
+                <g id="anEtiquetas" aria-hidden="true"></g>
+              </svg>
+              <p class="anatomia__pista" id="anatomiaPista" aria-hidden="true">Desliza</p>
+            </div>
+          </div>
+          <div class="anatomia__barra" aria-hidden="true"><span id="anatomiaProgreso"></span></div>
+        </div>
+      </section>
+      <div class="section">
+        <div class="container">
+          <div class="section__head">
+            <div><p class="eyebrow">02 / DESTACADOS</p><h2>Potencia con nombre propio.</h2></div>
+            <a href="#/catalogo" class="btn btn--ghost btn--sm">Ver los <span id="totalInicio">754</span> modelos →</a>
+          </div>
+          <div class="grid" id="gridDestacados"></div>
+        </div>
+      </div>
+
+      <section class="client-lab section solo-cliente" id="clientLab" hidden aria-labelledby="clientLabTitle">
+        <div class="container">
+          <div class="section__head client-lab__heading"><div><p class="eyebrow">GAMELAB / EXPERIENCIA PRO</p><h2 id="clientLabTitle">Herramientas para decidir.</h2><p class="muted">Herramientas interactivas basadas en las especificaciones y precios del catálogo.</p></div><span class="client-lab__live"><i></i> CATÁLOGO EN VIVO</span></div>
+
+          <section class="lab-module mission" aria-labelledby="missionTitle">
+            <div class="lab-module__intro"><span class="lab-index">01</span><p class="eyebrow">ENCUENTRA TU MISIÓN</p><h3 id="missionTitle">Tres preguntas.<br><em>Nosotros buscamos el equipo.</em></h3><p>Responde y te mostramos las 3 laptops que mejor encajan, con las razones de cada una.</p>
+              <form id="quiz" class="quiz" onsubmit="return false">
+                <label class="lab-field"><span><b class="quiz__n">1</b> ¿Cuánto quieres gastar como máximo? <output id="missionBudgetOut">$1,500</output></span><input id="missionBudget" type="range" min="400" max="6000" step="100" value="1500"></label>
+                <fieldset class="quiz__q"><legend><b class="quiz__n">2</b> ¿Qué juegos quieres jugar?</legend>
+                  <div class="quiz__chips">
+                    <label><input type="radio" name="juegos" value="ninguno"><span>No juego</span></label>
+                    <label><input type="radio" name="juegos" value="ligeros" checked><span>Ligeros<small>LoL, Valorant, Minecraft</small></span></label>
+                    <label><input type="radio" name="juegos" value="battle"><span>Battle royale<small>Fortnite, Apex, Warzone</small></span></label>
+                    <label><input type="radio" name="juegos" value="aaa"><span>AAA exigentes<small>Cyberpunk 2077, GTA, Black Myth</small></span></label>
+                  </div></fieldset>
+                <fieldset class="quiz__q"><legend><b class="quiz__n">3</b> ¿Para qué la usarás sobre todo?</legend>
+                  <div class="quiz__chips">
+                    <label><input type="radio" name="uso" value="estudio" checked><span>Estudio<small>clases, trabajos, llevarla a diario</small></span></label>
+                    <label><input type="radio" name="uso" value="streaming"><span>Streaming<small>transmitir, grabar y editar</small></span></label>
+                    <label><input type="radio" name="uso" value="competitivo"><span>Competitivo<small>máximos FPS y Hz</small></span></label>
+                  </div></fieldset>
+              </form></div>
+            <div class="lab-results"><div class="lab-results__head"><div><span class="eyebrow">RECOMENDACIÓN PERSONALIZADA</span><h4>Tu escuadrón ideal</h4></div><span class="lab-pulse">ANÁLISIS LISTO</span></div><div id="missionResults" class="lab-picks" aria-live="polite"><p class="lab-empty">Preparando el catálogo…</p></div><p class="lab-disclaimer">Estimación comparativa basada en las especificaciones disponibles; no representa FPS ni pruebas de laboratorio.</p></div>
+          </section>
+
+          <div class="client-lab__grid">
+            <section class="lab-module duel" aria-labelledby="duelTitle">
+              <div class="lab-module__intro"><span class="lab-index">02</span><p class="eyebrow">CARA A CARA</p><h3 id="duelTitle">Duelo de titanes</h3><p>Escoge dos modelos y mira quién destaca en cada categoría. Para ver todas las especificaciones, usa el <a href="#/comparar">comparador completo</a>.</p></div>
+              <div class="duel-controls"><label class="lab-field">Equipo A<select id="duelA"></select></label><span class="duel-vs">VS</span><label class="lab-field">Equipo B<select id="duelB"></select></label></div>
+              <div class="duel-scoreboard" id="duelResults" aria-live="polite"></div><p class="lab-disclaimer">Puntuaciones de 0 a 10 sobre rangos de referencia fijos, calculadas con las especificaciones registradas.</p>
+            </section>
+
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ================= CATÁLOGO ================= -->
+    <section class="view" data-view="catalogo">
+      <div class="section">
+        <div class="container">
+          <div class="section__head">
+            <div><p class="eyebrow">Catálogo</p><h2>Todas las laptops</h2></div>
+            <p class="muted" id="resultCount" role="status" aria-live="polite">Cargando…</p>
+          </div>
+
+          <p class="catalog-note">Gaming, trabajo y estudio en un solo lugar. Fichas y fotos de fabricante (Icecat); precios de referencia en USD. La compra funciona en modo de prueba: no se cobra dinero.</p>
+          <div class="bf-banner bf-banner--catalogo" data-bf-banner hidden aria-live="polite"></div>
+          <div class="quick-filters" role="group" aria-label="Filtros rápidos">
+            <button type="button" class="qf" data-qf="todo" aria-pressed="true">Todas</button>
+            <button type="button" class="qf qf--bf" data-qf="bf" aria-pressed="false" hidden>Black Friday</button>
+            <button type="button" class="qf" data-qf="gaming" aria-pressed="false">Gaming GeForce RTX</button>
+            <button type="button" class="qf" data-qf="oled" aria-pressed="false">Pantalla OLED</button>
+            <button type="button" class="qf" data-qf="ram32" aria-pressed="false">32 GB RAM o más</button>
+            <button type="button" class="qf" data-qf="economicas" aria-pressed="false">Hasta $1,000</button>
+          </div>
+          <div class="filters">
+            <div class="filter">
+              <label for="fMarca">Marca</label>
+              <select id="fMarca"><option value="">Todas</option></select>
+            </div>
+            <div class="filter">
+              <label for="fGpu">GPU</label>
+              <select id="fGpu"><option value="">Todas</option></select>
+            </div>
+            <div class="filter">
+              <label for="fPantalla">Pantalla</label>
+              <select id="fPantalla"><option value="">Todas</option></select>
+            </div>
+            <div class="filter">
+              <label for="fPanel">Panel</label>
+              <select id="fPanel"><option value="">Todos</option></select>
+            </div>
+            <div class="filter">
+              <label for="fRam">RAM mínima</label>
+              <select id="fRam"><option value="">Cualquiera</option><option value="16">16 GB o más</option><option value="32">32 GB o más</option><option value="64">64 GB o más</option></select>
+            </div>
+            <label class="filter filter--toggle" for="fGaming"><input type="checkbox" id="fGaming"><span>Solo gaming<small>GPU GeForce RTX</small></span></label>
+            <div class="filter filter--range">
+              <label for="fPrecio">Precio máx. <output id="fPrecioOut"></output></label>
+              <input id="fPrecio" type="range" min="0" max="6000" step="50" value="6000">
+            </div>
+            <div class="filter">
+              <label for="fOrden">Ordenar</label>
+              <select id="fOrden">
+                <option value="destacado">Destacados</option>
+                <option value="nuevo">Más recientes</option>
+                <option value="precio-asc">Precio: menor a mayor</option>
+                <option value="precio-desc">Precio: mayor a menor</option>
+                <option value="peso-asc">Más ligera</option>
+                <option value="hz-desc">Mayor tasa de refresco</option>
+                <option value="ram-desc">Más RAM</option>
+                <option value="marca">Marca (A-Z)</option>
+              </select>
+            </div>
+            <button class="btn btn--ghost" id="fReset">Limpiar</button>
+          </div>
+
+          <div class="chips" id="chipsFiltros"></div>
+          <div class="grid" id="gridLaptops"></div>
+          <div class="sentinel" id="sentinel" aria-hidden="true"></div>
+          <div class="cargando" id="cargandoMas" hidden><span class="spin"></span> Cargando más modelos…</div>
+          <p class="fin" id="finLista" hidden>Has visto los <b>0</b> modelos que coinciden.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CARRITO, PEDIDOS, INVENTARIO Y ALERTAS (js/tienda.js) ================= -->
+    <section class="view" data-view="tienda" hidden>
+      <div class="shop">
+<div class="shop-notice"><strong>Pagos seguros:</strong> con tarjeta por Mercado Pago o con Yape y Plin. El dinero llega directo a GameLab.</div>
+<div class="shop-main"><p id="shopStatus" role="status" aria-live="polite"></p>
+<section id="inventario" hidden><p class="eyebrow" id="shopEyebrow">Tienda</p><h1 id="shopTitle">Compra tu laptop.</h1><p class="muted" id="shopLead">Añade equipos al carrito y crea tu pedido. Precios en USD.</p><label class="shop-search">Buscar en la tienda<input id="shopSearch" type="search" placeholder="Marca o modelo"></label><div id="stockUndo" class="shop-undo" hidden></div><div id="shopProducts" class="shop-grid" aria-live="polite"></div></section>
+<section id="carrito" hidden>
+<nav class="ck-pasos" aria-label="Pasos de la compra"><ol>
+ <li data-paso="carrito"><span class="ck-pasos__n">1</span><span class="ck-pasos__t">Carrito</span></li>
+ <li data-paso="envio"><span class="ck-pasos__n">2</span><span class="ck-pasos__t">Envío</span></li>
+ <li data-paso="pago"><span class="ck-pasos__n">3</span><span class="ck-pasos__t">Pago</span></li>
+ <li data-paso="listo"><span class="ck-pasos__n">4</span><span class="ck-pasos__t">Confirmación</span></li>
+</ol></nav>
+<div class="ck-cabecera"><div><p class="eyebrow" id="ckEyebrow">Tu selección</p><h1 id="ckTitulo">Carrito de compras</h1></div><a class="ck-seguir" id="ckVolver" href="#/catalogo">← Seguir comprando</a></div>
+<div class="ck-layout" id="ckLayout">
+ <div class="ck-main">
+  <div id="shopCart"></div>
+  <form id="checkout" hidden>
+   <!-- Paso 2: quién recibe, entrega y comprobante -->
+   <div class="ck-paso" data-paso="envio">
+    <section class="shop-panel ck-bloque"><header class="ck-bloque__cab"><span class="ck-num">1</span><div><h2>¿Quién recibe el pedido?</h2><p class="muted">Lo usamos para la entrega y para tu comprobante.</p></div></header>
+     <div class="ck-dni"><label>DNI de quien recibe<input name="dni" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" placeholder="8 dígitos" aria-describedby="checkoutDniStatus"></label><button id="checkoutDni" class="btn btn--ghost" type="button">Consultar DNI</button></div>
+     <p id="checkoutDniStatus" class="muted ck-ayuda" role="status" aria-live="polite">Consulta tu DNI para completar el nombre de quien recibe.</p>
+     <label>Nombre de quien recibe<input name="nombre" autocomplete="name" required minlength="2" maxlength="100"></label>
+     <div class="pago-fila"><label>Correo<input name="correo" type="email" autocomplete="email" required maxlength="150"></label><label>Teléfono<input name="telefono" type="tel" inputmode="numeric" pattern="[0-9]{9}" maxlength="9" autocomplete="tel-national" placeholder="9 dígitos" required></label></div>
+    </section>
+    <section class="shop-panel ck-bloque"><header class="ck-bloque__cab"><span class="ck-num">2</span><div><h2>¿Cómo quieres recibirlo?</h2><p class="muted">Enviamos a los 25 departamentos del Perú.</p></div></header>
+     <fieldset class="envio-modo"><legend class="sr-only">Forma de entrega</legend><label class="envio-modo__op"><input type="radio" name="entrega" value="DOMICILIO" checked><span><b>Envío</b><small>A domicilio o agencia, a todo el Perú</small></span></label><label class="envio-modo__op"><input type="radio" name="entrega" value="RECOJO"><span><b>Recojo en tienda</b><small>Gratis · Lince, Lima</small></span></label></fieldset>
+     <div id="deliveryAddress"><div class="pago-fila"><label>Departamento<select name="departamento" required autocomplete="address-level1"><option value="">Cargando…</option></select></label><label>Provincia<select name="provincia" required><option value="">Elige la provincia</option></select></label></div><div class="pago-fila"><label>Distrito<select name="distrito" class="js-distrito-lista" required hidden disabled></select><input name="distrito" class="js-distrito-texto" required minlength="2" maxlength="60" autocomplete="address-level3"></label><label>Referencia (opcional)<input name="referencia" maxlength="60" placeholder="Frente al parque, portón negro"></label></div><label>Dirección (calle, número, dpto.)<input name="direccion" required minlength="8" maxlength="180" autocomplete="street-address" placeholder="Av. Los Próceres 456, dpto. 302"></label><h3 class="envio-titulo">Opciones de envío</h3><div id="envioOpciones" class="envio-opciones" role="radiogroup" aria-label="Opciones de envío" aria-live="polite"></div></div>
+     <div id="pickupInfo" class="envio-recojo" hidden><input type="hidden" name="envio" value="RECOJO" disabled><p id="pickupTexto" class="muted">Cargando…</p></div>
+    </section>
+    <div class="ck-pie"><a href="#/carrito" class="ck-seguir">← Volver al carrito</a><button type="button" class="btn btn--primary" data-ck-ir="pago">Continuar al pago</button></div>
+   </div>
+   <!-- Paso 3: dos formas de pago, ambas llegan al dueño: tarjeta (Mercado Pago) y Yape/Plin -->
+   <div class="ck-paso" data-paso="pago">
+    <section class="shop-panel ck-bloque"><header class="ck-bloque__cab"><span class="ck-num ck-num--candado" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><div><h2>¿Cómo quieres pagar?</h2><p class="muted">Pago seguro. GameLab nunca ve ni guarda los datos de tu tarjeta.</p></div></header>
+     <input type="hidden" name="metodo" value="QR">
+     <input type="hidden" name="comprobante" value="BOLETA">
+     <div class="ck-metodos" role="radiogroup" aria-label="Forma de pago">
+      <label class="ck-metodo"><input type="radio" name="metodoElegido" value="QR" checked>
+       <span class="ck-metodo__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19M6 15h4"/></svg></span>
+       <span class="ck-metodo__cuerpo"><b>Tarjeta de crédito o débito</b><small>Pagas en la página segura de Mercado Pago, también en cuotas</small></span>
+       <span class="ck-marcas" aria-label="Visa, Mastercard, American Express y Diners Club"><i class="ck-marca ck-marca--visa">VISA</i><i class="ck-marca ck-marca--mc"><span></span><span></span></i><i class="ck-marca ck-marca--amex">AMEX</i><i class="ck-marca ck-marca--diners">Diners</i></span></label>
+      <label class="ck-metodo" id="metodoYape"><input type="radio" name="metodoElegido" value="YAPE">
+       <span class="ck-metodo__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span>
+       <span class="ck-metodo__cuerpo"><b>Yape o Plin</b><small>Escanea el QR y paga desde tu celular</small></span>
+       <span class="ck-marcas"><i class="ck-marca ck-marca--yape">yape</i><i class="ck-marca ck-marca--plin">plin</i></span></label>
+     </div>
+     <div class="ck-tabpanel" data-panel="QR">
+      <ol class="ck-mp-pasos"><li><b>1</b><span>Pulsa <strong>«Pagar con tarjeta»</strong>.</span></li><li><b>2</b><span>Paga en la página de <strong>Mercado Pago</strong> con tu tarjeta.</span></li><li><b>3</b><span>Vuelves aquí y tu pedido queda <strong>confirmado al instante</strong>.</span></li></ol>
+      <p class="ck-mp-aviso" id="mpAviso" hidden></p>
+     </div>
+     <div class="ck-tabpanel" data-panel="BILLETERA" id="panel-BILLETERA" hidden><p class="muted">Cargando los datos de Yape…</p></div>
+    </section>
+    <div class="ck-pie"><a href="#/carrito/envio" class="ck-seguir">← Volver a envío</a><button class="btn btn--primary" type="submit" data-ck-pagar>Pagar</button></div>
+   </div>
+  </form>
+ </div>
+ <aside class="ck-resumen" id="ckResumen" aria-label="Resumen de compra"></aside>
+</div>
+<div id="ckExtra"></div>
+</section>
+<section id="pedidos" hidden><p class="eyebrow">Cada paso, en un lugar</p><h1 id="ordersTitle">Mis pedidos</h1><button class="btn btn--ghost" id="refreshOrders">Actualizar pedidos</button><div id="shopOrders"></div></section>
+<section id="alertas" hidden><p class="eyebrow">Inventario</p><h1>Alertas de stock</h1><p class="muted">Tras cada venta o ajuste, si una laptop queda en el mínimo o por debajo, se avisa a los destinatarios suscritos.</p><div class="shop-columns"><form id="alertsForm" class="shop-panel"><h2>Suscripciones</h2><label>Stock mínimo<input name="minimo" type="number" min="0" max="1000" required></label><label class="shop-check"><input type="checkbox" name="COMPRAS"> Compras: pide reponer</label><label class="shop-check"><input type="checkbox" name="PANEL"> Panel de almacén: muestra el stock bajo</label><label class="shop-check"><input type="checkbox" name="AUDITORIA"> Auditoría: deja constancia</label><button class="btn btn--primary" type="submit">Guardar suscripciones</button></form><div id="alertsList"></div></div></section>
+<section id="pedido" hidden><div id="orderDetail"></div></section>
+</div>
+      </div>
+    </section>
+
+    <!-- ================= COMPARAR ================= -->
+    <section class="view" data-view="comparar">
+      <div class="section">
+        <div class="container">
+          <div class="section__head">
+            <div><p class="eyebrow">Comparador</p><h2>Compara hasta 4 modelos</h2></div>
+            <div class="section__tools">
+              <button class="btn btn--ghost" id="cmpSoloDif">Mostrar solo diferencias</button>
+              <button class="btn btn--ghost" id="cmpLimpiar">Quitar todo</button>
+            </div>
+          </div>
+
+          <div class="slots" id="slots"></div>
+
+          <div class="cmp-empty" id="cmpEmpty">
+            <p>Agrega modelos desde el catálogo o elige uno en cada casilla para empezar a comparar.</p>
+            <a href="#/catalogo" class="btn btn--primary btn--sm">Ir al catálogo</a>
+          </div>
+
+          <div id="cmpContent" hidden>
+            <div class="scores" id="scores"></div>
+
+            <div class="radar-wrap" id="radarWrap">
+              <svg class="radar" id="radar" viewBox="0 0 440 340" aria-label="Gráfico radar de puntuaciones"></svg>
+              <div>
+                <h3>Perfil de cada equipo</h3>
+                <p class="muted">Cuanto más área cubre un modelo, más equilibrado es. Cada eje va de 0 a 10 y se calcula sobre rangos de referencia fijos.</p>
+                <div class="radar-legend" id="radarLegend"></div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="cmp" id="cmpTable"></table>
+            </div>
+
+            <div class="verdict" id="verdict"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GUÍA ================= -->
+    <section class="view" data-view="guia">
+      <div class="section">
+        <div class="container">
+          <div class="section__head"><div><p class="eyebrow">Guía de compra</p><h2>¿En qué fijarte?</h2></div></div>
+          <div class="guide">
+            <article class="card-info"><div class="card-info__icon">🎮</div><h3>GPU y TGP</h3>
+              <p>La tarjeta gráfica define los FPS. Dos laptops con la misma RTX pueden rendir muy distinto según su TGP (potencia): 175 W siempre supera a 120 W en la misma GPU.</p></article>
+            <article class="card-info"><div class="card-info__icon">🖥️</div><h3>Pantalla</h3>
+              <p>OLED ofrece negros perfectos y respuesta instantánea; Mini LED brilla más (hasta 1200 nits) para HDR. Para competitivo prioriza 240 Hz o más.</p></article>
+            <article class="card-info"><div class="card-info__icon">⚡</div><h3>CPU y NPU</h3>
+              <p>Los Core Ultra serie 3 y Ryzen AI incluyen NPU de 50 TOPS para funciones de IA (Copilot+). Para juegos, importan más los P-cores y la frecuencia turbo.</p></article>
+            <article class="card-info"><div class="card-info__icon">🧳</div><h3>Peso y grosor</h3>
+              <p>Un equipo de 14-16" y menos de 2 kg (Zephyrus G14, Blade 14, Stealth) es portátil de verdad; los de 18" superan los 3 kg y funcionan mejor como desktop replacement.</p></article>
+            <article class="card-info"><div class="card-info__icon">🧠</div><h3>RAM y SSD</h3>
+              <p>32 GB es el punto ideal en 2026. Revisa si la RAM es soldada (LPDDR5X, más rápida) o en módulos SO-DIMM (DDR5, ampliable).</p></article>
+            <article class="card-info"><div class="card-info__icon">🔋</div><h3>Batería</h3>
+              <p>99,9 Wh es el máximo permitido en aviones. Con GPU dedicada, la autonomía real jugando rara vez pasa de 1,5 h; para trabajo espera 6–10 h.</p></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SOPORTE ================= -->
+    <section class="view" data-view="soporte">
+      <div class="section">
+        <div class="container">
+          <div class="section__head"><div><p class="eyebrow">Soporte</p><h2>Preguntas frecuentes</h2></div></div>
+          <div class="faq">
+            <details open><summary>¿Cómo comparo laptops?</summary>
+              <p>Explora el <strong>Catálogo</strong>, filtra por las características que buscas y añade hasta cuatro equipos con el botón <strong>Comparar</strong>. Podrás revisar sus diferencias lado a lado para elegir el que mejor se adapte a ti.</p></details>
+            <details><summary>¿Qué significan las puntuaciones?</summary>
+              <p>Las notas de 0 a 10 te ayudan a comparar <strong>rendimiento</strong>, <strong>pantalla</strong>, <strong>portabilidad</strong> y <strong>relación calidad/precio</strong> entre los equipos del catálogo. Son orientativas y se basan en sus características; no garantizan un rendimiento concreto en cada juego.</p></details>
+            <details><summary>¿Los precios y la disponibilidad están confirmados?</summary>
+              <p>Los precios se muestran como referencia en dólares estadounidenses (USD). La configuración, el precio final y la disponibilidad pueden variar. Confirma esos detalles con el vendedor antes de comprar.</p></details>
+            <details><summary>¿Puedo comprar directamente en GameLab?</summary>
+              <p>Añade equipos al carrito desde el <a href="#/catalogo">Catálogo</a> y abre <a href="#/carrito">Carrito</a> para elegir la entrega y crear un pedido. Actualmente los pagos y envíos funcionan en modo de prueba: no se cobra dinero ni se realizan entregas reales.</p></details>
+            <details><summary>¿Se guarda mi comparación?</summary>
+              <p>Tu selección se conserva en el mismo navegador para que puedas retomarla al volver. Si borras los datos de navegación, usas otro dispositivo o navegas en modo privado, es posible que debas seleccionar los equipos nuevamente.</p></details>
+            <details><summary>¿Cómo actualizo mis datos y preferencias?</summary>
+              <p>Entra en <strong>Mis avisos</strong> para actualizar tus datos de contacto y elegir qué novedades te interesan. Puedes retirar tu autorización para recibir avisos desmarcando los canales y guardando los cambios. El formulario indica si el servicio de avisos está disponible.</p></details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ADMINISTRAR (solo ADMIN) ================= -->
+    <section class="view" data-view="admin">
+      <div class="section">
+        <div class="container">
+          <div class="section__head">
+            <div><p class="eyebrow">Administración</p><h2>Gestionar catálogo</h2></div>
+            <div class="section__tools">
+              <input class="admin__buscar" id="admBuscar" type="search" placeholder="Filtrar por modelo o marca…">
+              <a class="btn btn--ghost btn--sm" href="/api/reportes/catalogo?formato=html" target="_blank" rel="noopener">Ver reporte</a>
+              <a class="btn btn--ghost btn--sm" href="/api/reportes/catalogo?formato=csv">Descargar CSV</a>
+              <button class="btn btn--primary btn--sm" id="admNueva">+ Nueva laptop</button>
+            </div>
+          </div>
+          <p class="muted">Añade nuevos equipos y mantén actualizados los precios y las características del catálogo.</p>
+          <div class="table-wrap">
+            <table class="cmp admin-table" id="admTabla"></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div>
+        <a href="#/inicio" class="logo"><span>Game<strong>Lab</strong></span></a>
+        <p class="muted">Compara laptops gaming y encuentra el equipo que se adapta a tu forma de jugar, crear y trabajar.</p>
+      </div>
+      <div class="footer__cols">
+        <div><h4>Secciones</h4>
+          <a href="#/catalogo">Catálogo</a><a href="#/comparar">Comparar</a><a href="#/guia">Guía de compra</a></div>
+        <div><h4>Marcas</h4>
+          <a href="#/catalogo" data-marca="MSI">MSI</a><a href="#/catalogo" data-marca="ASUS">ASUS</a>
+          <a href="#/catalogo" data-marca="Lenovo">Lenovo</a><a href="#/catalogo" data-marca="Razer">Razer</a></div>
+      </div>
+    </div>
+    <div class="container footer__legal">
+      <span>© 2026 GameLab. Las marcas y nombres de producto pertenecen a sus respectivos dueños.</span>
+    </div>
+  </footer>
+
+  <!-- Barra flotante de comparación -->
+  <div class="tray" id="tray" hidden>
+    <div class="container tray__inner">
+      <div class="tray__items" id="trayItems"></div>
+      <div class="tray__actions">
+        <button class="btn btn--ghost btn--sm" id="trayLimpiar">Limpiar</button>
+        <a href="#/comparar" class="btn btn--primary btn--sm">Comparar <span id="trayCount">0</span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de detalle -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal__close" data-close aria-label="Cerrar">✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal del formulario de administración -->
+  <div class="modal" id="modalAdmin" hidden>
+    <div class="modal__backdrop" data-close-admin></div>
+    <div class="modal__panel modal__panel--form" role="dialog" aria-modal="true" aria-labelledby="admTitulo">
+      <button class="modal__close" data-close-admin aria-label="Cerrar">✕</button>
+      <form id="admForm">
+        <h2 id="admTitulo">Nueva laptop</h2>
+        <p class="muted" id="admSub">Completa las características del equipo para publicarlo en el catálogo.</p>
+        <div class="form-grid" id="admCampos"></div>
+        <label class="check"><input type="checkbox" id="admDestacado"> Marcar como destacada</label>
+        <p class="login__error" id="admError" role="alert" hidden></p>
+        <div class="form-acciones">
+          <button type="button" class="btn btn--ghost" data-close-admin>Cancelar</button>
+          <button type="submit" class="btn btn--primary" id="admGuardar"><span>Guardar</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <dialog id="avisosDialog" class="avisos-dialog" aria-labelledby="avisosTitulo">
+    <form id="avisosForm" class="empresa" novalidate>
+      <p class="eyebrow">A TU MEDIDA</p><h2 id="avisosTitulo">Entérate de lo nuevo</h2>
+      <p class="muted">Completa tus datos de cliente y elige dónde recibir novedades de laptops y ofertas. Puedes cambiar tus preferencias cuando quieras en «Mis avisos».</p>
+      <label>DNI<input name="dni" inputmode="numeric" maxlength="8" required placeholder="8 dígitos" aria-describedby="avDniError"><small id="avDniError" class="cliente-error" aria-live="polite"></small></label>
+      <button type="button" id="avisosConsultarDni" class="btn btn--ghost">Consultar DNI</button>
+      <p class="muted">Consulta tus nombres y apellidos. Revisa los datos antes de guardar.</p>
+      <label>Nombres<input name="nombres" maxlength="80" required autocomplete="given-name" aria-describedby="avNombresError"><small id="avNombresError" class="cliente-error" aria-live="polite"></small></label>
+      <label>Apellidos<input name="apellidos" maxlength="100" required autocomplete="family-name" aria-describedby="avApellidosError"><small id="avApellidosError" class="cliente-error" aria-live="polite"></small></label>
+      <label>Dirección (opcional)<input name="direccion" maxlength="200" autocomplete="street-address" aria-describedby="avDireccionError"><small id="avDireccionError" class="cliente-error" aria-live="polite"></small></label>
+      <section class="direccion-mapa" aria-label="Ubicación de la dirección">
+        <input type="hidden" name="latitud"><input type="hidden" name="longitud">
+        <details id="direccionMapaDetalle"><summary>Elegir dirección en el mapa <span>(opcional)</span></summary>
+          <p>Acerca el mapa y pulsa sobre tu dirección, o arrastra el marcador. Completaremos el campo Dirección; revisa y añade el número o referencias.</p>
+          <p class="muted">El mapa carga imágenes de OpenStreetMap. Al marcar un punto, sus coordenadas se consultan en Nominatim para obtener la dirección. La ubicación se guarda con tu ficha al pulsar «Guardar mis datos».</p>
+          <div id="direccionMapa" tabindex="0" aria-label="Mapa de dirección. Usa las flechas para desplazarte y los botones de zoom para acercarte."></div>
+          <div class="mapa-acciones"><button type="button" id="mapaCentro" class="btn btn--ghost btn--sm">Marcar el centro del mapa</button><button type="button" id="mapaQuitar" class="btn btn--ghost btn--sm">Quitar ubicación</button></div>
+        </details>
+        <p id="mapaEstado" role="status">Sin ubicación seleccionada.</p>
+      </section>
+      <label>Correo electrónico<input name="correo" type="email" maxlength="150" autocomplete="email" placeholder="tunombre@gmail.com" aria-describedby="avCorreoError"><small id="avCorreoError" class="cliente-error" aria-live="polite"></small></label>
+      <label>Teléfono<input name="telefono" type="tel" inputmode="numeric" maxlength="9" autocomplete="tel-national" placeholder="9 dígitos, sin +51" aria-describedby="avTelefonoError"><small id="avTelefonoError" class="cliente-error" aria-live="polite"></small></label>
+      <fieldset><legend>¿Dónde autorizas recibir avisos?</legend>
+        <label class="av-check"><input name="porCorreo" type="checkbox"> Quiero recibir avisos por correo.</label>
+        <label class="av-check"><input name="porTelefono" type="checkbox"> Quiero recibir avisos en mi teléfono.</label>
+        <label>Canal del teléfono<select name="canalTelefono"><option value="sms">SMS</option><option value="whatsapp">WhatsApp</option></select></label>
+      </fieldset>
+      <fieldset><legend>¿Qué te interesa?</legend>
+        <label class="av-check"><input name="novedades" type="checkbox"> Nuevas laptops en el catálogo</label>
+        <label class="av-check"><input name="ofertas" type="checkbox"> Ofertas y promociones</label>
+      </fieldset>
+      <p class="muted">Puedes desmarcar ambos canales para dejar de recibir avisos.</p><p class="muted" id="avisosDisponibilidad"></p>
+      <section class="avisos-terminos" aria-label="Términos y condiciones">
+        <details id="avisosTerminosDetalle">
+          <summary>Términos y condiciones <span>Leer antes de aceptar</span></summary>
+          <div class="avisos-terminos__contenido">
+            <p><strong>GameLab · Versión 2 · 9 de octubre de 2026</strong></p>
+            <h3>1. Uso de GameLab</h3><p>GameLab te permite explorar y comparar laptops. Los precios y las especificaciones son referenciales y deben confirmarse con el vendedor antes de comprar.</p>
+            <h3>2. Datos de tu ficha</h3><p>Al guardar, tus datos de identidad y contacto se vinculan a tu cuenta y se guardan en GameLab. El administrador puede consultarlos y gestionar tu ficha de cliente. La dirección y el punto del mapa son opcionales. Si eliges un punto, sus coordenadas se guardan con tu ficha y el administrador puede consultarlas. Al abrir el mapa se cargan imágenes de OpenStreetMap para la zona visible.</p>
+            <h3>3. Consulta por DNI</h3><p>Al pulsar «Consultar DNI», el número se envía al servicio de consulta de DNI para recuperar nombres y apellidos. Revisa la información obtenida antes de guardarla y utiliza tus propios datos.</p>
+            <h3>4. Avisos opcionales</h3><p>Aceptar estos términos no activa publicidad. Recibirás novedades u ofertas solo por los canales que marques y cuando el envío esté habilitado. Puedes retirar esa autorización desmarcando los canales en «Mis avisos» y guardando los cambios.</p>
+            <h3>5. Cambios y consultas</h3><p>Puedes actualizar tu información desde «Mis avisos». Para solicitar la eliminación de tu ficha o resolver una consulta, contacta al administrador de GameLab.</p>
+          </div>
+        </details>
+        <label class="av-check"><input type="checkbox" name="aceptaTerminos" required aria-describedby="avisosTerminosError"> He leído y acepto los términos y condiciones de GameLab.</label>
+        <small id="avisosTerminosError" class="cliente-error" role="alert"></small>
+      </section>
+      <p id="avisosEstado" role="status" aria-live="polite"></p>
+      <div class="empresa__actions"><button type="submit" class="btn btn--primary">Guardar mis datos</button><button type="button" id="avisosCerrar" class="btn btn--ghost">Ahora no</button></div>
+    </form>
+  </dialog>
+  <script src="vendor/leaflet/leaflet.js" defer></script>
+  <script src="js/direccion-mapa.js" defer></script>
+  <script src="js/avisos.js?v=20261107f" defer></script>
+  <script src="js/photos.js"></script>
+  <script src="js/data.js"></script>
+  <script src="vendor/qrcode/qrcode.js"></script>
+  <script src="js/pedido-envio.js?v=20261119b"></script>
+  <script src="js/pagos-yape.js?v=20261120a"></script>
+  <script src="js/tienda.js?v=20261119d"></script>
+  <script src="js/puntuacion.js"></script>
+  <script src="js/black-friday.js?v=20261114b"></script>
+  <script src="js/app.js?v=20261125a"></script>
+  <script src="js/experience.js"></script>
+  <script type="module" src="js/anatomia-3d.js?v=20261114"></script>
+  <script src="js/empresa.js"></script>
+  <script src="js/cliente-validation.js"></script>
+  <script src="js/clientes.js"></script>
+  <script src="js/panel-admin.js"></script>
+  <script src="js/campanas-admin.js?v=20261114b"></script>
+  <script src="js/chat-mascota.js?v=20261128b"></script>
+  <script src="js/mascota.js?v=20261125a"></script>
+</body>
+</html>

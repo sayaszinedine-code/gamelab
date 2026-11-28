@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="SingletonDemo (50 hilos → 1 instancia)" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.gamelab.patrones.creacional.singleton.SingletonDemo" />
+    <module name="comparador-laptops" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

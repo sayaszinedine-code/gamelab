@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script src="js/theme-init.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Puesto del vendedor — GameLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=20261110d">
+  <link rel="stylesheet" href="css/design-refresh.css?v=20261110d">
+  <link rel="stylesheet" href="css/tienda.css?v=20261114a">
+  <link rel="stylesheet" href="css/space-theme.css?v=20261110d">
+  <link rel="stylesheet" href="css/paleta-marino.css?v=20261119b">
+  <link rel="stylesheet" href="css/vendedor.css?v=20261119b">
+  <link rel="stylesheet" href="css/black-friday.css?v=20261114d">
+  <link rel="stylesheet" href="css/mascota.css?v=20261128a">
+  <link rel="stylesheet" href="css/pagos-yape.css?v=20261119a">
+</head>
+<body class="shop vend">
+  <!-- Puesto de trabajo del rol VENDEDOR. Cada dato sale de MySQL por /api/ventas y /api/tienda; lo que puede o no hacer lo decide el servidor (decorador ConRol). -->
+  <a class="vend-saltar" href="#vendMain">Saltar al contenido</a>
+  <header class="shop-header vend-header">
+    <div class="shop-header__inner">
+      <button type="button" class="vend-menu-btn" id="vendMenuBtn" aria-controls="vendNav" aria-expanded="false" aria-label="Abrir menú">☰</button>
+      <a href="#/inicio" class="logo">
+        <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M4 22 16 4l12 18h-6l-6-10-6 10z" fill="currentColor"/><path d="M9 28h14l-2-4H11z" fill="currentColor" opacity=".7"/></svg>
+        <span>Game<strong>Lab</strong> <small class="vend-header__rol">Vendedor</small></span>
+      </a>
+      <span id="vendUsuario" class="vend-user"></span>
+      <button type="button" class="btn btn--ghost" id="vendSalir">Cerrar sesión</button>
+    </div>
+  </header>
+  <p class="shop-notice"><strong>Modo PRUEBA.</strong> Las ventas descuentan unidades de prueba y no generan cobros reales. Los documentos no tienen valor fiscal.</p>
+
+  <div class="vend-layout">
+    <nav class="vend-nav" id="vendNav" aria-label="Secciones del vendedor">
+      <p class="vend-nav__grupo">Atención</p>
+      <a href="#/inicio" data-nav="inicio"><span aria-hidden="true">◈</span> Inicio</a>
+      <a href="#/venta" data-nav="venta"><span aria-hidden="true">＋</span> Nueva venta</a>
+      <a href="#/cotizaciones" data-nav="cotizaciones"><span aria-hidden="true">✎</span> Cotizaciones</a>
+      <a href="#/comparar" data-nav="comparar"><span aria-hidden="true">⚖</span> Comparar</a>
+      <p class="vend-nav__grupo">Gestión</p>
+      <a href="#/pedidos" data-nav="pedidos"><span aria-hidden="true">▤</span> Pedidos</a>
+      <a href="#/verificar" data-nav="verificar"><span aria-hidden="true">✓</span> Pagos Yape <span data-yape-contador hidden>0</span></a>
+      <a href="#/clientes" data-nav="clientes"><span aria-hidden="true">☺</span> Clientes</a>
+      <a href="#/stock" data-nav="stock"><span aria-hidden="true">▦</span> Stock</a>
+      <p class="vend-nav__grupo">Cuenta</p>
+      <a href="#/cuenta" data-nav="cuenta"><span aria-hidden="true">◉</span> Mi cuenta</a>
+      <a href="#/permisos" data-nav="permisos"><span aria-hidden="true">⚿</span> Permisos</a>
+    </nav>
+
+    <main class="shop-main vend-main" id="vendMain" tabindex="-1">
+      <p id="vendEstado" class="vend-estado" role="status" aria-live="polite"></p>
+
+      <!-- ===== Inicio / Resumen ===== -->
+      <section id="inicio" hidden>
+        <div class="vend-titulo">
+          <div><span class="eyebrow" id="saludoFecha">Hoy</span><h1 id="saludo">Hola</h1></div>
+          <div class="shop-actions"><a class="btn btn--primary" href="#/venta">＋ Nueva venta</a><button type="button" class="btn btn--ghost" data-recargar>Actualizar</button></div>
+        </div>
+        <div id="resumen" class="vend-cuerpo"></div>
+      </section>
+
+      <!-- ===== Nueva venta en mostrador ===== -->
+      <section id="venta" hidden>
+        <div class="vend-titulo"><div><span class="eyebrow">Mostrador</span><h1>Nueva venta</h1>
+          <p class="muted">1. Toca las laptops que el cliente quiere · 2. Identifica al cliente por su DNI · 3. Elige pago y entrega, y confirma. No hace falta escribir el nombre del equipo.</p></div></div>
+        <div class="vend-pos">
+          <!-- Catálogo visual: filtros con un toque y tarjetas con foto (no hay que saber el nombre del equipo). -->
+          <div class="shop-panel vend-catalogo" id="ventaCatalogo"></div>
+          <aside class="vend-caja" aria-label="Venta actual">
+          <div class="shop-panel vend-paso" id="ventaEquipos"></div>
+          <div class="shop-panel vend-paso" id="ventaCliente"></div>
+          <form class="shop-panel vend-paso" id="ventaPago" novalidate>
+            <h2><span class="vend-num">3</span> Pago y entrega</h2>
+            <label>Método de pago
+              <select name="metodo" id="ventaMetodo">
+                <option value="EFECTIVO">Efectivo</option>
+                <option value="TARJETA">Tarjeta (POS)</option>
+                <option value="YAPE">Yape</option>
+                <option value="PLIN">Plin</option>
+                <option value="TRANSFERENCIA">Transferencia bancaria</option>
+              </select>
+            </label>
+            <fieldset class="vend-metodo" data-metodo="TARJETA" hidden disabled>
+              <div class="vend-fila2">
+                <label>Tipo<select name="tarjetaTipo"><option value="DEBITO">Débito</option><option value="CREDITO">Crédito</option></select></label>
+                <label>Titular<input name="tarjetaTitular" maxlength="60" autocomplete="off" required></label>
+              </div>
+              <label>Número de tarjeta (de prueba)<input name="tarjetaNumero" inputmode="numeric" maxlength="23" autocomplete="off" placeholder="4111 1111 1111 1111" required></label>
+              <div class="vend-fila2">
+                <label>Vence (MM/AA)<input name="tarjetaVencimiento" inputmode="numeric" maxlength="5" placeholder="12/28" autocomplete="off" required></label>
+                <label>CVV<input name="tarjetaCvv" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
+              </div>
+            </fieldset>
+            <fieldset class="vend-metodo" data-metodo="YAPE PLIN" hidden disabled>
+              <div class="vend-fila2">
+                <label>Celular del cliente<input name="billeteraCelular" inputmode="numeric" maxlength="9" placeholder="9 dígitos" required></label>
+                <label>Código de aprobación<input name="billeteraCodigo" inputmode="numeric" maxlength="6" placeholder="6 dígitos" required></label>
+              </div>
+            </fieldset>
+            <fieldset class="vend-metodo" data-metodo="TRANSFERENCIA" hidden disabled>
+              <div class="vend-fila2">
+                <label>Banco<select name="transferenciaBanco"><option>BCP</option><option>Interbank</option><option>BBVA</option><option>Scotiabank</option><option>BanBif</option><option>Banco de la Nación</option></select></label>
+                <label>N.º de operación<input name="transferenciaOperacion" inputmode="numeric" maxlength="12" placeholder="6 a 12 dígitos" required></label>
+              </div>
+            </fieldset>
+            <label>Entrega
+              <select name="entrega" id="ventaEntrega">
+                <option value="RECOJO">Se lo lleva / recojo en tienda</option>
+                <option value="DOMICILIO">Envío a domicilio o agencia (Lima y provincias)</option>
+              </select>
+            </label>
+            <label class="vend-check" id="ventaAhoraLbl"><input type="checkbox" name="entregarAhora" id="ventaAhora" checked> El cliente se lleva el equipo ahora (queda Entregado)</label>
+            <fieldset id="ventaDomicilio" class="vend-envio" hidden disabled>
+              <div class="vend-fila2">
+                <label>Departamento<select name="departamento" required><option value="">Cargando…</option></select></label>
+                <label>Provincia<select name="provincia" required><option value="">Elige la provincia</option></select></label>
+              </div>
+              <label>Distrito<select name="distrito" class="js-distrito-lista" required hidden disabled></select><input name="distrito" class="js-distrito-texto" minlength="2" maxlength="60" required></label>
+              <label>Dirección (calle, número, dpto.)<input name="direccion" minlength="8" maxlength="180" required></label>
+              <label>Referencia (opcional)<input name="referencia" maxlength="60"></label>
+              <div id="ventaEnvioOpciones" class="envio-opciones" role="radiogroup" aria-label="Opciones de envío" aria-live="polite"></div>
+            </fieldset>
+            <!-- Sin SUNAT: cada venta lleva un comprobante de compra interno de GameLab. -->
+            <input type="hidden" name="comprobante" id="ventaComprobante" value="BOLETA">
+            <fieldset id="ventaFactura" hidden disabled></fieldset>
+            <div class="vend-total" id="ventaTotal"></div>
+            <p class="vend-error" id="ventaError" role="alert" hidden></p>
+            <div class="shop-actions">
+              <button type="submit" class="btn btn--primary" id="ventaConfirmar">Confirmar venta</button>
+              <button type="button" class="btn btn--ghost" id="ventaCotizar">Guardar como cotización</button>
+              <button type="button" class="btn btn--ghost" id="ventaLimpiar">Empezar de nuevo</button>
+            </div>
+          </form>
+          </aside>
+        </div>
+        <a class="vend-barra-venta" id="ventaBarra" href="#ventaEquipos" hidden></a>
+        <div id="ventaResultado" hidden></div>
+      </section>
+
+      <!-- ===== Cotizaciones ===== -->
+      <section id="cotizaciones" hidden>
+        <div class="vend-titulo"><div><span class="eyebrow">Proformas</span><h1>Cotizaciones</h1>
+          <p class="muted">Una cotización guarda los precios de hoy para un cliente durante 7 días. <strong>No descuenta stock.</strong> Se arma en «Nueva venta» con «Guardar como cotización».</p></div>
+          <div class="shop-actions"><a class="btn btn--primary" href="#/venta">Armar una cotización</a></div></div>
+        <div id="listaCotizaciones" class="vend-cuerpo"></div>
+      </section>
+
+      <!-- ===== Comparar para asesorar ===== -->
+      <section id="comparar" hidden>
+        <div class="vend-titulo"><div><span class="eyebrow">Asesoría</span><h1>Comparar laptops</h1>
+          <p class="muted">Elige 2 o 3 equipos y muéstrale al cliente las diferencias. El puntaje es el mismo del comparador público (puntuacion.js).</p></div></div>
+        <div class="shop-panel">
+          <div class="vend-filtros">
+            <label>Buscar equipo<input id="compararBuscar" type="search" placeholder="Marca, modelo, GPU…" maxlength="60" autocomplete="off"></label>
+            <label>Uso del cliente
+              <select id="compararPerfil">
+                <option value="gamer">Gaming AAA</option><option value="competitivo">Gaming competitivo</option>
+                <option value="creador">Creación y streaming</option><option value="estudiante">Estudio y movilidad</option><option value="oficina">Oficina</option>
+              </select>
+            </label>
+          </div>
+          <div id="compararSugerencias" class="vend-sugerencias"></div>
+          <div id="compararElegidos" class="vend-chips"></div>
+        </div>
+        <div id="compararTabla" class="vend-cuerpo"></div>
+      </section>
+
+      <!-- ===== Pedidos ===== -->
+      <section id="pedidos" hidden>
+        <div class="vend-titulo"><div><span class="eyebrow">Seguimiento</span><h1>Pedidos de la tienda</h1>
+          <p class="muted">Avanza cada pedido: Confirmado → Preparando → Enviado o Listo para recoger → Entregado.</p></div></div>
+        <form class="shop-panel vend-filtros vend-filtros--pedidos" id="filtrosPedidos">
+          <label>Buscar<input name="q" type="search" placeholder="DNI (8 dígitos), n.º de pedido o nombre" maxlength="60"></label>
+          <label>Estado
+            <select name="estado">
+              <option value="">Todos</option><option value="PENDIENTE">Pendiente</option><option value="POR_VERIFICAR">Pago por verificar</option><option value="CONFIRMADO">Confirmado</option>
+              <option value="PREPARANDO">Preparando</option><option value="ENVIADO">Enviado</option><option value="LISTO_RECOJO">Listo para recoger</option>
+              <option value="ENTREGADO">Entregado</option><option value="CANCELADO">Cancelado</option>
+            </select>
+          </label>
+          <label>Origen<select name="origen"><option value="">Web y mostrador</option><option value="MOSTRADOR">Mostrador</option><option value="WEB">Tienda web</option></select></label>
+          <label>Desde<input name="desde" type="date"></label>
+          <label>Hasta<input name="hasta" type="date"></label>
+          <label class="vend-check"><input type="checkbox" name="mias" value="1"> Solo mis ventas</label>
+          <div class="shop-actions"><button class="btn btn--primary" type="submit">Filtrar</button><button class="btn btn--ghost" type="reset">Limpiar</button></div>
+        </form>
+        <p class="muted" id="resumenPedidos"></p>
+        <div id="listaPedidos"></div>
+      </section>
+
+      <section id="verificar" hidden>
+        <div class="vend-titulo"><div><span class="eyebrow">Cobros reales</span><h1>Pagos por verificar</h1>
+          <p class="muted">Pagos con Yape o Plin que llegaron al QR de la tienda. Revisa la app de Yape y pulsa «Sí llegó» para confirmar el pedido.</p></div></div>
+        <div id="listaVerificar"></div>
+      </section>
+
+      <section id="pedido" hidden>
+        <p><a href="#/pedidos">← Volver a pedidos</a></p>
+        <div id="detallePedido"></div>
+      </section>
+
+      <!-- ===== Clientes ===== -->
+      <section id="clientes" hidden>
+        <div class="vend-titulo"><div><span class="eyebrow">Cartera</span><h1>Clientes</h1>
+          <p class="muted">Busca por DNI o nombre, revisa la ficha y sus compras, o registra un cliente nuevo. Editar y borrar es del administrador.</p></div>
+          <div class="shop-actions"><button type="button" class="btn btn--primary" id="nuevoClienteBtn">＋ Nuevo cliente</button></div></div>
+        <div class="vend-dos">
+          <div class="shop-panel">
+            <label>Buscar cliente<input id="buscarCliente" type="search" placeholder="DNI o nombre" maxlength="60" autocomplete="off"></label>
+            <div id="listaClientes"></div>
+          </div>
+          <div id="fichaCliente" class="vend-ficha"></div>
+        </div>
+      </section>
+
+      <!-- ===== Stock ===== -->
+      <section id="stock" hidden>
+        <div class="vend-titulo"><div><span class="eyebrow">Solo lectura</span><h1>Catálogo y stock</h1>
+          <p class="muted">Precio y unidades disponibles. Para cambiar existencias, habla con el administrador.</p></div></div>
+        <div class="shop-panel vend-filtros">
+          <label>Buscar<input id="buscarStock" type="search" placeholder="Ej.: ASUS ROG, Legion, 4090…" maxlength="60" autocomplete="off"></label>
+          <label>Mostrar
+            <select id="filtroStock"><option value="">Todo el catálogo</option><option value="bajo">Stock bajo</option><option value="agotado">Agotados</option><option value="disponible">Con stock</option></select>
+          </label>
+        </div>
+        <p class="muted" id="resumenStock"></p>
+        <div class="vend-tabla" id="tablaStock"></div>
+      </section>
+
+      <!-- ===== Mi cuenta ===== -->
+      <section id="cuenta" hidden>
+        <div class="vend-titulo"><div><span class="eyebrow">Perfil</span><h1>Mi cuenta</h1></div></div>
+        <div class="vend-dos">
+          <div class="shop-panel" id="datosCuenta"></div>
+          <form class="shop-panel" id="formClave" novalidate>
+            <h2>Cambiar contraseña</h2>
+            <label>Contraseña actual<input name="actual" type="password" autocomplete="current-password" maxlength="64" required></label>
+            <label>Nueva contraseña<input name="nueva" type="password" autocomplete="new-password" maxlength="64" required></label>
+            <ul class="vend-reglas" id="reglasClave">
+              <li data-r="largo">8 a 64 caracteres</li><li data-r="minus">Una minúscula</li><li data-r="mayus">Una MAYÚSCULA</li>
+              <li data-r="numero">Un número</li><li data-r="simbolo">Un símbolo (!, @, #…)</li><li data-r="espacio">Sin espacios ni acentos</li>
+            </ul>
+            <label>Repite la nueva<input name="nueva2" type="password" autocomplete="new-password" maxlength="64" required></label>
+            <p class="vend-error" id="claveError" role="alert" hidden></p>
+            <button class="btn btn--primary" type="submit" id="claveGuardar" disabled>Guardar contraseña</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===== Permisos ===== -->
+      <section id="permisos" hidden>
+        <div class="vend-titulo"><div><span class="eyebrow">Roles y permisos</span><h1>Administrador vs. vendedor</h1>
+          <p class="muted">Cada botón llama de verdad a la ruta del servidor con tu sesión de vendedor. Lo que no te corresponde responde <strong>403 · Acceso denegado</strong>: lo decide el decorador <code>ConRol</code> en el servidor, no esta página.</p></div>
+          <div class="shop-actions"><button type="button" class="btn btn--primary" id="probarTodo">Probar todos los accesos</button></div></div>
+        <div class="vend-tabla">
+          <table class="vend-permisos">
+            <thead><tr><th>Función</th><th>Ruta</th><th>ADMIN</th><th>VENDEDOR</th><th>Prueba</th><th>Respuesta del servidor</th></tr></thead>
+            <tbody id="tablaPermisos"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/photos.js"></script>
+  <script src="js/puntuacion.js?v=20261110d"></script>
+  <script src="js/pedido-envio.js?v=20261119b"></script>
+  <script src="js/pagos-yape.js?v=20261120a"></script>
+  <script src="js/vendedor.js?v=20261119b"></script>
+  <script src="js/mascota.js?v=20261125a"></script>
+</body>
+</html>
