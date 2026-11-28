@@ -46,6 +46,8 @@ public class AuthHandler implements HttpHandler {
     private final ControlDeIntentos intentos = ControlDeIntentos.getInstance();
     /** Última verificación de DNI por IP: frena el uso del registro para consultar DNI en masa. */
     private static final Map<String, Long> ULTIMA_VERIFICACION = new ConcurrentHashMap<>();
+    /** Último intento de registro por IP: el registro también consulta RENIEC. */
+    private static final Map<String, Long> ULTIMO_REGISTRO = new ConcurrentHashMap<>();
 
     @Override
     public void handle(HttpExchange ex) throws IOException {
@@ -232,7 +234,7 @@ public class AuthHandler implements HttpHandler {
             return;
         }
         var r = VerificacionIdentidad.verificar(dni);
-        Http.json(ex, r.ok() ? 200 : 404, r.json());
+        Http.json(ex, r.codigoHttp(), r.json());
     }
 
     /** "QUISPE ROJAS, ANA LUCÍA" → "Ana Lucía Quispe" (máx. 40 letras, como exige AuthValidation.name). */
@@ -277,6 +279,25 @@ public class AuthHandler implements HttpHandler {
             Http.json(ex, 429, Json.error(
                 "Se han creado varias cuentas desde este equipo. Espera "
                 + (esperaAlta / 60 + 1) + " min antes de crear otra."));
+            return;
+        }
+        // Todo lo que se puede revisar sin RENIEC va ANTES: una consulta a RENIEC cuesta dinero y
+        // un formulario inválido repetido en bucle agotaría la cuota.
+        String errorDatos = AuthValidation.username(usuario);
+        if (errorDatos == null) errorDatos = AuthValidation.newPassword(password);
+        if (errorDatos == null && (correo.isBlank() || correo.strip().length() > 150 || !ClienteRepository.correoValido(correo.strip())))
+            errorDatos = "Escribe un correo válido (ej.: tunombre@gmail.com). Ahí te llegará el código si tu cuenta se bloquea.";
+        if (errorDatos == null && users.exists(usuario)) errorDatos = "El usuario «" + usuario + "» ya existe. Elige otro.";
+        if (errorDatos == null && users.dniEnUso(dni)) errorDatos = "Ya existe una cuenta con ese DNI. Inicia sesión o pide ayuda al administrador.";
+        if (errorDatos != null) {
+            Http.json(ex, 400, Json.error(errorDatos));
+            return;
+        }
+        // Una consulta a RENIEC cada 3 s por equipo (la misma regla que el paso «Verificar DNI»).
+        long ahora = System.currentTimeMillis();
+        Long antes = ULTIMO_REGISTRO.put(ip, ahora);
+        if (antes != null && ahora - antes < 3000) {
+            Http.json(ex, 429, Json.error("Espera unos segundos e inténtalo de nuevo."));
             return;
         }
         // El servidor vuelve a verificar el DNI: nunca confía en lo que dijo el navegador.

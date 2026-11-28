@@ -18,7 +18,7 @@ import java.sql.Connection;
 import java.util.*;
 
 /**
- * En producción (sin GAMELAB_PAGOS_PRUEBA=true) ningún cliente puede dar por pagado su propio pedido:
+ * En producción (sin GAMELAB_MODO_PRUEBA=true) ningún cliente puede dar por pagado su propio pedido:
  *   - no se crean pedidos con tarjeta o transferencia simuladas, ni con QR sin Mercado Pago real;
  *   - /api/tienda/pago-prueba (pagar) solo confirma el efectivo contra entrega;
  *   - el QR local no se genera y /api/qr-local responde 404.
@@ -53,16 +53,16 @@ public class PagosProduccionDemo {
         return m;
     }
 
-    static void modoPrueba(boolean activo) { System.setProperty("gamelab.pagosPrueba", String.valueOf(activo)); }
+    static void modoPrueba(boolean activo) { System.setProperty("gamelab.modoPrueba", String.valueOf(activo)); }
 
     public static void main(String[] args) throws Exception {
         // ---------- interruptor ----------
-        System.clearProperty("gamelab.pagosPrueba");
+        System.clearProperty("gamelab.modoPrueba");
         boolean porDefecto = ModoPagos.simulados();
-        check("Por defecto los pagos simulados están apagados" + (System.getenv("GAMELAB_PAGOS_PRUEBA") != null ? " (ignorado: GAMELAB_PAGOS_PRUEBA está definida)" : ""),
-            System.getenv("GAMELAB_PAGOS_PRUEBA") != null || !porDefecto);
+        check("Por defecto los pagos simulados están apagados" + (System.getenv("GAMELAB_MODO_PRUEBA") != null ? " (ignorado: GAMELAB_MODO_PRUEBA está definida)" : ""),
+            System.getenv("GAMELAB_MODO_PRUEBA") != null || !porDefecto);
         modoPrueba(true);
-        check("Se encienden con gamelab.pagosPrueba=true", ModoPagos.simulados());
+        check("Se encienden con gamelab.modoPrueba=true", ModoPagos.simulados());
 
         var db = DatabaseConnection.getInstance();
         Connection c = db.getConnection();
@@ -121,7 +121,7 @@ public class PagosProduccionDemo {
                 ModoPagos.disponibles().contains("TARJETA") && ModoPagos.disponibles().contains("TRANSFERENCIA"));
         } finally {
             if (server != null) server.stop(0);
-            System.clearProperty("gamelab.pagosPrueba");
+            System.clearProperty("gamelab.modoPrueba");
             sql(c, "DELETE y FROM tienda_pagos_yape y JOIN tienda_pedidos p ON y.pedido_id=p.id WHERE p.usuario=?", a);
             sql(c, "DELETE e FROM tienda_eventos e JOIN tienda_pedidos p ON e.pedido_id=p.id WHERE p.usuario=?", a);
             sql(c, "DELETE l FROM tienda_lineas l JOIN tienda_pedidos p ON l.pedido_id=p.id WHERE p.usuario=?", a);

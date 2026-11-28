@@ -360,11 +360,10 @@ PREPARE ampliar_hash FROM @sql_ampliar_hash;
 EXECUTE ampliar_hash;
 DEALLOCATE PREPARE ampliar_hash;
 
--- Personal de la tienda (contraseñas iniciales en SHA-256 antiguo: pasan a PBKDF2 en su primer login; cada uno puede cambiarla en «Mi cuenta»).
--- INSERT IGNORE: si la cuenta ya existe no se toca, así no se pisa una contraseña cambiada.
-INSERT IGNORE INTO usuarios (usuario, dni, dni_verificado, dni_fuente, nombre, correo, telefono, rol, password_hash) VALUES
-  ('mitsuo',  '60XXXX47', TRUE, 'ALTA DE PERSONAL', 'Alberto Mitsuo Cruz Palomino',     'admin@example.com', '900000001', 'ADMIN',    'HASH-RETIRADO-DEL-REPOSITORIO'),
-  ('joandry', '61XXXX51', TRUE, 'ALTA DE PERSONAL', 'Joandry Antony Patala Carhuancho', 'vendedor@example.com',    '900000002', 'VENDEDOR', 'HASH-RETIRADO-DEL-REPOSITORIO');
+-- Personal de la tienda: ya NO se siembra aquí (los hashes iniciales quedaban dentro del jar y del repositorio,
+-- y una cuenta borrada reaparecía con su contraseña inicial en cada arranque). Las cuentas existentes no se tocan.
+-- Para crear una cuenta del personal en una base nueva:
+--   java -cp gamelab.jar com.gamelab.CrearPersonal <usuario> <dni> <ADMIN|VENDEDOR> "<Nombre completo>" <correo> [telefono]
 -- Las cuentas antiguas con ficha de cliente toman el DNI de su ficha (si nadie más lo usa).
 UPDATE usuarios u JOIN cliente_cuentas v ON v.usuario=u.usuario JOIN clientes c ON c.id=v.cliente_id
    SET u.dni=c.dni, u.dni_fuente='FICHA'
@@ -379,6 +378,12 @@ SET @sql_pedido_dni = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE tienda_pedidos ADD C
 PREPARE agregar_pedido_dni FROM @sql_pedido_dni;
 EXECUTE agregar_pedido_dni;
 DEALLOCATE PREPARE agregar_pedido_dni;
+-- Venta de mostrador visible en una cuenta web SOLO si el vendedor la vinculó (el cliente le mostró su cuenta).
+-- Antes bastaba el mismo DNI, y cualquiera podía registrarse con el DNI de otra persona y ver sus compras.
+SET @sql_pedido_cliente_usuario = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE tienda_pedidos ADD COLUMN cliente_usuario VARCHAR(20) NULL AFTER dni', 'DO 0') FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'tienda_pedidos' AND COLUMN_NAME = 'cliente_usuario');
+PREPARE agregar_pedido_cliente_usuario FROM @sql_pedido_cliente_usuario;
+EXECUTE agregar_pedido_cliente_usuario;
+DEALLOCATE PREPARE agregar_pedido_cliente_usuario;
 UPDATE tienda_pedidos p JOIN usuarios u ON u.usuario=p.usuario SET p.dni=u.dni WHERE p.dni IS NULL AND p.vendedor IS NULL AND u.dni IS NOT NULL;
 
 -- DNI sintéticos (FICTICIOS, solo para pruebas) creados por GeneradorDniSintetico.

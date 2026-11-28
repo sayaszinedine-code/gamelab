@@ -9,8 +9,8 @@ import java.util.List;
  * ¿Se permiten los pagos simulados (tarjeta y transferencia de prueba, QR local, Yape simulado)?
  *
  * Están APAGADOS por defecto: en producción ningún cliente puede dar por pagado su propio pedido.
- * Para la exposición o el desarrollo local se encienden con la variable de entorno
- * GAMELAB_PAGOS_PRUEBA=true (o -Dgamelab.pagosPrueba=true, que tiene prioridad).
+ * Para la exposición o el desarrollo local se encienden con el modo prueba
+ * (GAMELAB_MODO_PRUEBA=true o -Dgamelab.modoPrueba=true; ver com.gamelab.ModoPrueba).
  *
  * Con los simulados apagados solo se cobra con:
  *   - EFECTIVO (se paga al recibir),
@@ -21,10 +21,9 @@ public final class ModoPagos {
 
     private ModoPagos() {}
 
+    /** Los pagos simulados siguen al modo prueba general (com.gamelab.ModoPrueba). */
     public static boolean simulados() {
-        String prop = System.getProperty("gamelab.pagosPrueba");
-        if (prop != null) return "true".equalsIgnoreCase(prop.strip());
-        return "true".equalsIgnoreCase(String.valueOf(System.getenv("GAMELAB_PAGOS_PRUEBA")).strip());
+        return com.gamelab.ModoPrueba.activo();
     }
 
     /** Métodos que el checkout puede ofrecer ahora mismo. */

@@ -274,8 +274,15 @@ public final class VentasRepository {
             BigDecimal envio = despacho.costo();
             String id = UUID.randomUUID().toString();
             String nombre = (cli.get("nombres") + " " + cli.get("apellidos")).strip();
-            ejecutar(c, "INSERT INTO tienda_pedidos(id,usuario,vendedor,dni,clave,metodo,metodo_detalle,subtotal,envio,total,nombre,correo,telefono,direccion,ciudad,entrega) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                id, vendedor, vendedor, cli.get("dni"), clave, metodo.clave(), detallePago, subtotal, envio, subtotal.add(envio),
+            // Solo si el vendedor confirma que el cliente le mostró su cuenta web, la venta se ve en esa cuenta.
+            String cuentaWeb = null;
+            if ("true".equals(f.get("vincularCuenta"))) {
+                var cuentas = filas(c, "SELECT usuario FROM usuarios WHERE dni=? AND rol='USER'", cli.get("dni"));
+                if (cuentas.isEmpty()) throw new IllegalArgumentException("Ese DNI no tiene cuenta web en GameLab. Desmarca «vincular a su cuenta web» para continuar.");
+                cuentaWeb = cuentas.get(0).get("usuario");
+            }
+            ejecutar(c, "INSERT INTO tienda_pedidos(id,usuario,vendedor,dni,cliente_usuario,clave,metodo,metodo_detalle,subtotal,envio,total,nombre,correo,telefono,direccion,ciudad,entrega) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                id, vendedor, vendedor, cli.get("dni"), cuentaWeb, clave, metodo.clave(), detallePago, subtotal, envio, subtotal.add(envio),
                 nombre.length() > 100 ? nombre.substring(0, 100) : nombre, cli.get("correo"), telefono,
                 "DOMICILIO".equals(entrega) ? despacho.direccion() : "Venta en tienda (mostrador)",
                 despacho.ciudad(), entrega);

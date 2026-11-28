@@ -27,11 +27,14 @@ import java.util.Properties;
  */
 public final class VerificacionIdentidad {
 
-    public enum Estado { VERIFICADO, NO_ENCONTRADO, INVALIDO }
+    /** NO_DISPONIBLE: RENIEC no está configurado o no respondió, y no estamos en modo prueba. */
+    public enum Estado { VERIFICADO, NO_ENCONTRADO, INVALIDO, NO_DISPONIBLE }
 
     /** Lo que vio la verificación. persona es null salvo en VERIFICADO. */
     public record Resultado(Estado estado, Persona persona, String fuente, boolean simulada, String aviso) {
         public boolean ok() { return estado == Estado.VERIFICADO; }
+        /** 200 verificado, 503 servicio no disponible, 404 el resto. */
+        public int codigoHttp() { return ok() ? 200 : estado == Estado.NO_DISPONIBLE ? 503 : 404; }
 
         /** JSON compatible con los formularios que ya leían la respuesta de Decolecta. */
         public String json() {
@@ -50,7 +53,31 @@ public final class VerificacionIdentidad {
     /** Texto que acompaña SIEMPRE a una verificación simulada. */
     public static final String ROTULO_SIMULACION = "SIMULACIÓN — verificación de prueba: los datos son ficticios.";
 
+    private static final String NO_DISPONIBLE = "No pudimos verificar tu DNI en este momento. Inténtalo en unos minutos.";
+    /** Tope de consultas reales a RENIEC (cuestan dinero): por minuto, para toda la tienda. */
+    private static final int MAX_CONSULTAS_MINUTO = Integer.getInteger("reniec.maxPorMinuto", 30);
+    private static final java.util.Deque<Long> CONSULTAS = new java.util.ArrayDeque<>();
+    /** Respuestas reales de RENIEC por DNI durante 10 minutos: repetir el DNI no gasta otra consulta. */
+    private static final long CACHE_MS = 10 * 60_000L;
+    private record EnCache(Resultado resultado, long hasta) {}
+    private static final java.util.Map<String, EnCache> CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+
     private VerificacionIdentidad() {}
+
+    /** Sin RENIEC: en modo prueba se usa la simulación rotulada; en producción, el DNI no se da por verificado. */
+    private static Resultado sinReniec(String dni, String motivo) {
+        if (com.gamelab.ModoPrueba.activo()) return conEstrategia(new VerificacionSimulada(), dni, ROTULO_SIMULACION + " " + motivo);
+        System.out.println("[DNI] " + motivo + " No se verifica el DNI (producción).");
+        return new Resultado(Estado.NO_DISPONIBLE, null, "", false, NO_DISPONIBLE);
+    }
+
+    private static synchronized boolean hayCupo() {
+        long ahora = System.currentTimeMillis();
+        while (!CONSULTAS.isEmpty() && ahora - CONSULTAS.peekFirst() > 60_000) CONSULTAS.pollFirst();
+        if (CONSULTAS.size() >= MAX_CONSULTAS_MINUTO) return false;
+        CONSULTAS.addLast(ahora);
+        return true;
+    }
 
     public static Resultado verificar(String dni) {
         if (dni == null || !dni.matches("[0-9]{8}"))
@@ -60,19 +87,23 @@ public final class VerificacionIdentidad {
 
         Properties config = configuracion();
         String token = valor("RENIEC_API_TOKEN", config, "reniec.token", "");
-        if (token.isEmpty())
-            return conEstrategia(new VerificacionSimulada(), dni, ROTULO_SIMULACION + " No hay token de RENIEC configurado.");
+        if (token.isEmpty()) return sinReniec(dni, "No hay token de RENIEC configurado.");
+        EnCache guardado = CACHE.get(dni);
+        if (guardado != null && guardado.hasta() > System.currentTimeMillis()) return guardado.resultado();
+        if (!hayCupo()) return sinReniec(dni, "Se alcanzó el tope de consultas a RENIEC por minuto.");
         try {
             VerificadorDni reniec = new VerificacionReniec(valor("RENIEC_API_URL", config, "reniec.url", "https://api.decolecta.com/v1/reniec/dni"), token);
             Optional<Persona> p = reniec.verificar(dni);
-            return p.map(persona -> new Resultado(Estado.VERIFICADO, persona, reniec.fuente(), false, "Identidad verificada con RENIEC (Decolecta)."))
+            Resultado r = p.map(persona -> new Resultado(Estado.VERIFICADO, persona, reniec.fuente(), false, "Identidad verificada con RENIEC (Decolecta)."))
                     .orElseGet(() -> new Resultado(Estado.NO_ENCONTRADO, null, reniec.fuente(), false, "RENIEC no encontró datos para ese DNI. Revisa el número."));
+            if (CACHE.size() > 5_000) CACHE.clear();
+            CACHE.put(dni, new EnCache(r, System.currentTimeMillis() + CACHE_MS));
+            return r;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return conEstrategia(new VerificacionSimulada(), dni, ROTULO_SIMULACION + " La consulta a RENIEC se interrumpió.");
+            return sinReniec(dni, "La consulta a RENIEC se interrumpió.");
         } catch (Exception e) {
-            System.out.println("[DNI] RENIEC no respondió (" + e.getMessage() + "); se usa la verificación simulada.");
-            return conEstrategia(new VerificacionSimulada(), dni, ROTULO_SIMULACION + " RENIEC no respondió.");
+            return sinReniec(dni, "RENIEC no respondió (" + e.getClass().getSimpleName() + ").");
         }
     }
 

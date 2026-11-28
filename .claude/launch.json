@@ -5,7 +5,7 @@
       "name": "gamelab-prueba",
       "runtimeExecutable": "java",
       "runtimeArgs": [
-        "-Dgamelab.pagosPrueba=true",
+        "-Dgamelab.modoPrueba=true",
         "-cp",
         "src/main/resources:target/classes:/home/joandry/.m2/repository/com/mysql/mysql-connector-j/9.3.0/mysql-connector-j-9.3.0.jar",
         "com.gamelab.App",

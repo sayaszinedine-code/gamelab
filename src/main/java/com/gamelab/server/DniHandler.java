@@ -28,7 +28,7 @@ final class DniHandler {
                 }
             }
             var r=VerificacionIdentidad.verificar(dni);
-            Http.json(ex,r.ok()?200:404,r.json());
+            Http.json(ex,r.codigoHttp(),r.json());
         } catch(IllegalArgumentException e){Http.json(ex,400,Json.error("Revisa el DNI o la configuración del proveedor"));}
     }
 }

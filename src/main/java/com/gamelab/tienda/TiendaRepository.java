@@ -140,15 +140,16 @@ public final class TiendaRepository {
  /** Guía sugerida para el vendedor según la empresa del pedido. */
  static String guiaSugerida(Map<String,String> p){String t=p.get("envio_tipo");if(t==null||p.get("numero")==null)return "";try{return com.gamelab.patrones.comportamiento.strategy.TarifasEnvio.de(t).guiaSugerida(p.get("numero"));}catch(IllegalArgumentException e){return "";}}
  static String transportistaDe(Map<String,String> p){String t=p.get("envio_tipo");if(t==null)return "";try{return com.gamelab.patrones.comportamiento.strategy.TarifasEnvio.de(t).transportista();}catch(IllegalArgumentException e){return "";}}
- /** El comprobante lo ven el personal, el dueño del pedido y el cliente de una venta de mostrador hecha con su DNI. */
+ /** El comprobante lo ven el personal, el dueño del pedido y el cliente al que el vendedor vinculó una venta de mostrador. */
  public void verificarAcceso(String id,String u,boolean personal)throws SQLException{transaccion(c->{var r=filas(c,"SELECT * FROM tienda_pedidos WHERE id=?",id);if(r.isEmpty()||!(personal||u.equals(r.get(0).get("usuario"))||deMostradorPara(c,r.get(0),u)))throw new SecurityException("Pedido no encontrado");return null;});}
- // El cliente ve sus compras web y también las que el vendedor le registró en mostrador con su DNI.
- private static final String DE_CLIENTE=" WHERE usuario=? OR (vendedor IS NOT NULL AND vendedor<>'' AND dni=(SELECT dni FROM usuarios WHERE usuario=? AND rol='USER'))";
+ // El cliente ve sus compras web y las de mostrador que el vendedor vinculó a su cuenta (no basta el mismo DNI:
+ // cualquiera podría registrarse con el DNI de otra persona).
+ private static final String DE_CLIENTE=" WHERE usuario=? OR (vendedor IS NOT NULL AND vendedor<>'' AND cliente_usuario=?)";
  public List<Map<String,String>> pedidos(String u,boolean personal)throws SQLException{return transaccion(c->filas(c,"SELECT * FROM tienda_pedidos"+(personal?"":DE_CLIENTE)+" ORDER BY creado DESC LIMIT 100",personal?new Object[]{}:new Object[]{u,u}));}
- /** Venta de mostrador hecha con el DNI de esta cuenta de cliente: el cliente solo puede verla. */
+ /** Venta de mostrador que el vendedor vinculó a esta cuenta de cliente: el cliente solo puede verla. */
  private boolean deMostradorPara(Connection c,Map<String,String> p,String u)throws SQLException{
-  String vendedor=p.get("vendedor"),dni=p.get("dni");if(vendedor==null||vendedor.isEmpty()||dni==null||dni.isEmpty())return false;
-  return !filas(c,"SELECT 1 FROM usuarios WHERE usuario=? AND rol='USER' AND dni=?",u,dni).isEmpty();}
+  String vendedor=p.get("vendedor");if(vendedor==null||vendedor.isEmpty()||u==null||!u.equals(p.get("cliente_usuario")))return false;
+  return !filas(c,"SELECT 1 FROM usuarios WHERE usuario=? AND rol='USER'",u).isEmpty();}
  Map<String,String> autorizado(Connection c,String id,String u,boolean admin)throws SQLException{
   var r=filas(c,"SELECT * FROM tienda_pedidos WHERE id=? FOR UPDATE",id);if(r.isEmpty()||(!admin&&!u.equals(r.get(0).get("usuario"))))throw new SecurityException("Pedido no encontrado");return r.get(0);
  }

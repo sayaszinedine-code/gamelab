@@ -110,7 +110,8 @@ public class App {
         System.out.println("  GameLab listo en http://localhost:" + port);
         System.out.println("  MySQL: " + db.getUrl().replaceAll("\\?.*", ""));
         System.out.println("  Usuarios: " + users.count() + " | Laptops: " + laptops.count());
-        System.out.println("  Personal (DNI) → admin 60XXXX47 · vendedor 61XXXX51 · cliente demo gamer 10000003/gamer123");
+        if (com.gamelab.ModoPrueba.activo()) System.out.println("  MODO PRUEBA → pagos simulados y cuenta demo gamer (ver README). No usar en producción.");
+        else System.out.println("  Producción  → sin pagos simulados ni cuentas demo");
         System.out.println("  Accesos    → /login.html · /admin-login.html · /vendedor-login.html");
         System.out.println("  Registro   → pestaña \"Crear cuenta\" en /login.html");
         System.out.println("=====================================================");

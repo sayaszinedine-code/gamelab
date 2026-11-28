@@ -136,6 +136,8 @@ public final class UserRepository {
     /** Devuelve el usuario si las credenciales son correctas. */
     public Optional<User> authenticate(String username, String plainPassword) {
         if (AuthValidation.username(username) != null || AuthValidation.loginPassword(plainPassword) != null) return Optional.empty();
+        // Las cuentas demo tienen la contraseña publicada en el README: solo valen en modo prueba.
+        if (!com.gamelab.ModoPrueba.activo() && com.gamelab.ModoPrueba.esCuentaDemo(username)) return Optional.empty();
         Optional<User> u = findByUsername(username).filter(x -> ClaveSegura.coincide(plainPassword, x.passwordHash()));
         if (u.isPresent() && ClaveSegura.necesitaMigrar(u.get().passwordHash())) return Optional.of(migrar(u.get(), plainPassword));
         return u;

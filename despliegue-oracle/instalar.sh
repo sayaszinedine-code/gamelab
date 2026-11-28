@@ -100,9 +100,9 @@ cat > "$ENV_FILE" <<EOF
 DB_URL=jdbc:mysql://localhost:3306/gamelab?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8
 DB_USER=gamelab
 DB_PASSWORD=${DB_PASS}
-# Producción: pagos simulados APAGADOS (nadie puede dar por pagado su propio pedido).
-# Solo para una demo en el servidor: GAMELAB_PAGOS_PRUEBA=true
-GAMELAB_PAGOS_PRUEBA=false
+# Producción: modo prueba APAGADO (sin pagos simulados, sin DNI simulado, sin cuentas demo).
+# Solo para una demo en el servidor: GAMELAB_MODO_PRUEBA=true
+GAMELAB_MODO_PRUEBA=false
 EOF
 umask 022
 
