@@ -39,7 +39,7 @@ public class VentasIdentidadDemo {
         check("El mismo director produce el reporte del catálogo", reporte.contains("<table>") && reporte.contains("Laptop A"));
         check("…y también la proforma (otra representación)", html.contains("PROFORMA / COTIZACIÓN") && html.contains("Válida hasta: 17/11/2026"));
         check("La proforma suma el total: 3499.50", proforma.total().compareTo(new BigDecimal("3499.50")) == 0 && html.contains("Total USD 3499.50"));
-        check("La proforma está rotulada como documento de prueba", html.contains("DOCUMENTO DE PRUEBA"));
+        check("La proforma está rotulada como documento interno (no es comprobante)", html.contains("DOCUMENTO INTERNO DE GAMELAB"));
         check("Escapa el HTML de los datos del cliente", html.contains("Cliente &lt;Prueba&gt;") && !html.contains("<Prueba>"));
         boolean protegido;
         try { new DocumentoVentaBuilder(null).agregarFila(List.of("x", "1", "1", "1")); protegido = false; }

@@ -40,11 +40,17 @@ public class SingletonDemo {
         pool.shutdown();
         check("50 hilos obtienen 1 sola instancia de SessionManager", distintas.size() == 1);
 
-        // 3) El estado es compartido: una sesión creada "aquí" se ve "allá"
-        User u = UserRepository.getInstance().authenticate("admin", "admin123").orElseThrow();
+        // 3) El estado es compartido: una sesión creada "aquí" se ve "allá".
+        //    Se usa una cuenta temporal (las del personal no tienen contraseñas conocidas por las demos);
+        //    al final se borran todas las cuentas que creó esta demo.
+        String sufijo = Long.toString(System.nanoTime() % 1_000_000_000L, 36);
+        String temporal = "tses_" + sufijo, nuevo = "demo_" + sufijo;
+        try {
+        check("Cuenta temporal creada", UserRepository.getInstance().register(temporal, "Prueba Sesion", "Clave123!").ok());
+        User u = UserRepository.getInstance().authenticate(temporal, "Clave123!").orElseThrow();
         Session s = SessionManager.getInstance().create(u);
         check("La sesión creada es visible desde otra referencia", SessionManager.getInstance().validate(s.token()).isPresent());
-        check("Contraseña incorrecta es rechazada", UserRepository.getInstance().authenticate("admin", "otra").isEmpty());
+        check("Contraseña incorrecta es rechazada", UserRepository.getInstance().authenticate(temporal, "Otra1234!").isEmpty());
         check("Catálogo cargado desde MySQL (≥40 laptops)", LaptopRepository.getInstance().count() >= 40);
 
         // La API del catálogo: búsqueda, filtro y paginación resueltos en SQL
@@ -60,7 +66,6 @@ public class SingletonDemo {
         // 4) Registro: el usuario creado por UNA referencia puede iniciar sesión desde OTRA.
         //    La contraseña debe cumplir las reglas de AuthValidation.newPassword():
         //    8-64 caracteres con mayúscula, minúscula, número y símbolo.
-        String nuevo = "demo_" + (System.currentTimeMillis() % 100000);
         String clave = "Clave123!";
         UserRepository repo = UserRepository.getInstance();
 
@@ -72,6 +77,16 @@ public class SingletonDemo {
         check("Contraseña corta es rechazada", !repo.register("valido2", "Otro Nombre", "Ab1!").ok());
         check("Contraseña sin símbolo es rechazada", !repo.register("valido3", "Otro Nombre", "Clave1234").ok());
         check("El usuario registrado puede iniciar sesión", repo.authenticate(nuevo, clave).isPresent());
+        } finally {
+            var db = DatabaseConnection.getInstance();
+            synchronized (db) {
+                try (var ps = db.getConnection().prepareStatement("DELETE FROM usuarios WHERE usuario IN (?, ?)")) {
+                    ps.setString(1, temporal);
+                    ps.setString(2, nuevo);
+                    ps.executeUpdate();
+                }
+            }
+        }
 
         System.out.println("\nTodas las comprobaciones pasaron ✔");
     }
