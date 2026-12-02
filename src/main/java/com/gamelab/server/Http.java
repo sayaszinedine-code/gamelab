@@ -46,7 +46,22 @@ final class Http {
         var origen = ex.getRemoteAddress().getAddress();
         String real = ex.getRequestHeaders().getFirst("X-Real-IP");
         if (origen.isLoopbackAddress() && real != null && real.matches("[0-9A-Fa-f.:]{2,45}")) return real;
+        // Azure App Service: su proxy (no loopback) es el único que puede llegar a la app y agrega la IP
+        // real como último valor de X-Forwarded-For (lo que mande el cliente queda antes). Solo con
+        // GAMELAB_PROXY=azure; sin eso, la cabecera se ignora porque cualquiera podría inventarla.
+        if (detrasDeAzure()) {
+            String xff = ex.getRequestHeaders().getFirst("X-Forwarded-For");
+            if (xff != null) {
+                String[] partes = xff.split(",");
+                String ultima = partes[partes.length - 1].strip().replaceFirst(":\\d+$", "");
+                if (ultima.matches("[0-9A-Fa-f.:]{2,45}")) return ultima;
+            }
+        }
         return origen.getHostAddress();
+    }
+
+    static boolean detrasDeAzure() {
+        return "azure".equalsIgnoreCase(System.getenv("GAMELAB_PROXY"));
     }
 
     /** Lee el cuerpo de un formulario application/x-www-form-urlencoded. */
