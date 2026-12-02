@@ -50,6 +50,24 @@ public final class MetodosPago {
     }
 
     /** Tarjeta de crédito o débito: se validan los datos y solo se guardan marca, tipo y últimos 4 dígitos. */
+    private static final Set<String> MARCAS_POS = Set.of("Visa", "Mastercard", "American Express", "Diners Club");
+
+    /**
+     * Tarjeta cobrada en el POS del mostrador: el vendedor NO escribe el número completo ni el CVV
+     * (el cobro lo hace el POS). Solo se registran marca, tipo, últimos 4 dígitos y la operación del voucher.
+     */
+    public static String resumenPos(Map<String, String> datos) {
+        String tipo = texto(datos, "tarjetaTipo");
+        if (!Set.of("CREDITO", "DEBITO").contains(tipo)) throw new IllegalArgumentException("Elige tarjeta de crédito o débito");
+        String marca = texto(datos, "tarjetaMarca");
+        if (!MARCAS_POS.contains(marca)) throw new IllegalArgumentException("Elige la marca de la tarjeta");
+        String ultimos = texto(datos, "tarjetaUltimos4");
+        if (!ultimos.matches("[0-9]{4}")) throw new IllegalArgumentException("Escribe los últimos 4 dígitos de la tarjeta (vienen en el voucher)");
+        String operacion = texto(datos, "posOperacion");
+        if (!operacion.matches("[0-9]{4,12}")) throw new IllegalArgumentException("Escribe el número de operación del voucher del POS (4 a 12 dígitos)");
+        return marca + (tipo.equals("CREDITO") ? " crédito" : " débito") + " •••• " + ultimos + " · POS op. " + operacion;
+    }
+
     private static final class Tarjeta implements MetodoPago {
         @Override public String clave() { return "TARJETA"; }
         @Override public String etiqueta() { return "Tarjeta"; }

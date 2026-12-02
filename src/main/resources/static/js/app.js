@@ -974,6 +974,7 @@
 
   $("#missionBudget").addEventListener("input", pintarMisiones);
   $("#quiz").addEventListener("change", pintarMisiones);
+  $("#quiz").addEventListener("submit", e => e.preventDefault());   // antes era onsubmit inline (bloqueado por la CSP)
   $("#duelA").addEventListener("change", pintarDuelo);
   $("#duelB").addEventListener("change", pintarDuelo);
 

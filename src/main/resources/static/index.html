@@ -3,6 +3,10 @@
 <head>
   <script src="js/theme-init.js"></script>
   <script src="js/modo.js?v=20261202a"></script>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0a1122">
+  <link rel="apple-touch-icon" href="/img/app/apple-touch-icon.png">
+  <script src="js/pwa.js" defer></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GameLab — Comparador de laptops</title>
@@ -14,7 +18,7 @@
   <link rel="stylesheet" href="css/cliente-lab.css?v=20261107d">
   <link rel="stylesheet" href="css/empresa.css?v=20261107d">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="css/design-refresh.css?v=20261202b">
+  <link rel="stylesheet" href="css/design-refresh.css?v=20261202c">
   <link rel="stylesheet" href="css/tienda.css?v=20261114a">
   <link rel="stylesheet" href="css/space-theme.css?v=20261107d">
   <link rel="stylesheet" href="css/catalogo-500.css?v=20261107d">
@@ -331,7 +335,7 @@
 
           <section class="lab-module mission" aria-labelledby="missionTitle">
             <div class="lab-module__intro"><span class="lab-index">01</span><p class="eyebrow">ENCUENTRA TU MISIÓN</p><h3 id="missionTitle">Tres preguntas.<br><em>Nosotros buscamos el equipo.</em></h3><p>Responde y te mostramos las 3 laptops que mejor encajan, con las razones de cada una.</p>
-              <form id="quiz" class="quiz" onsubmit="return false">
+              <form id="quiz" class="quiz">
                 <label class="lab-field"><span><b class="quiz__n">1</b> ¿Cuánto quieres gastar como máximo? <output id="missionBudgetOut">$1,500</output></span><input id="missionBudget" aria-label="Presupuesto máximo en dólares" type="range" min="400" max="6000" step="100" value="1500"></label>
                 <fieldset class="quiz__q"><legend><b class="quiz__n">2</b> ¿Qué juegos quieres jugar?</legend>
                   <div class="quiz__chips">

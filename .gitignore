@@ -41,3 +41,8 @@ backups/
 
 # Generado por maven-shade-plugin
 dependency-reduced-pom.xml
+
+# APK: llave de firma (secreta) y salidas de compilación
+android/firma/
+android/build/
+android/*.apk

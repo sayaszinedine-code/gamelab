@@ -60,8 +60,21 @@ public class VentasIdentidadDemo {
         } catch (Exception e) {
             check("La simulación no debería lanzar excepciones: " + e, false);
         }
+        // ---------- Tarjeta en mostrador (POS): sin número completo ni CVV ----------
+        var pos = new java.util.HashMap<>(java.util.Map.of("tarjetaTipo", "DEBITO", "tarjetaMarca", "Visa", "tarjetaUltimos4", "4242", "posOperacion", "000123"));
+        check("POS: se registra marca, tipo, últimos 4 y operación",
+            com.gamelab.patrones.comportamiento.strategy.MetodosPago.resumenPos(pos).equals("Visa débito •••• 4242 · POS op. 000123"));
+        pos.put("tarjetaUltimos4", "4242424242424242");
+        check("POS: rechaza el número completo de la tarjeta", rechaza(() -> com.gamelab.patrones.comportamiento.strategy.MetodosPago.resumenPos(pos)));
+        pos.put("tarjetaUltimos4", "4242"); pos.put("posOperacion", "");
+        check("POS: exige la operación del voucher", rechaza(() -> com.gamelab.patrones.comportamiento.strategy.MetodosPago.resumenPos(pos)));
+
         System.out.println(fallos == 0 ? "\nTODO CORRECTO" : "\nFALLARON " + fallos + " comprobaciones");
         System.exit(fallos == 0 ? 0 : 1);
+    }
+
+    private static boolean rechaza(Runnable r) {
+        try { r.run(); return false; } catch (IllegalArgumentException e) { return true; }
     }
 
     private static void check(String que, boolean ok) {

@@ -10,11 +10,6 @@
   <!-- Mercado Pago devuelve al cliente aquí (back_urls) con ?pedido=<id>&collection_status=…;
        se le lleva al seguimiento de su pedido, que confirma el pago consultando a Mercado Pago. -->
   <p>Volviendo a tu pedido en GameLab…</p>
-  <script>
-    (() => {
-      const id = new URLSearchParams(location.search).get("pedido") || "";
-      location.replace(/^[0-9a-f-]{36}$/.test(id) ? "/#/pedido/" + id : "/#/pedidos");
-    })();
-  </script>
+  <script src="js/pago-retorno.js"></script>
 </body>
 </html>

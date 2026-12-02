@@ -611,10 +611,9 @@
   $("#ventaComprobante").addEventListener("change", mostrarMetodo);
   $("#ventaPago").addEventListener("input", e => {
     const n = e.target.name;
-    if (["tarjetaNumero", "tarjetaCvv", "billeteraCelular", "billeteraCodigo", "transferenciaOperacion", "ruc"].includes(n)) {
-      const max = { tarjetaNumero: 19, tarjetaCvv: 4, billeteraCelular: 9, billeteraCodigo: 6, transferenciaOperacion: 12, ruc: 11 }[n];
+    if (["tarjetaUltimos4", "posOperacion", "billeteraCelular", "billeteraCodigo", "transferenciaOperacion", "ruc"].includes(n)) {
+      const max = { tarjetaUltimos4: 4, posOperacion: 12, billeteraCelular: 9, billeteraCodigo: 6, transferenciaOperacion: 12, ruc: 11 }[n];
       let v = e.target.value.replace(/\D/g, "").slice(0, max);
-      if (n === "tarjetaNumero") v = v.replace(/(.{4})(?=.)/g, "$1 ");
       e.target.value = v;
     }
     if (n === "tarjetaVencimiento") { const d = e.target.value.replace(/\D/g, "").slice(0, 4); e.target.value = d.length > 2 ? d.slice(0, 2) + "/" + d.slice(2) : d; }

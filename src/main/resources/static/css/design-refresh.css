@@ -200,3 +200,10 @@ body { background:radial-gradient(ellipse at 100% 20%,#b38b2910,transparent 45%)
   .topbar .search.no-admin:not([hidden]) { display:flex; position:absolute; left:16px; right:16px; top:68px; width:auto; height:42px; }
   .topbar .search input { font-size:16px; }   /* 16px evita el zoom automático de iOS */
 }
+
+/* Móvil: objetivos táctiles de al menos 44 px (WCAG 2.5.8 / guías de Android e iOS). */
+@media (max-width:768px) {
+  .btn, .subnav__links a, .card__check, .tray .btn, .ck-cant button { min-height:44px; }
+  .card__check { min-width:44px; }
+  .subnav__links a { display:inline-flex; align-items:center; }
+}

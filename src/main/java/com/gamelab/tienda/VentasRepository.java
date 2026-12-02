@@ -230,7 +230,8 @@ public final class VentasRepository {
         Despacho.Comprobante comprobante = Despacho.comprobante(f);
         if (MetodosPago.esQr(f.get("metodo"))) throw new IllegalArgumentException("El pago con QR solo está disponible en la tienda web.");
         MetodoPago metodo = MetodosPago.de(f.get("metodo"));          // STRATEGY: el método valida sus propios datos
-        String detallePago = metodo.resumen(f);
+        // Tarjeta en mostrador: se cobra en el POS; el sistema no recibe el número completo ni el CVV.
+        String detallePago = "TARJETA".equals(metodo.clave()) ? MetodosPago.resumenPos(f) : metodo.resumen(f);
         boolean entregarAhora = "RECOJO".equals(Despacho.entrega(f, null).entrega()) && "true".equals(f.get("entregarAhora"));
         String clave = f.getOrDefault("clave", "");
         try { UUID.fromString(clave); } catch (Exception e) { throw new IllegalArgumentException("Identificador de venta no válido. Recarga la página."); }

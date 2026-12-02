@@ -3,13 +3,17 @@
 <head>
   <script src="js/theme-init.js"></script>
   <script src="js/modo.js?v=20261202a"></script>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0a1122">
+  <link rel="apple-touch-icon" href="/img/app/apple-touch-icon.png">
+  <script src="js/pwa.js" defer></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Puesto del vendedor — GameLab</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=20261110d">
-  <link rel="stylesheet" href="css/design-refresh.css?v=20261202a">
+  <link rel="stylesheet" href="css/design-refresh.css?v=20261202c">
   <link rel="stylesheet" href="css/tienda.css?v=20261114a">
   <link rel="stylesheet" href="css/space-theme.css?v=20261110d">
   <link rel="stylesheet" href="css/paleta-marino.css?v=20261119b">
@@ -89,11 +93,12 @@
                 <label>Tipo<select name="tarjetaTipo"><option value="DEBITO">Débito</option><option value="CREDITO">Crédito</option></select></label>
                 <label>Titular<input name="tarjetaTitular" maxlength="60" autocomplete="off" required></label>
               </div>
-              <label>Número de tarjeta<span class="solo-prueba"> (de prueba)</span><input name="tarjetaNumero" inputmode="numeric" maxlength="23" autocomplete="off" placeholder="4111 1111 1111 1111" required></label>
+              <p class="muted">Cobra con el POS y copia los datos del voucher. No escribas el número completo ni el CVV.</p>
               <div class="vend-fila2">
-                <label>Vence (MM/AA)<input name="tarjetaVencimiento" inputmode="numeric" maxlength="5" placeholder="12/28" autocomplete="off" required></label>
-                <label>CVV<input name="tarjetaCvv" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
+                <label>Marca<select name="tarjetaMarca"><option>Visa</option><option>Mastercard</option><option>American Express</option><option>Diners Club</option></select></label>
+                <label>Últimos 4 dígitos<input name="tarjetaUltimos4" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="4242" autocomplete="off" required></label>
               </div>
+              <label>N.º de operación del voucher<input name="posOperacion" inputmode="numeric" maxlength="12" pattern="[0-9]{4,12}" placeholder="000123" autocomplete="off" required></label>
             </fieldset>
             <fieldset class="vend-metodo" data-metodo="YAPE PLIN" hidden disabled>
               <div class="vend-fila2">
