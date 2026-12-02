@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="css/panel-admin.css?v=20261110d">
   <link rel="stylesheet" href="css/paleta-marino.css?v=20261119b">
   <link rel="stylesheet" href="css/black-friday.css?v=20261202a">
-  <link rel="stylesheet" href="css/mascota.css?v=20261202a">
+  <link rel="stylesheet" href="css/mascota.css?v=20261202b">
   <link rel="stylesheet" href="css/checkout.css?v=20261202a">
   <link rel="stylesheet" href="css/pagos-yape.css?v=20261119a">
 </head>
@@ -58,7 +58,7 @@
         <a href="#/inventario" data-nav="inventario" class="solo-admin" hidden>Inventario</a>
         <a href="#/pedidos" data-nav="pedidos" class="solo-admin" hidden>Pedidos</a>
         <a href="#/alertas" data-nav="alertas" class="solo-admin" hidden>Alertas de stock</a>
-        <a href="#/campanas" data-nav="campanas" class="solo-admin" hidden>Black Friday</a>
+        <a href="#/campanas" data-nav="campanas" class="solo-admin" hidden>Campañas</a>
         <a href="#/cobros" data-nav="cobros" class="solo-admin" hidden>Cobros <span class="badge" data-yape-contador hidden>0</span></a>
       </nav>
       <div class="topbar__actions">
@@ -99,7 +99,7 @@
         <a href="#/inventario" data-nav="inventario" class="solo-admin" hidden>Inventario</a>
         <a href="#/pedidos" data-nav="pedidos" class="solo-admin" hidden>Pedidos</a>
         <a href="#/alertas" data-nav="alertas" class="solo-admin" hidden>Alertas de stock</a>
-        <a href="#/campanas" data-nav="campanas" class="solo-admin" hidden>Black Friday</a>
+        <a href="#/campanas" data-nav="campanas" class="solo-admin" hidden>Campañas</a>
         <a href="#/cobros" data-nav="cobros" class="solo-admin" hidden>Cobros <span class="badge" data-yape-contador hidden>0</span></a>
       </nav>
     </div>
@@ -136,14 +136,14 @@
     <section class="view" data-view="campanas" hidden>
       <div class="container camp shop">
         <div class="dash__head">
-          <div><p class="eyebrow">CAMPAÑAS DE DESCUENTO</p><h1>Black Friday</h1>
+          <div><p class="eyebrow">CAMPAÑAS DE DESCUENTO</p><h1>Campañas</h1>
           <p class="muted">Programa las fechas y los descuentos. La campaña se activa y termina sola en hora de Lima; mientras dure, el catálogo, el carrito, el checkout, la venta de mostrador y la boleta o factura usan el precio de oferta.</p></div>
           <button class="btn btn--ghost btn--sm" id="campNueva" type="button">Nueva campaña</button>
         </div>
         <form id="campForm" class="shop-panel camp__form" hidden>
           <h2 id="campFormTitulo">Nueva campaña</h2>
           <input type="hidden" name="id">
-          <label>Nombre<input name="nombre" required minlength="3" maxlength="60" placeholder="Black Friday 2026"></label>
+          <label>Nombre<input name="nombre" required minlength="3" maxlength="60" placeholder="Black Week 2026"></label>
           <div class="pago-fila"><label>Empieza<input name="inicio" type="datetime-local" required></label><label>Termina<input name="fin" type="datetime-local" required></label></div>
           <label class="shop-check"><input type="checkbox" name="habilitada" checked> Habilitada (si la desmarcas, queda en pausa)</label>
           <div class="shop-actions"><button class="btn btn--primary" type="submit">Guardar campaña</button><button class="btn btn--ghost" type="button" id="campCancelar">Cancelar</button></div>
@@ -379,7 +379,7 @@
           <div class="bf-banner bf-banner--catalogo" data-bf-banner hidden aria-live="polite"></div>
           <div class="quick-filters" role="group" aria-label="Filtros rápidos">
             <button type="button" class="qf" data-qf="todo" aria-pressed="true">Todas</button>
-            <button type="button" class="qf qf--bf" data-qf="bf" aria-pressed="false" hidden>Black Friday</button>
+            <button type="button" class="qf qf--bf" data-qf="bf" aria-pressed="false" hidden>En oferta</button>
             <button type="button" class="qf" data-qf="gaming" aria-pressed="false">Gaming GeForce RTX</button>
             <button type="button" class="qf" data-qf="oled" aria-pressed="false">Pantalla OLED</button>
             <button type="button" class="qf" data-qf="ram32" aria-pressed="false">32 GB RAM o más</button>
@@ -732,10 +732,10 @@
   <script src="vendor/qrcode/qrcode.js"></script>
   <script src="js/pedido-envio.js?v=20261119b"></script>
   <script src="js/pagos-yape.js?v=20261120a"></script>
-  <script src="js/tienda.js?v=20261202a"></script>
+  <script src="js/tienda.js?v=20261202b"></script>
   <script src="js/puntuacion.js"></script>
-  <script src="js/black-friday.js?v=20261202a"></script>
-  <script src="js/app.js?v=20261202a"></script>
+  <script src="js/black-friday.js?v=20261202b"></script>
+  <script src="js/app.js?v=20261202b"></script>
   <script src="js/experience.js"></script>
   <script type="module" src="js/anatomia-3d.js?v=20261114"></script>
   <script src="js/empresa.js"></script>

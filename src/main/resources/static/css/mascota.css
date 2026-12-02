@@ -288,6 +288,7 @@ body:has(#tray:not([hidden])) .gl-mascota { bottom:96px; }
 /* La mascota pasea por el margen derecho: se le reserva esa franja para que no tape tarjetas,
    gráficos ni precios (antes se encimaba sobre «Stock bajo», los gráficos del panel y el catálogo). */
 @media (min-width: 901px) {
-  body[data-mascota-area] #app,
+  /* Solo el contenido se aparta: los fondos de ancho completo (héroe, franjas, pie) siguen llegando al borde. */
+  body[data-mascota-area] #app .container { padding-right: 88px; box-sizing: border-box; }
   body[data-mascota-area] #vendMain { padding-right: 104px; box-sizing: border-box; }
 }

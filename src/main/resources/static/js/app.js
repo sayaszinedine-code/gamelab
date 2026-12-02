@@ -240,7 +240,7 @@
     if (c.panel) activos.push(["panel", c.panel]);
     if (c.ramMin) activos.push(["ramMin", c.ramMin + " GB RAM o más"]);
     if (c.gaming) activos.push(["gaming", "Solo gaming"]);
-    if (c.oferta) activos.push(["oferta", "Solo Black Friday"]);
+    if (c.oferta) activos.push(["oferta", "Solo ofertas"]);
     if (c.precioMax && Number(c.precioMax) < Number($("#fPrecio").max)) activos.push(["precioMax", "hasta " + dinero(c.precioMax)]);
     $("#chipsFiltros").innerHTML = activos.length
       ? activos.map(([k, t]) => `<button class="chip-f" data-quitar="${k}">${esc(t)} <span>✕</span></button>`).join("")

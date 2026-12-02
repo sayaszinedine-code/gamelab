@@ -1,5 +1,5 @@
 /*
- * Black Friday en la tienda: banner con cuenta regresiva, precio tachado e insignia.
+ * Campaña de descuentos (Black Friday, Black Week…) en la tienda: banner con cuenta regresiva, precio tachado e insignia.
  * El servidor decide qué laptops están en oferta y a qué precio (DECORATOR en
  * tienda/Campanas.java); aquí solo se pinta lo que llega de GET /api/tienda/campana.
  * La campaña se activa y vence sola: al llegar el contador a cero se vuelve a consultar.
@@ -30,19 +30,21 @@ window.BlackFriday = (() => {
   }
 
   const activa = () => datos.estado === "ACTIVA";
+  /** «Black Week 2026» → «Black Week»: la etiqueta sale del nombre de la campaña, no está escrita fija. */
+  const etiqueta = () => String(datos.nombre || "Oferta").replace(/\s*\d{4}\s*$/, "").trim() || "Oferta";
   const oferta = id => (activa() ? datos.ofertas[id] : null) || null;
 
   /** Insignia para la tarjeta: «Black Friday −20 %». */
   function insignia(id) {
     const o = oferta(id);
-    return o ? `<span class="card__tag card__tag--bf">Black Friday −${o.descuento} %</span>` : "";
+    return o ? `<span class="card__tag card__tag--bf">${esc(etiqueta())} −${o.descuento} %</span>` : "";
   }
 
   /** Bloque de precio: tachado + precio de oferta, o el de siempre. */
   function precio(l, etiqueta = "Precio de referencia") {
     const o = oferta(l.id);
     if (!o) return `<span class="price"><span class="price__label">${esc(etiqueta)}</span>${dinero(l.precio)}<small>USD</small></span>`;
-    return `<span class="price price--bf"><span class="price__label">Black Friday · ahorras ${dinero(o.lista - o.precio)}</span><s class="price__antes" aria-label="Antes ${dinero(o.lista)}">${dinero(o.lista)}</s>${dinero(o.precio)}<small>USD</small></span>`
+    return `<span class="price price--bf"><span class="price__label">${esc(etiqueta())} · ahorras ${dinero(o.lista - o.precio)}</span><s class="price__antes" aria-label="Antes ${dinero(o.lista)}">${dinero(o.lista)}</s>${dinero(o.precio)}<small>USD</small></span>`
       + (o.quedan !== undefined ? `<span class="bf-quedan">${o.quedan === 1 ? "Última unidad" : "Quedan " + o.quedan + " unidades"} a este precio</span>` : "");
   }
 
@@ -56,7 +58,7 @@ window.BlackFriday = (() => {
   function htmlBanner() {
     if (datos.estado === "NINGUNA") return "";
     const enCurso = activa();
-    return `<div class="bf-banner__marca" aria-hidden="true"><span>BLACK</span><span>FRIDAY</span></div>
+    return `<div class="bf-banner__marca" aria-hidden="true">${(() => { const p = etiqueta().toUpperCase().split(/\s+/); return `<span>${esc(p[0])}</span><span>${esc(p.slice(1).join(" "))}</span>`; })()}</div>
       <div class="bf-banner__texto">
         <p class="bf-banner__eyebrow">${esc(datos.nombre)}</p>
         <h2>${enCurso ? `Hasta <b>${datos.maximo} %</b> de descuento` : `Hasta <b>${datos.maximo} %</b> de descuento muy pronto`}</h2>

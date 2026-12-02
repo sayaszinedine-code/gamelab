@@ -58,7 +58,7 @@
   // Black Friday: /api/tienda/catalogo ya trae el precio de oferta (DECORATOR en el servidor) y el de lista.
   const oferta = p => p.descuento > 0 && p.lista > p.precio;
   const precioCon = p => oferta(p) ? `<s class="bf-tachado">${dinero(p.lista)}</s>${dinero(p.precio)}` : dinero(p.precio);
-  const insigniaBf = p => oferta(p) ? `<span class="bf-linea">Black Friday −${p.descuento} %</span>` : "";
+  const insigniaBf = p => oferta(p) ? `<span class="bf-linea">${esc(String(p.campana || "Oferta").replace(/\s*\d{4}$/, ""))} −${p.descuento} %</span>` : "";
   const producto = id => productos.find(p => p.id === id);
 
   // =========================================================
@@ -485,7 +485,7 @@
       <table><thead><tr><th>Equipo</th><th class="n">Unid.</th><th class="n">Precio</th><th class="n">Subtotal</th></tr></thead><tbody>
       ${filas.map(({ p, n }) => `<tr><td>${esc(p.marca)} ${esc(p.modelo)}</td><td class="n">${n}</td><td class="n">${oferta(p) ? `<s>${dinero(p.lista)}</s> ` : ""}${dinero(p.precio)}${oferta(p) ? `<br><small>Black Friday −${p.descuento} %</small>` : ""}</td><td class="n">${dinero(p.precio * n)}</td></tr>`).join("")}
       </tbody><tfoot><tr><td colspan="3" class="n">Total</td><td class="n">${dinero(total)}</td></tr></tfoot></table>
-      <p class="nota">Precios referenciales en dólares, válidos solo hoy y sujetos a stock${filas.some(({ p }) => oferta(p)) ? "; los de Black Friday, mientras dure la campaña y queden unidades en oferta" : ""}. <b>No es comprobante de pago ni cotización registrada.</b> Modo PRUEBA.</p>
+      <p class="nota">Precios referenciales en dólares, válidos solo hoy y sujetos a stock${filas.some(({ p }) => oferta(p)) ? "; los de oferta, mientras dure la campaña y queden unidades en oferta" : ""}. <b>No es comprobante de pago ni cotización registrada.</b> Modo PRUEBA.</p>
       <script>window.onload=()=>window.print()<\/script></body></html>`);
     w.document.close();
   }
@@ -735,7 +735,7 @@
           <p><strong>${esc(p.nombre)}</strong>${p.dni ? " · DNI " + esc(p.dni) : ""}<br>${esc(p.correo)} · ${esc(p.telefono)}</p>
           <table>
             <thead><tr><th>Equipo</th><th>Unid.</th><th>Precio</th><th>Subtotal</th></tr></thead>
-            <tbody>${d.lineas.map(l => `<tr><td>${esc(l.modelo)}${Number(l.descuento) > 0 ? ` <span class="bf-linea">${esc(p.campana || "Black Friday")} −${esc(l.descuento)} %</span>` : ""}</td><td>${esc(l.cantidad)}</td><td>${Number(l.descuento) > 0 ? `<s class="bf-tachado">${dinero(l.precio_lista)}</s>` : ""}${dinero(l.precio)}</td><td>${dinero(Number(l.precio) * Number(l.cantidad))}</td></tr>`).join("")}</tbody>
+            <tbody>${d.lineas.map(l => `<tr><td>${esc(l.modelo)}${Number(l.descuento) > 0 ? ` <span class="bf-linea">${esc(p.campana || "Oferta")} −${esc(l.descuento)} %</span>` : ""}</td><td>${esc(l.cantidad)}</td><td>${Number(l.descuento) > 0 ? `<s class="bf-tachado">${dinero(l.precio_lista)}</s>` : ""}${dinero(l.precio)}</td><td>${dinero(Number(l.precio) * Number(l.cantidad))}</td></tr>`).join("")}</tbody>
           </table>
           <p class="shop-total">${Number(p.ahorro) > 0 ? `<span class="bf-ahorro">Ahorro ${esc(p.campana)}: ${dinero(p.ahorro)}</span><br>` : ""}Subtotal: ${dinero(p.subtotal)}<br>Envío: ${Number(p.envio) ? dinero(p.envio) : "sin costo"}<br><strong>Total: ${dinero(p.total)}</strong></p>
           <h3>Entrega · ${esc(Entrega.envioTexto(p))}</h3>

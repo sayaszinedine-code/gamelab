@@ -41,7 +41,7 @@
   const cta=paso==='carrito'?'<a class="btn btn--primary ck-cta" href="#/carrito/envio">Continuar compra</a>':paso==='envio'?'<button type="button" class="btn btn--primary ck-cta" data-ck-ir="pago">Continuar al pago</button>':`<button type="submit" form="checkout" class="btn btn--primary ck-cta" data-ck-pagar>${esc(textoPagar(total))}</button>`;
   const cupon=paso==='pago'?'':`<form class="ck-cupon" data-cupon><label for="ckCupon">¿Tienes un cupón?</label><div><input id="ckCupon" name="cupon" maxlength="20" placeholder="Código" autocomplete="off"><button class="btn btn--ghost" type="submit">Aplicar</button></div>${cuponMsg?`<small role="status">${esc(cuponMsg)}</small>`:''}</form>`;
   $('#ckResumen').innerHTML=`<div class="shop-panel ck-resumen__caja"><h2>Resumen de compra</h2>${items}
-   <dl class="ck-montos"><div><dt>Productos (${unidades()})</dt><dd>${money(subtotal+ahorro)}</dd></div>${ahorro?`<div class="ck-montos__ahorro"><dt>Descuento Black Friday</dt><dd>−${money(ahorro)}</dd></div>`:''}<div><dt>Envío${op?`<small>${esc(op.etiqueta)}</small>`:''}</dt><dd>${envio}</dd></div></dl>
+   <dl class="ck-montos"><div><dt>Productos (${unidades()})</dt><dd>${money(subtotal+ahorro)}</dd></div>${ahorro?`<div class="ck-montos__ahorro"><dt>Descuento de la campaña</dt><dd>−${money(ahorro)}</dd></div>`:''}<div><dt>Envío${op?`<small>${esc(op.etiqueta)}</small>`:''}</dt><dd>${envio}</dd></div></dl>
    <div class="ck-total"><span>Total</span><strong>${money(total)}</strong></div>
    <p class="ck-igv">Precio final en dólares (USD)</p>
    ${op&&op.desde?`<p class="ck-llega"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>${op.clave==='RECOJO'?'Listo para recoger':'Llega'} ${esc(Entrega.rango(op.desde,op.hasta))}</p>`:''}
@@ -55,7 +55,7 @@
  function itemHtml(p){
   const max=Math.max(1,Math.min(10,Number(p.stock))),n=Number(p.cantidad),pocos=Number(p.stock)<=5;
   return `<article class="ck-item"><a class="ck-item__foto" href="#/laptop/${encodeURIComponent(p.id)}" aria-label="Ver ${esc(p.modelo)}">${fotoHtml(p.id,p.modelo)}</a>
-   <div class="ck-item__info">${enOferta(p)?`<span class="bf-linea">${esc(p.campana||'Black Friday')} −${esc(p.descuento)} %</span>`:''}<h3><a href="#/laptop/${encodeURIComponent(p.id)}">${esc(p.modelo)}</a></h3>
+   <div class="ck-item__info">${enOferta(p)?`<span class="bf-linea">${esc(p.campana||'Oferta')} −${esc(p.descuento)} %</span>`:''}<h3><a href="#/laptop/${encodeURIComponent(p.id)}">${esc(p.modelo)}</a></h3>
     <p class="ck-item__vende">Vendido y enviado por <b>GameLab</b></p>
     <p class="ck-item__stock${pocos?' is-pocos':''}">${pocos?`¡Solo quedan ${esc(p.stock)}!`:`${esc(p.stock)} disponibles`}</p>
     ${!enOferta(p)&&p.oferta_restantes!==''&&p.oferta_restantes!==undefined&&Number(p.oferta_restantes)<n?`<p class="bf-quedan">Solo quedan ${esc(p.oferta_restantes)} unidades al precio de Black Friday: baja la cantidad para conservar el descuento.</p>`:''}
@@ -121,7 +121,7 @@
  // =========================================================
  const comprobanteUrl=p=>'/api/tienda/comprobante?id='+encodeURIComponent(p.id);
  const unidadesDe=lineas=>lineas.reduce((a,l)=>a+Number(l.cantidad),0);
- const lineasHtml=(lineas,p)=>`<ul class="ck-lineas">${lineas.map(l=>`<li>${fotoHtml(l.id,l.modelo,'ck-lineas__foto')}<span class="ck-lineas__nombre">${esc(l.modelo)}${enOferta(l)?` <span class="bf-linea">${esc(p.campana||'Black Friday')} −${esc(l.descuento)} %</span>`:''}<small>${esc(l.cantidad)} × ${precioUnidad(l)}</small></span><b>${money(Number(l.precio)*Number(l.cantidad))}</b></li>`).join('')}</ul>`;
+ const lineasHtml=(lineas,p)=>`<ul class="ck-lineas">${lineas.map(l=>`<li>${fotoHtml(l.id,l.modelo,'ck-lineas__foto')}<span class="ck-lineas__nombre">${esc(l.modelo)}${enOferta(l)?` <span class="bf-linea">${esc(p.campana||'Oferta')} −${esc(l.descuento)} %</span>`:''}<small>${esc(l.cantidad)} × ${precioUnidad(l)}</small></span><b>${money(Number(l.precio)*Number(l.cantidad))}</b></li>`).join('')}</ul>`;
  const totalesHtml=p=>`<dl class="ck-montos">${Number(p.ahorro)>0?`<div class="ck-montos__ahorro"><dt>Ahorro ${esc(p.campana)}</dt><dd>−${money(p.ahorro)}</dd></div>`:''}<div><dt>Subtotal</dt><dd>${money(p.subtotal)}</dd></div><div><dt>Envío<small>${esc(Entrega.envioTexto(p))}</small></dt><dd>${Number(p.envio)?money(p.envio):'<b class="ck-gratis">Gratis</b>'}</dd></div></dl><div class="ck-total"><span>Total</span><strong>${money(p.total)}</strong></div><p class="ck-igv">Precio final en dólares (USD)${['APROBADO_PRUEBA','PENDIENTE'].includes(p.pago)&&p.metodo!=='YAPE'&&p.metodo!=='PLIN'?' · Pago de prueba':''}</p>`;
  const resumenPedido=(p,lineas,extra='')=>`<div class="shop-panel ck-resumen__caja"><h2>Tu pedido <span class="ck-mono">${esc(numeroDe(p))}</span></h2>${lineasHtml(lineas,p)}${totalesHtml(p)}${extra}</div>`;
  const llegada=p=>p.estado==='ENTREGADO'?(p.entrega==='RECOJO'?'Recogido':'Entregado'):p.entrega_desde?Entrega.rango(p.entrega_desde,p.entrega_hasta):'';
