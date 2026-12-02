@@ -7,7 +7,8 @@
 window.BlackFriday = (() => {
   "use strict";
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const dinero = n => new Intl.NumberFormat("es-PE", { style: "currency", currency: "USD", maximumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n));
+  // «$3,999» + «USD» al lado, igual que app.js (antes salía «USD 3,999 USD»).
+  const dinero = n => "$" + Number(n).toLocaleString("es-PE", { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: Number(n) % 1 ? 2 : 0 });
   const fechaLarga = iso => new Intl.DateTimeFormat("es-PE", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "America/Lima" }).format(new Date(iso));
 
   let datos = { estado: "NINGUNA", ofertas: {} };

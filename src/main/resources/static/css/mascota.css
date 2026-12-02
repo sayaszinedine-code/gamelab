@@ -284,3 +284,10 @@ body:has(#tray:not([hidden])) .gl-mascota { bottom:96px; }
 }
 [data-theme=light] .gl-chat__ia { background:#ede9fe; color:#5b21b6; border-color:#c4b5fd; }
 .gl-chat__msg p { white-space:pre-line; }
+
+/* La mascota pasea por el margen derecho: se le reserva esa franja para que no tape tarjetas,
+   gráficos ni precios (antes se encimaba sobre «Stock bajo», los gráficos del panel y el catálogo). */
+@media (min-width: 901px) {
+  body[data-mascota-area] #app,
+  body[data-mascota-area] #vendMain { padding-right: 104px; box-sizing: border-box; }
+}

@@ -324,6 +324,11 @@
   .ck-reco__grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .sg-layout { grid-template-columns:1fr; }
   .sg-lado { position:static; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
+  /* Con el resumen al lado, la columna del producto quedaba angosta y el nombre se partía palabra por palabra:
+     el precio baja debajo del nombre. */
+  .ck-item { grid-template-columns:110px minmax(0,1fr); gap:18px; }
+  .ck-item__foto .ck-foto { width:110px; }
+  .ck-item__precio { grid-column:2; justify-items:start; text-align:left; min-width:0; }
 }
 @media (max-width:980px) {
   .ck-layout { grid-template-columns:1fr; }

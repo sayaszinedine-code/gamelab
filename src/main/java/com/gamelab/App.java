@@ -98,6 +98,7 @@ public class App {
                 ConRol.enMetodos(new com.gamelab.server.VentasHandler(), java.util.Set.of("PUT", "DELETE"), "ADMIN"), "ADMIN", "VENDEDOR")));
         server.createContext("/api/dni-sintetico", conSesion(new ConRol(new com.gamelab.server.DniSinteticoHandler(), "ADMIN", "VENDEDOR")));
         server.createContext("/api/cuenta",   conSesion(new AuthHandler()));                                    // Mi cuenta y cambio de contraseña
+        server.createContext("/api/modo",     new ConBitacora(new com.gamelab.server.ModoHandler()));   // ¿mostrar avisos de modo prueba?
         server.createContext("/api/qr-local", new ConBitacora(new com.gamelab.server.QrLocalHandler()));
         server.createContext("/",             new ConBitacora(new StaticHandler()));
         // Las llamadas a RENIEC, Mercado Pago o la IA pueden tardar segundos: con 8 hilos unas pocas bastaban para frenar la tienda.

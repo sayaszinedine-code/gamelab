@@ -125,7 +125,7 @@
  const totalesHtml=p=>`<dl class="ck-montos">${Number(p.ahorro)>0?`<div class="ck-montos__ahorro"><dt>Ahorro ${esc(p.campana)}</dt><dd>−${money(p.ahorro)}</dd></div>`:''}<div><dt>Subtotal</dt><dd>${money(p.subtotal)}</dd></div><div><dt>Envío<small>${esc(Entrega.envioTexto(p))}</small></dt><dd>${Number(p.envio)?money(p.envio):'<b class="ck-gratis">Gratis</b>'}</dd></div></dl><div class="ck-total"><span>Total</span><strong>${money(p.total)}</strong></div><p class="ck-igv">Precio final en dólares (USD)${['APROBADO_PRUEBA','PENDIENTE'].includes(p.pago)&&p.metodo!=='YAPE'&&p.metodo!=='PLIN'?' · Pago de prueba':''}</p>`;
  const resumenPedido=(p,lineas,extra='')=>`<div class="shop-panel ck-resumen__caja"><h2>Tu pedido <span class="ck-mono">${esc(numeroDe(p))}</span></h2>${lineasHtml(lineas,p)}${totalesHtml(p)}${extra}</div>`;
  const llegada=p=>p.estado==='ENTREGADO'?(p.entrega==='RECOJO'?'Recogido':'Entregado'):p.entrega_desde?Entrega.rango(p.entrega_desde,p.entrega_hasta):'';
- const entregaTexto=p=>p.entrega==='RECOJO'?'Av. Arequipa 2450, Lince, Lima (dirección de prueba) · lun. a sáb. de 10:00 a 20:00. Trae tu DNI.':esc(p.direccion)+'<br>'+esc(p.ciudad);
+ const entregaTexto=p=>p.entrega==='RECOJO'?'Av. Arequipa 2450, Lince, Lima<span class="solo-prueba"> (dirección de prueba)</span> · lun. a sáb. de 10:00 a 20:00. Trae tu DNI.':esc(p.direccion)+'<br>'+esc(p.ciudad);
 
  function pagoAcciones(p,d){const esQr=p.metodo==='QR';return `<form id="payOrder" data-id="${esc(p.id)}"${d.acciones.contraEntrega?' data-contra-entrega="1"':''}>${d.acciones.pagar&&!admin&&d.acciones.contraEntrega?'<input type="hidden" name="resultado" value="aprobar"><p class="muted">Confirma el pedido para que lo preparemos. Pagarás en efectivo al recibirlo.</p>':''}${d.acciones.pagar&&!admin&&esQr?`<div id="qrPago" class="qr-pago" data-id="${esc(p.id)}" data-total="${esc(p.total)}" aria-live="polite"><p class="muted">Preparando el código QR…</p></div>`:''}${d.acciones.pagar&&!admin&&!d.acciones.contraEntrega&&!esQr?`<p class="muted">Método elegido: <b>${esc(metodoTexto(p))}</b>.</p><label>Resultado de la simulación<select name="resultado"><option value="aprobar">Pago aprobado</option><option value="rechazar">Pago rechazado</option></select></label>`:''}<div class="shop-actions">${d.acciones.pagar&&!admin&&!esQr?`<button class="btn btn--primary" type="submit" name="accion" value="pagar">${d.acciones.contraEntrega?'Confirmar pedido':'Reintentar pago'}</button>`:''}${d.acciones.cancelar?'<button class="btn btn--ghost" type="submit" name="accion" value="cancelar" formnovalidate>Cancelar pedido</button>':''}</div></form>`;}
 
@@ -336,10 +336,12 @@
   e.target.value=e.target.value.replace(campo==='correo'?/\s/g:/[^0-9]/g,'');
   e.target.setCustomValidity('');
  });
+ let cuentaDni='';
  async function cargarDatosCliente(){
   try{
    const r=await fetch('/api/preferencias');if(!r.ok)return;
-   const d=await r.json(),c=d.cliente;if(!c)return;
+   // Sin ficha de cliente se parte del DNI y el correo de la cuenta (ya verificados al registrarse).
+   const d=await r.json(),c=d.cliente||(cuentaDni?{dni:cuentaDni,correo:d.correoCuenta}:null);if(!c)return;
    const valores={dni:c.dni,nombre:[c.nombres,c.apellidos].filter(Boolean).join(' '),correo:c.correo,telefono:c.telefono,direccion:c.direccion};
    for(const [campo,valor] of Object.entries(valores)) if(!checkout.elements[campo].value && valor)checkout.elements[campo].value=valor;
    dniStatus.textContent='Completamos los datos guardados en tu cuenta. Revisa quién recibirá tu pedido.';
@@ -413,7 +415,7 @@
  // app.js ya conoce al usuario y llama a estas funciones desde su router.
  window.Tienda={
   mostrar:route,
-  async iniciar(u){admin=u.rol==='ADMIN';usuario=u.usuario||'';recordarVisto();if(admin){$('#ordersTitle').textContent='Gestión de pedidos';$('#shopEyebrow').textContent='Panel del administrador';$('#shopTitle').textContent='Inventario de la tienda';$('#shopLead').textContent='Ajusta las existencias de prueba de cada laptop. Precios en USD.';}if(u.rol!=='USER')return; // el carrito y los datos de compra son solo del cliente
+  async iniciar(u){admin=u.rol==='ADMIN';usuario=u.usuario||'';cuentaDni=u.dni||'';recordarVisto();if(admin){$('#ordersTitle').textContent='Gestión de pedidos';$('#shopEyebrow').textContent='Panel del administrador';$('#shopTitle').textContent='Inventario de la tienda';$('#shopLead').textContent='Ajusta las existencias de prueba de cada laptop. Precios en USD.';}if(u.rol!=='USER')return; // el carrito y los datos de compra son solo del cliente
   montarEntrega();mostrarMetodo();PagosYape.config().then(c=>{yape=c;pintarBilleteraReal();}).catch(()=>{});try{await Promise.all([refreshCart(),cargarDatosCliente()]);}catch(e){status(e.message);}}
  };
 })();

@@ -51,6 +51,8 @@
     }
     return true;
   }
+  const CLAVE_POSPUESTO = 'gamelab.avisos.pospuesto.';
+  let dniCuenta = '';
   async function mostrar(precargados) {
     focoAnterior = document.activeElement;
     dialog.showModal(); bloquear(true); estado.textContent = 'Cargando tus preferencias…';
@@ -69,8 +71,12 @@
       for (const c of campos) { document.getElementById(errores[c]).textContent = ''; form.elements[c].setCustomValidity(''); form.elements[c].removeAttribute('aria-invalid'); }
       estado.textContent = '';
       document.getElementById('avisosDisponibilidad').textContent = datos.envioActivo ? 'Los avisos se enviarán solo por los canales que autorices y que estén disponibles.' : 'Los avisos aún no están disponibles. Puedes guardar tus preferencias desde ahora.';
-      bloquear(false); form.elements.dni.focus();
-      try { sessionStorage.setItem('gamelab.avisos.mostrado',usuario); } catch {}
+      // La cuenta ya tiene su DNI verificado: no se lo volvemos a pedir.
+      if (!form.elements.dni.value && dniCuenta) form.elements.dni.value = dniCuenta;
+      bloquear(false);
+      (campos.map(c => form.elements[c]).find(el => !el.value) || form.elements.dni).focus();
+      // Se abrió: no vuelve a aparecer solo en 30 días (antes salía en cada inicio de sesión).
+      try { localStorage.setItem(CLAVE_POSPUESTO + usuario, String(Date.now())); } catch {}
     } catch (e) { estado.textContent = e.message + ' Cierra y abre Mis avisos para reintentar.'; ocupado = false; cerrar.disabled = false; }
   }
   for (const campo of ['correo','telefono','dni']) {
@@ -117,8 +123,8 @@
   try {
     const res = await fetch('/api/me'); const me = await res.json();
     if (!res.ok || me.usuario.rol !== 'USER') return;
-    usuario = me.usuario.usuario; abrir.hidden = false;
-    let visto = false; try { visto = sessionStorage.getItem('gamelab.avisos.mostrado') === usuario; } catch {}
+    usuario = me.usuario.usuario; dniCuenta = me.usuario.dni || ''; abrir.hidden = false;
+    let visto = false; try { visto = Date.now() - Number(localStorage.getItem(CLAVE_POSPUESTO + usuario) || 0) < 30 * 864e5; } catch {}
     if (!visto) {
       const datos = await pedir();
       // Solo se abre sola si el cliente aún no llenó nada. El registro ya crea la ficha,

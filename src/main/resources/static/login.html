@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
   <script src="js/theme-init.js"></script>
+  <script src="js/modo.js?v=20261202a"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Iniciar sesión — GameLab</title>
@@ -9,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=20261107e">
   <link rel="stylesheet" href="css/login.css?v=20261111a">
-  <link rel="stylesheet" href="css/design-refresh.css?v=20261107e">
+  <link rel="stylesheet" href="css/design-refresh.css?v=20261202a">
   <link rel="stylesheet" href="css/space-theme.css?v=20261107e">
   <link rel="stylesheet" href="css/paleta-marino.css?v=20261114i">
   <link rel="stylesheet" href="css/login-claro.css?v=20261114b">
@@ -207,7 +208,8 @@
               <ol>
                 <li><strong>Uso de la cuenta.</strong> Proporciona información correcta y protege tu usuario y contraseña. No compartas tus credenciales ni uses la cuenta de otra persona.</li>
                 <li><strong>Catálogo y comparación.</strong> Las características, los precios de referencia y la disponibilidad pueden cambiar. Revisa el detalle del equipo antes de decidir.</li>
-                <li><strong>Pedidos y pagos.</strong> En esta versión del proyecto, los pedidos, pagos, existencias y envíos son simulados: no se cobra dinero ni se realiza una entrega real.</li>
+                <li class="solo-prueba"><strong>Pedidos y pagos.</strong> En esta versión del proyecto, los pedidos, pagos, existencias y envíos son simulados: no se cobra dinero ni se realiza una entrega real.</li>
+                <li class="solo-real"><strong>Pedidos y pagos.</strong> Un pedido se confirma cuando GameLab recibe y verifica el pago. Los pedidos sin pagar se cancelan a las 2 horas y las unidades vuelven al stock.</li>
                 <li><strong>Datos personales.</strong> GameLab guarda los datos que ingresas para administrar tu cuenta y, cuando corresponda, preparar pedidos. La consulta del DNI solo se realiza cuando la solicitas para completar tus datos; revisa la información antes de guardarla.</li>
                 <li><strong>Avisos.</strong> Aceptar estas condiciones no activa mensajes promocionales. Puedes elegir por separado si deseas avisos por correo o teléfono desde «Mis avisos».</li>
               </ol>

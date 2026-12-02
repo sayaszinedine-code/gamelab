@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
   <script src="js/theme-init.js"></script>
+  <script src="js/modo.js?v=20261202a"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GameLab — Comparador de laptops</title>
@@ -13,16 +14,16 @@
   <link rel="stylesheet" href="css/cliente-lab.css?v=20261107d">
   <link rel="stylesheet" href="css/empresa.css?v=20261107d">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="css/design-refresh.css?v=20261107d">
+  <link rel="stylesheet" href="css/design-refresh.css?v=20261202b">
   <link rel="stylesheet" href="css/tienda.css?v=20261114a">
   <link rel="stylesheet" href="css/space-theme.css?v=20261107d">
   <link rel="stylesheet" href="css/catalogo-500.css?v=20261107d">
   <link rel="stylesheet" href="css/anatomia.css?v=20261107d">
   <link rel="stylesheet" href="css/panel-admin.css?v=20261110d">
   <link rel="stylesheet" href="css/paleta-marino.css?v=20261119b">
-  <link rel="stylesheet" href="css/black-friday.css?v=20261114d">
-  <link rel="stylesheet" href="css/mascota.css?v=20261128a">
-  <link rel="stylesheet" href="css/checkout.css?v=20261119d">
+  <link rel="stylesheet" href="css/black-friday.css?v=20261202a">
+  <link rel="stylesheet" href="css/mascota.css?v=20261202a">
+  <link rel="stylesheet" href="css/checkout.css?v=20261202a">
   <link rel="stylesheet" href="css/pagos-yape.css?v=20261119a">
 </head>
 <body>
@@ -331,7 +332,7 @@
           <section class="lab-module mission" aria-labelledby="missionTitle">
             <div class="lab-module__intro"><span class="lab-index">01</span><p class="eyebrow">ENCUENTRA TU MISIÓN</p><h3 id="missionTitle">Tres preguntas.<br><em>Nosotros buscamos el equipo.</em></h3><p>Responde y te mostramos las 3 laptops que mejor encajan, con las razones de cada una.</p>
               <form id="quiz" class="quiz" onsubmit="return false">
-                <label class="lab-field"><span><b class="quiz__n">1</b> ¿Cuánto quieres gastar como máximo? <output id="missionBudgetOut">$1,500</output></span><input id="missionBudget" type="range" min="400" max="6000" step="100" value="1500"></label>
+                <label class="lab-field"><span><b class="quiz__n">1</b> ¿Cuánto quieres gastar como máximo? <output id="missionBudgetOut">$1,500</output></span><input id="missionBudget" aria-label="Presupuesto máximo en dólares" type="range" min="400" max="6000" step="100" value="1500"></label>
                 <fieldset class="quiz__q"><legend><b class="quiz__n">2</b> ¿Qué juegos quieres jugar?</legend>
                   <div class="quiz__chips">
                     <label><input type="radio" name="juegos" value="ninguno"><span>No juego</span></label>
@@ -370,7 +371,7 @@
             <p class="muted" id="resultCount" role="status" aria-live="polite">Cargando…</p>
           </div>
 
-          <p class="catalog-note">Gaming, trabajo y estudio en un solo lugar. Fichas y fotos de fabricante (Icecat); precios de referencia en USD. La compra funciona en modo de prueba: no se cobra dinero.</p>
+          <p class="catalog-note">Gaming, trabajo y estudio en un solo lugar. Fichas y fotos de fabricante (Icecat); precios en USD.<span class="solo-prueba"> La compra funciona en modo de prueba: no se cobra dinero.</span></p>
           <div class="bf-banner bf-banner--catalogo" data-bf-banner hidden aria-live="polite"></div>
           <div class="quick-filters" role="group" aria-label="Filtros rápidos">
             <button type="button" class="qf" data-qf="todo" aria-pressed="true">Todas</button>
@@ -434,7 +435,7 @@
     <!-- ================= CARRITO, PEDIDOS, INVENTARIO Y ALERTAS (js/tienda.js) ================= -->
     <section class="view" data-view="tienda" hidden>
       <div class="shop">
-<div class="shop-notice"><strong>Pagos seguros:</strong> con tarjeta por Mercado Pago o con Yape y Plin. El dinero llega directo a GameLab.</div>
+<div class="shop-notice"><strong>Pagos seguros:</strong> el dinero llega directo a GameLab y confirmamos cada pago antes de despachar.<span class="solo-prueba"> <strong>Modo prueba:</strong> no se cobra dinero real.</span></div>
 <div class="shop-main"><p id="shopStatus" role="status" aria-live="polite"></p>
 <section id="inventario" hidden><p class="eyebrow" id="shopEyebrow">Tienda</p><h1 id="shopTitle">Compra tu laptop.</h1><p class="muted" id="shopLead">Añade equipos al carrito y crea tu pedido. Precios en USD.</p><label class="shop-search">Buscar en la tienda<input id="shopSearch" type="search" placeholder="Marca o modelo"></label><div id="stockUndo" class="shop-undo" hidden></div><div id="shopProducts" class="shop-grid" aria-live="polite"></div></section>
 <section id="carrito" hidden>
@@ -459,7 +460,7 @@
     </section>
     <section class="shop-panel ck-bloque"><header class="ck-bloque__cab"><span class="ck-num">2</span><div><h2>¿Cómo quieres recibirlo?</h2><p class="muted">Enviamos a los 25 departamentos del Perú.</p></div></header>
      <fieldset class="envio-modo"><legend class="sr-only">Forma de entrega</legend><label class="envio-modo__op"><input type="radio" name="entrega" value="DOMICILIO" checked><span><b>Envío</b><small>A domicilio o agencia, a todo el Perú</small></span></label><label class="envio-modo__op"><input type="radio" name="entrega" value="RECOJO"><span><b>Recojo en tienda</b><small>Gratis · Lince, Lima</small></span></label></fieldset>
-     <div id="deliveryAddress"><div class="pago-fila"><label>Departamento<select name="departamento" required autocomplete="address-level1"><option value="">Cargando…</option></select></label><label>Provincia<select name="provincia" required><option value="">Elige la provincia</option></select></label></div><div class="pago-fila"><label>Distrito<select name="distrito" class="js-distrito-lista" required hidden disabled></select><input name="distrito" class="js-distrito-texto" required minlength="2" maxlength="60" autocomplete="address-level3"></label><label>Referencia (opcional)<input name="referencia" maxlength="60" placeholder="Frente al parque, portón negro"></label></div><label>Dirección (calle, número, dpto.)<input name="direccion" required minlength="8" maxlength="180" autocomplete="street-address" placeholder="Av. Los Próceres 456, dpto. 302"></label><h3 class="envio-titulo">Opciones de envío</h3><div id="envioOpciones" class="envio-opciones" role="radiogroup" aria-label="Opciones de envío" aria-live="polite"></div></div>
+     <div id="deliveryAddress"><div class="pago-fila"><label>Departamento<select name="departamento" required autocomplete="address-level1"><option value="">Cargando…</option></select></label><label>Provincia<select name="provincia" required><option value="">Elige la provincia</option></select></label></div><div class="pago-fila"><label>Distrito<select name="distrito" class="js-distrito-lista" required hidden disabled></select><input name="distrito" aria-label="Distrito" class="js-distrito-texto" required minlength="2" maxlength="60" autocomplete="address-level3"></label><label>Referencia (opcional)<input name="referencia" maxlength="60" placeholder="Frente al parque, portón negro"></label></div><label>Dirección (calle, número, dpto.)<input name="direccion" required minlength="8" maxlength="180" autocomplete="street-address" placeholder="Av. Los Próceres 456, dpto. 302"></label><h3 class="envio-titulo">Opciones de envío</h3><div id="envioOpciones" class="envio-opciones" role="radiogroup" aria-label="Opciones de envío" aria-live="polite"></div></div>
      <div id="pickupInfo" class="envio-recojo" hidden><input type="hidden" name="envio" value="RECOJO" disabled><p id="pickupTexto" class="muted">Cargando…</p></div>
     </section>
     <div class="ck-pie"><a href="#/carrito" class="ck-seguir">← Volver al carrito</a><button type="button" class="btn btn--primary" data-ck-ir="pago">Continuar al pago</button></div>
@@ -577,7 +578,7 @@
             <details><summary>¿Los precios y la disponibilidad están confirmados?</summary>
               <p>Los precios se muestran como referencia en dólares estadounidenses (USD). La configuración, el precio final y la disponibilidad pueden variar. Confirma esos detalles con el vendedor antes de comprar.</p></details>
             <details><summary>¿Puedo comprar directamente en GameLab?</summary>
-              <p>Añade equipos al carrito desde el <a href="#/catalogo">Catálogo</a> y abre <a href="#/carrito">Carrito</a> para elegir la entrega y crear un pedido. Actualmente los pagos y envíos funcionan en modo de prueba: no se cobra dinero ni se realizan entregas reales.</p></details>
+              <p>Añade equipos al carrito desde el <a href="#/catalogo">Catálogo</a> y abre <a href="#/carrito">Carrito</a> para elegir la entrega y crear un pedido.<span class="solo-prueba"> En modo de prueba no se cobra dinero ni se realizan entregas reales.</span></p></details>
             <details><summary>¿Se guarda mi comparación?</summary>
               <p>Tu selección se conserva en el mismo navegador para que puedas retomarla al volver. Si borras los datos de navegación, usas otro dispositivo o navegas en modo privado, es posible que debas seleccionar los equipos nuevamente.</p></details>
             <details><summary>¿Cómo actualizo mis datos y preferencias?</summary>
@@ -594,7 +595,7 @@
           <div class="section__head">
             <div><p class="eyebrow">Administración</p><h2>Gestionar catálogo</h2></div>
             <div class="section__tools">
-              <input class="admin__buscar" id="admBuscar" type="search" placeholder="Filtrar por modelo o marca…">
+              <input class="admin__buscar" id="admBuscar" aria-label="Filtrar laptops por modelo o marca" type="search" placeholder="Filtrar por modelo o marca…">
               <a class="btn btn--ghost btn--sm" href="/api/reportes/catalogo?formato=html" target="_blank" rel="noopener">Ver reporte</a>
               <a class="btn btn--ghost btn--sm" href="/api/reportes/catalogo?formato=csv">Descargar CSV</a>
               <button class="btn btn--primary btn--sm" id="admNueva">+ Nueva laptop</button>
@@ -721,16 +722,16 @@
   </dialog>
   <script src="vendor/leaflet/leaflet.js" defer></script>
   <script src="js/direccion-mapa.js" defer></script>
-  <script src="js/avisos.js?v=20261107f" defer></script>
+  <script src="js/avisos.js?v=20261202a" defer></script>
   <script src="js/photos.js"></script>
   <script src="js/data.js"></script>
   <script src="vendor/qrcode/qrcode.js"></script>
   <script src="js/pedido-envio.js?v=20261119b"></script>
   <script src="js/pagos-yape.js?v=20261120a"></script>
-  <script src="js/tienda.js?v=20261119d"></script>
+  <script src="js/tienda.js?v=20261202a"></script>
   <script src="js/puntuacion.js"></script>
-  <script src="js/black-friday.js?v=20261114b"></script>
-  <script src="js/app.js?v=20261125a"></script>
+  <script src="js/black-friday.js?v=20261202a"></script>
+  <script src="js/app.js?v=20261202a"></script>
   <script src="js/experience.js"></script>
   <script type="module" src="js/anatomia-3d.js?v=20261114"></script>
   <script src="js/empresa.js"></script>

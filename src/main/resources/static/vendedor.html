@@ -2,19 +2,20 @@
 <html lang="es">
 <head>
   <script src="js/theme-init.js"></script>
+  <script src="js/modo.js?v=20261202a"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Puesto del vendedor — GameLab</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=20261110d">
-  <link rel="stylesheet" href="css/design-refresh.css?v=20261110d">
+  <link rel="stylesheet" href="css/design-refresh.css?v=20261202a">
   <link rel="stylesheet" href="css/tienda.css?v=20261114a">
   <link rel="stylesheet" href="css/space-theme.css?v=20261110d">
   <link rel="stylesheet" href="css/paleta-marino.css?v=20261119b">
   <link rel="stylesheet" href="css/vendedor.css?v=20261119b">
-  <link rel="stylesheet" href="css/black-friday.css?v=20261114d">
-  <link rel="stylesheet" href="css/mascota.css?v=20261128a">
+  <link rel="stylesheet" href="css/black-friday.css?v=20261202a">
+  <link rel="stylesheet" href="css/mascota.css?v=20261202a">
   <link rel="stylesheet" href="css/pagos-yape.css?v=20261119a">
 </head>
 <body class="shop vend">
@@ -31,7 +32,7 @@
       <button type="button" class="btn btn--ghost" id="vendSalir">Cerrar sesión</button>
     </div>
   </header>
-  <p class="shop-notice"><strong>Modo PRUEBA.</strong> Las ventas descuentan unidades de prueba y no generan cobros reales. Los documentos no tienen valor fiscal.</p>
+  <p class="shop-notice solo-prueba"><strong>Modo PRUEBA.</strong> Las ventas descuentan unidades de prueba y no generan cobros reales. Los documentos no tienen valor fiscal.</p>
 
   <div class="vend-layout">
     <nav class="vend-nav" id="vendNav" aria-label="Secciones del vendedor">
@@ -88,7 +89,7 @@
                 <label>Tipo<select name="tarjetaTipo"><option value="DEBITO">Débito</option><option value="CREDITO">Crédito</option></select></label>
                 <label>Titular<input name="tarjetaTitular" maxlength="60" autocomplete="off" required></label>
               </div>
-              <label>Número de tarjeta (de prueba)<input name="tarjetaNumero" inputmode="numeric" maxlength="23" autocomplete="off" placeholder="4111 1111 1111 1111" required></label>
+              <label>Número de tarjeta<span class="solo-prueba"> (de prueba)</span><input name="tarjetaNumero" inputmode="numeric" maxlength="23" autocomplete="off" placeholder="4111 1111 1111 1111" required></label>
               <div class="vend-fila2">
                 <label>Vence (MM/AA)<input name="tarjetaVencimiento" inputmode="numeric" maxlength="5" placeholder="12/28" autocomplete="off" required></label>
                 <label>CVV<input name="tarjetaCvv" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
@@ -270,7 +271,7 @@
   <script src="js/puntuacion.js?v=20261110d"></script>
   <script src="js/pedido-envio.js?v=20261119b"></script>
   <script src="js/pagos-yape.js?v=20261120a"></script>
-  <script src="js/vendedor.js?v=20261119b"></script>
+  <script src="js/vendedor.js?v=20261202a"></script>
   <script src="js/mascota.js?v=20261125a"></script>
 </body>
 </html>

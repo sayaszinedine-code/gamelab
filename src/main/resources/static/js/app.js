@@ -183,7 +183,7 @@
   function lineaStock(l) {
     const n = state.stock[l.id];
     if (n === undefined) return "";
-    return `<span class="card__stock">${n === 0 ? "Sin unidades" : n === 1 ? "1 unidad de prueba disponible" : n + " unidades de prueba disponibles"}</span>`;
+    return `<span class="card__stock">${n === 0 ? "Sin unidades" : n === 1 ? '1 unidad<span class="solo-prueba"> de prueba</span> disponible' : n + ' unidades<span class="solo-prueba"> de prueba</span> disponibles'}</span>`;
   }
 
   const esqueleto = n => Array.from({ length: n }, () => `

@@ -749,7 +749,7 @@
           <h2>Siguiente paso</h2>
           ${sig ? `<form id="avanzarPedido" data-id="${esc(p.id)}">
               <input type="hidden" name="estado" value="${esc(sig)}">
-              ${sig === "ENVIADO" ? `<p class="muted">Entrega el paquete a <b>${esc(d.acciones.transportista || "la empresa de envío")}</b> y anota la guía que te dan. Sugerimos una guía de prueba.</p>
+              ${sig === "ENVIADO" ? `<p class="muted">Entrega el paquete a <b>${esc(d.acciones.transportista || "la empresa de envío")}</b> y anota la guía que te dan.<span class="solo-prueba"> Sugerimos una guía de prueba.</span></p>
                 <label>Transportista<input name="transportista" minlength="2" maxlength="80" required value="${esc(d.acciones.transportista)}"></label>
                 <label>Número de guía<input name="seguimiento" minlength="3" maxlength="100" required value="${esc(d.acciones.guia)}"></label>` : ""}
               <button class="btn btn--primary" type="submit">Marcar como ${esc(estadoTexto(sig).toLowerCase())}</button>
