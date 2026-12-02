@@ -12,6 +12,9 @@ URL="${1:?Uso: construir-apk.sh <URL de la tienda> [versionName] [versionCode]}"
 VERSION="${2:-1.0}"
 CODIGO="${3:-1}"
 [[ "$URL" =~ ^https?://[A-Za-z0-9.:-]+/?$ ]] || { echo "URL inválida: $URL (ej.: https://mi-dominio.com)"; exit 1; }
+# Un dominio real lleva un punto (o es una IP): así no se arma un APK con el ejemplo «TU-DOMINIO».
+HOST="${URL#*://}"; HOST="${HOST%%[:/]*}"
+[[ "$HOST" == *.* ]] || { echo "«$HOST» no es un dominio: usa el de tu servidor (ej.: https://129-146-10-20.sslip.io)"; exit 1; }
 URL="${URL%/}/"
 CLEARTEXT=false; [[ "$URL" == http://* ]] && CLEARTEXT=true
 
