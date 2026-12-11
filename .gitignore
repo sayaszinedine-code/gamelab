@@ -47,3 +47,9 @@ android/firma/
 android/build/
 android/*.apk
 android/*.apk.idsig
+
+# Credenciales de MySQL local: copia db.properties.example a db.properties y pon tu clave (o usa DB_URL/DB_USER/DB_PASSWORD)
+src/main/resources/db.properties
+
+# Material de apoyo del informe (archivos de más de 50 MB)
+docs/apoyo-informe/

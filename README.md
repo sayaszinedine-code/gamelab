@@ -22,10 +22,15 @@ Paleta azul marino · blanco · dorado; estructura inspirada en la página de pr
 ```bash
 sudo mysql < src/main/resources/db/setup.sql
 ```
-Crea la base `gamelab` y el usuario `gamelab` / `CAMBIA_ESTA_CLAVE` (solo con permisos sobre esa base).
+Crea la base `gamelab` y el usuario `gamelab` con la clave `CAMBIA_ESTA_CLAVE` (solo con permisos sobre esa base).
+Cambia esa clave en `setup.sql` antes de ejecutarlo.
 Las **tablas y los datos iniciales los crea la app sola** al arrancar (`db/schema.sql`).
-Si tu MySQL usa otro usuario/contraseña, cámbialos en `src/main/resources/db.properties`
-o con las variables de entorno `DB_URL`, `DB_USER`, `DB_PASSWORD`.
+
+Después copia la plantilla de conexión y pon tu clave (el archivo `db.properties` no se sube a Git):
+```bash
+cp src/main/resources/db.properties.example src/main/resources/db.properties
+```
+También puedes usar las variables de entorno `DB_URL`, `DB_USER` y `DB_PASSWORD`.
 
 ## 2) Abrir y ejecutar en IntelliJ
 1. `File → Open…` y elegir la carpeta del proyecto (IntelliJ detecta `pom.xml` y lo importa como proyecto Maven).

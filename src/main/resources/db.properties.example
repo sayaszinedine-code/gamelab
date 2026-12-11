@@ -1,0 +1,5 @@
+# Conexión a MySQL usada por el Singleton DatabaseConnection.
+# Se pueden sobrescribir con variables de entorno: DB_URL, DB_USER, DB_PASSWORD
+db.url=jdbc:mysql://localhost:3306/gamelab?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8
+db.user=gamelab
+db.password=CAMBIA_ESTA_CLAVE
