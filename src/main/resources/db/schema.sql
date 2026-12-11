@@ -60,8 +60,8 @@ ALTER TABLE laptops MODIFY COLUMN pantalla DECIMAL(4,1) NOT NULL;
 -- Roles: ADMIN gestiona todo · VENDEDOR atiende pedidos y consulta stock · USER compra.
 -- Las cuentas del personal se crean más abajo, después de las migraciones de DNI.
 INSERT IGNORE INTO usuarios (usuario, nombre, rol, password_hash) VALUES
-  ('gamer', 'Gamer Pro',     'USER',  'HASH-RETIRADO-DEL-REPOSITORIO'),
-  ('prof',  'Profesor',      'USER',  'HASH-RETIRADO-DEL-REPOSITORIO');
+  ('gamer', 'Gamer Pro',     'USER',  '86333ac84810343f726a58b2d531574c6d42d8e88e34035999040d50541d6fe6'),
+  ('prof',  'Profesor',      'USER',  'e79dd3580f7d7ba8dfd3966413a32c0a9e78e3be0d9d13efe56d908c65ee7668');
 
 -- Catálogo de laptops (45 modelos)
 INSERT IGNORE INTO laptops (id, marca, modelo, serie, precio, cpu, nucleos, turbo, npu, gpu, vram, tgp, ram, ram_tipo, ssd, pantalla, resolucion, panel, hz, brillo, peso, grosor, bateria, so, puertos, refrigeracion, teclado, color, chasis, wifi, tema_a, tema_b, destacado, lanzamiento) VALUES

@@ -54,14 +54,23 @@ cp config/ia.properties.example config/ia.properties
 1. `File → Open…` y elegir la carpeta del proyecto (IntelliJ detecta `pom.xml` y lo importa como proyecto Maven).
 2. Abrir `src/main/java/com/gamelab/App.java` → clic derecho → **Run 'App.main()'**.
 3. Entrar a **http://localhost:8080** → redirige al login.
-4. Se entra con **DNI + contraseña**. Cuentas de prueba (los DNI son **ficticios**):
+4. Se entra con **DNI + contraseña**. Para probar sin configurar nada, arranca en **modo prueba**
+   (en IntelliJ: `Run → Edit Configurations… → VM options: -Dgamelab.modoPrueba=true`). En ese modo hay pagos y DNI simulados
+   y funcionan estas cuentas de demostración (DNI **ficticios**):
 
    | Cuenta | DNI | Contraseña | Pantalla |
    |---|---|---|---|
-   | admin (ADMIN) | `10000001` | `admin123` | `/admin-login.html` |
-   | vendedor (VENDEDOR) | `10000002` | `vendedor123` | `/vendedor-login.html` |
    | gamer (cliente) | `10000003` | `gamer123` | `/login.html` |
    | prof (cliente) | `10000004` | `patrones` | `/login.html` |
+
+   Las cuentas del **personal** (administrador y vendedor) no vienen incluidas: créalas una vez con tu propia contraseña
+   (se pide sin mostrarla en pantalla):
+   ```bash
+   mvn -q package
+   java -cp target/comparador-laptops-1.0.0.jar com.gamelab.CrearPersonal admin 10000001 ADMIN "Administrador" admin@example.com
+   java -cp target/comparador-laptops-1.0.0.jar com.gamelab.CrearPersonal vendedor 10000002 VENDEDOR "Vendedor" vendedor@example.com
+   ```
+   Luego entra por `/admin-login.html` o `/vendedor-login.html`.
 
    O crea tu cuenta en **Crear cuenta**: escribe tu DNI y pulsa «Verificar». Las cuentas
    antiguas sin DNI siguen entrando con «¿Cuenta antigua sin DNI? Entra con tu usuario».
@@ -388,9 +397,9 @@ para configuración, activación, estados y limitaciones.
 
 | Cuenta | Acceso | Qué puede hacer |
 |---|---|---|
-| `admin / admin123` (DNI `10000001`) | `/admin-login.html` | Todo: catálogo, clientes, empresas, reportes, panel, inventario, alertas y pedidos |
-| `vendedor / vendedor123` (DNI `10000002`) | `/vendedor-login.html` → `vendedor.html` | Ventas en mostrador con comprobante, cotizaciones, comparar, pedidos, clientes (crear y consultar), stock y su cuenta |
-| `gamer / gamer123` (DNI `10000003`) | `/login.html` | Comparar, comprar y seguir sus pedidos |
+| Administrador (creado con `CrearPersonal`) | `/admin-login.html` | Todo: catálogo, clientes, empresas, reportes, panel, inventario, alertas y pedidos |
+| Vendedor (creado con `CrearPersonal`) | `/vendedor-login.html` → `vendedor.html` | Ventas en mostrador con comprobante, cotizaciones, comparar, pedidos, clientes (crear y consultar), stock y su cuenta |
+| Cliente (`gamer / gamer123`, DNI `10000003`, en modo prueba; o cualquier cuenta registrada) | `/login.html` | Comparar, comprar y seguir sus pedidos |
 
 Cada acceso exige su rol: entrar por la pantalla equivocada cuenta como contraseña incorrecta.
 El servidor aplica los permisos con el decorador `ConRol` (403 «Acceso denegado: solo el
