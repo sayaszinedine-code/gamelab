@@ -4,8 +4,8 @@
  * - CSS, JS e imágenes: primero la red; si no hay conexión, la última copia.
  * - Páginas: primero la red; sin conexión, /offline.html.
  */
-const VERSION = "gamelab-20261202a";
-const BASICOS = ["/offline.html", "/img/app/icono-192.png", "/css/styles.css"];
+const VERSION = "gamelab-20261204a";
+const BASICOS = ["/offline.html", "/img/app/icono-192.png", "/css/styles.css", "/css/offline.css", "/js/theme-init.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(BASICOS)).then(() => self.skipWaiting()));
