@@ -1,0 +1,19 @@
+# IA del chatbot de la mascota (modo híbrido: las reglas responden primero).
+# Plantilla: copia este archivo sin «.example» y pon tus propios valores. El archivo real está excluido de Git. NO lo compartas ni lo subas a ningún lado.
+# Se relee cada 30 s: no hace falta reiniciar el servidor al cambiarlo.
+#
+# Proveedor activo: groq (gratis, sin tarjeta) o deepseek (de pago).
+ia.proveedor=groq
+# Segundos máximos de espera por respuesta (5 a 60). Si se pasa, responde la regla siguiente.
+ia.timeoutSegundos=25
+
+# Groq: clave gratis en https://console.groq.com/keys (empieza con gsk_).
+# La variable de entorno GROQ_API_KEY, si existe, tiene prioridad.
+groq.apiKey=
+# Modelos de la cuenta gratuita (comprobado el 2026-11-28): openai/gpt-oss-120b (recomendado), openai/gpt-oss-20b (más rápido).
+# Los Llama (llama-3.3-70b-versatile…) son de plan empresarial: dan HTTP 404.
+groq.modelo=openai/gpt-oss-120b
+
+# DeepSeek (requiere saldo): https://platform.deepseek.com/api_keys. DEEPSEEK_API_KEY tiene prioridad.
+deepseek.apiKey=
+deepseek.modelo=deepseek-flash

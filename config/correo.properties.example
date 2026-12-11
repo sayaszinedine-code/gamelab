@@ -1,0 +1,9 @@
+# Correo de desbloqueo de cuentas por Gmail (ver docs/bloqueo-cuenta.md).
+# Mientras gmail.usuario o gmail.clave_app estén vacíos, el código se muestra
+# en la consola del servidor en vez de enviarse.
+# Tu dirección de Gmail, la que envía los códigos. Ej.: tienda.gamelab@gmail.com
+gmail.usuario=
+# Contraseña de aplicación de 16 letras (NO tu contraseña normal de Gmail).
+gmail.clave_app=
+# Correo donde llega el código de las cuentas ADMIN. Vacío = gmail.usuario.
+admin.correo=

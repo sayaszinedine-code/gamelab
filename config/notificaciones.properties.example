@@ -1,0 +1,12 @@
+# Activar solo después de configurar remitentes y probar las cuentas proveedoras.
+envio.activo=false
+resend.token=
+correo.remitente=
+sitio.url=
+twilio.sid=
+twilio.token=
+sms.remitente=
+# Remitente con formato whatsapp:+numero internacional
+whatsapp.remitente=
+# Plantilla aprobada HX... con variable {{1}} para el título de la laptop
+whatsapp.plantilla=

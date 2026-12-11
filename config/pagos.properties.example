@@ -1,0 +1,11 @@
+# Pago con QR (Mercado Pago en modo de pruebas)
+# Plantilla: copia este archivo sin «.example» y pon tus propios valores. El archivo real está excluido de Git. NUNCA pegues credenciales de producción.
+#
+# Access Token de PRUEBA de Mercado Pago (empieza con TEST- o APP_USR- de un usuario de prueba).
+# Si se deja vacío, la tienda usa el QR local de prueba.
+mercadopago.accessToken=
+# Los precios están en USD y Mercado Pago Perú cobra en soles: total en S/ = total USD × tipo de cambio.
+mercadopago.tipoCambio=3.75
+# Dirección que abrirá el celular al escanear el QR local, por ejemplo http://192.168.1.20:9090
+# Vacío = la misma dirección que usa el navegador.
+qr.urlPublica=

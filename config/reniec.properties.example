@@ -1,0 +1,4 @@
+# Pega el token del proveedor después del signo =, sin comillas.
+# Plantilla: copia este archivo sin «.example» y pon tus propios valores. El archivo real está excluido de Git.
+reniec.token=
+reniec.url=https://api.decolecta.com/v1/reniec/dni

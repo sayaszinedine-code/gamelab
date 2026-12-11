@@ -32,6 +32,24 @@ cp src/main/resources/db.properties.example src/main/resources/db.properties
 ```
 También puedes usar las variables de entorno `DB_URL`, `DB_USER` y `DB_PASSWORD`.
 
+## Claves propias (opcional)
+El proyecto **no incluye ninguna clave**. Sin ellas la tienda funciona igual: los códigos de desbloqueo salen en la consola,
+el chat responde solo con reglas, el DNI se verifica en modo simulación (con `-Dgamelab.modoPrueba=true`) y el pago con tarjeta usa el QR local de prueba.
+
+Para activar cada servicio, copia su plantilla sin «.example» y pon **tus propios** valores (los archivos reales están en `.gitignore`):
+
+| Archivo | Para qué sirve | Dónde se obtiene la clave |
+|---|---|---|
+| `config/ia.properties` | IA del chatbot (Groq o DeepSeek) | https://console.groq.com/keys |
+| `config/reniec.properties` | Verificación de DNI con RENIEC | Proveedor Decolecta (token propio) |
+| `config/correo.properties` | Envío de códigos de desbloqueo por Gmail | Contraseña de aplicación de tu cuenta Gmail |
+| `config/pagos.properties` | Cobro con tarjeta (Mercado Pago) | Panel de desarrolladores de Mercado Pago |
+| `config/notificaciones.properties` | Avisos por correo, SMS o WhatsApp | Resend / Twilio (apagado por defecto) |
+
+```bash
+cp config/ia.properties.example config/ia.properties
+```
+
 ## 2) Abrir y ejecutar en IntelliJ
 1. `File → Open…` y elegir la carpeta del proyecto (IntelliJ detecta `pom.xml` y lo importa como proyecto Maven).
 2. Abrir `src/main/java/com/gamelab/App.java` → clic derecho → **Run 'App.main()'**.
